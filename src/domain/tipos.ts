@@ -21,3 +21,18 @@ export interface ItemConta extends ItemCarrinho {
   guestId: string;
   nomeCliente: string;
 }
+
+export interface Produto {
+  id: string;
+  categoriaId: string;
+  nome: string;
+  descricao?: string;
+  precoCentavos: Centavos;
+  fotoUrl?: string;
+  ativo: boolean;
+}
+
+export interface Categoria {
+  id: string;
+  nome: string;
+}

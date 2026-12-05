@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
+import type { CSSProperties } from "react";
+import { Plus_Jakarta_Sans } from "next/font/google";
+import { fresco } from "@/themes/fresco";
+import { temaParaCssVars } from "@/themes/tema";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const jakarta = Plus_Jakarta_Sans({ variable: "--fonte-corpo", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Cardápio Digital",
@@ -14,13 +17,15 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#ffffff",
+  themeColor: fresco.cores.fundo,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className={`${geistSans.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="pt-BR" className={`${jakarta.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col" style={temaParaCssVars(fresco) as CSSProperties}>
+        {children}
+      </body>
     </html>
   );
 }
