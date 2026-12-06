@@ -1,0 +1,116 @@
+import { expect, test, type Page, type TestInfo } from "@playwright/test";
+
+/** Mesa exclusiva por teste e por aparelho, para os testes não dividirem a mesma conta. */
+const mesaDo = (info: TestInfo, n: number) => (info.project.name === "android" ? 0 : 15) + n;
+
+async function entrar(page: Page, mesa: number, nome: string) {
+  await page.goto(`/r/demo/mesa/${mesa}`);
+  await page.getByLabel("Seu nome").fill(nome);
+  await page.getByRole("button", { name: "Ver cardápio" }).click();
+  await expect(page.getByText(`Mesa ${mesa} · Olá, ${nome}`)).toBeVisible();
+}
+
+test("pede o nome antes de mostrar o cardápio", async ({ page }, info) => {
+  const mesa = mesaDo(info, 1);
+  await page.goto(`/r/demo/mesa/${mesa}`);
+  await page.getByRole("button", { name: "Ver cardápio" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Digite seu nome." })).toBeVisible();
+  await page.getByLabel("Seu nome").fill("Ana");
+  await page.getByRole("button", { name: "Ver cardápio" }).click();
+  await expect(page.getByText(`Mesa ${mesa} · Olá, Ana`)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(`Mesa ${mesa} · Olá, Ana`)).toBeVisible(); // lembra do nome
+});
+
+test("monta o pedido, envia e vê a conta com taxa de serviço", async ({ page }, info) => {
+  await entrar(page, mesaDo(info, 2), "Ana");
+  await page.getByRole("button", { name: "Bebidas" }).click();
+  await page.getByRole("button", { name: "Adicionar Suco de laranja" }).click(); // sem adicionais: entra direto
+
+  await page.getByRole("button", { name: "Lanches" }).click();
+  await page.getByRole("button", { name: "Ver Smash duplo da casa" }).click();
+  const folha = page.getByRole("dialog", { name: "Smash duplo da casa" });
+  await folha.getByRole("checkbox", { name: /Bacon/ }).check();
+  await folha.getByRole("button", { name: "Aumentar quantidade" }).click();
+  await folha.getByLabel("Observação").fill("sem cebola");
+  await folha.getByRole("button", { name: /adicionar/i }).click();
+
+  const barra = page.getByRole("button", { name: /ver pedido/i });
+  await expect(barra).toContainText("3");
+  await expect(barra).toContainText("91,70"); // 11,90 + (34,90 + 5,00) × 2
+  await barra.click();
+  await page.getByRole("button", { name: /enviar pedido/i }).click();
+  await expect(page.getByRole("status")).toContainText("O garçom vai confirmar");
+  await expect(barra).toBeHidden();
+
+  await page.getByRole("button", { name: "Conta" }).click();
+  const conta = page.getByRole("dialog", { name: "Conta da mesa" });
+  await expect(conta).toContainText(/aguardando confirmação/i);
+  await expect(conta).toContainText("sem cebola");
+  await expect(conta.getByTestId("total")).toContainText("100,87"); // 91,70 + 10%
+});
+
+test("conta separa quem pediu em cada celular", async ({ page, browser }, info) => {
+  const mesa = mesaDo(info, 3);
+  await entrar(page, mesa, "Ana");
+  await page.getByRole("button", { name: "Bebidas" }).click();
+  await page.getByRole("button", { name: "Adicionar Suco de laranja" }).click();
+  await page.getByRole("button", { name: /ver pedido/i }).click();
+  await page.getByRole("button", { name: /enviar pedido/i }).click();
+
+  const outroCelular = await (await browser.newContext()).newPage();
+  await entrar(outroCelular, mesa, "Bruno");
+  await outroCelular.getByRole("button", { name: "Bebidas" }).click();
+  await outroCelular.getByRole("button", { name: "Adicionar Limonada suíça" }).click();
+  await outroCelular.getByRole("button", { name: /ver pedido/i }).click();
+  await outroCelular.getByRole("button", { name: /enviar pedido/i }).click();
+  await expect(outroCelular.getByRole("status")).toContainText("Pedido enviado");
+
+  await page.getByRole("button", { name: "Conta" }).click();
+  const conta = page.getByRole("dialog", { name: "Conta da mesa" });
+  await expect(conta).not.toContainText("Limonada");
+  await conta.getByRole("button", { name: "Mesa toda" }).click();
+  await expect(conta).toContainText("Bruno");
+  await expect(conta).toContainText("Limonada suíça");
+});
+
+test("chama o garçom e pede a conta", async ({ page }, info) => {
+  await entrar(page, mesaDo(info, 4), "Ana");
+  await page.getByRole("button", { name: "Chamar garçom" }).click();
+  await expect(page.getByRole("status")).toContainText("Garçom chamado");
+  await page.getByRole("button", { name: "Conta" }).click();
+  await page.getByRole("button", { name: "Pedir a conta" }).click();
+  await expect(page.getByRole("status")).toContainText("Conta solicitada");
+});
+
+test("com a gaveta aberta, o cardápio atrás fica inativo", async ({ page }, info) => {
+  await entrar(page, mesaDo(info, 6), "Ana");
+  await page.getByRole("button", { name: "Ver Smash duplo da casa" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  const atras = page.getByRole("button", { name: "Adicionar Frango crocante" });
+  await atras.evaluate((el: HTMLElement) => el.focus());
+  await expect(atras).not.toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await atras.evaluate((el: HTMLElement) => el.focus());
+  await expect(atras).toBeFocused();
+});
+
+test("busca e categorias funcionam", async ({ page }, info) => {
+  await entrar(page, mesaDo(info, 5), "Ana");
+  await page.getByRole("searchbox", { name: "Buscar no cardápio" }).fill("suica");
+  await expect(page.getByRole("heading", { name: "Limonada suíça" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Smash duplo da casa" })).toBeHidden();
+});
+
+test("mesa inexistente mostra aviso", async ({ page }) => {
+  await page.goto("/r/demo/mesa/999");
+  await expect(page.getByRole("heading", { name: "Mesa não encontrada" })).toBeVisible();
+});
+
+test("/demo abre a mesa 12 e não tem rolagem lateral", async ({ page }) => {
+  await page.goto("/demo");
+  await expect(page).toHaveURL(/\/r\/demo\/mesa\/12$/);
+  const extra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(extra).toBeLessThanOrEqual(0);
+});

@@ -1,8 +1,6 @@
-import type { Metadata } from "next";
-import { CardapioDemo } from "./cardapio-demo";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Demonstração · Cardápio Digital" };
-
+/** Atalho para apresentar o app: abre a mesa 12 do restaurante de demonstração. */
 export default function DemoPage() {
-  return <CardapioDemo />;
+  redirect("/r/demo/mesa/12");
 }

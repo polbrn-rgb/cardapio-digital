@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { CardProduto } from "./card-produto";
 
-const props = { nome: "Smash duplo", precoCentavos: 3490, onAdicionar: () => {} };
+const props = { nome: "Smash duplo", precoCentavos: 3490, onAdicionar: () => {}, onAbrir: () => {} };
 
 describe("CardProduto", () => {
   it("mostra nome e preço formatado", () => {
@@ -27,5 +27,12 @@ describe("CardProduto", () => {
   it("sem foto não mostra imagem quebrada", () => {
     render(<CardProduto {...props} />);
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  });
+
+  it("abre os detalhes ao tocar na foto", async () => {
+    const onAbrir = vi.fn();
+    render(<CardProduto {...props} onAbrir={onAbrir} />);
+    await userEvent.click(screen.getByRole("button", { name: "Ver Smash duplo" }));
+    expect(onAbrir).toHaveBeenCalledOnce();
   });
 });

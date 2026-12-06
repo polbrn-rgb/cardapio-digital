@@ -7,18 +7,19 @@ interface Props {
   precoCentavos: number;
   fotoUrl?: string;
   onAdicionar: () => void;
+  onAbrir: () => void;
 }
 
-export function CardProduto({ nome, precoCentavos, fotoUrl, onAdicionar }: Props) {
+export function CardProduto({ nome, precoCentavos, fotoUrl, onAdicionar, onAbrir }: Props) {
   return (
     <article className="flex flex-col gap-2">
-      <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-card bg-superficie text-placeholder">
+      <button type="button" aria-label={`Ver ${nome}`} onClick={onAbrir} className="relative flex aspect-square items-center justify-center overflow-hidden rounded-card bg-superficie text-placeholder transition-transform active:scale-[0.98]">
         {fotoUrl ? (
           <Image src={fotoUrl} alt={nome} fill sizes="50vw" className="object-cover" />
         ) : (
           <IconePrato width={34} height={34} />
         )}
-      </div>
+      </button>
       <h3 className="text-[15px] font-bold leading-tight">{nome}</h3>
       <div className="flex items-center justify-between">
         <span className="text-[15px] font-bold">{formatarMoeda(precoCentavos)}</span>

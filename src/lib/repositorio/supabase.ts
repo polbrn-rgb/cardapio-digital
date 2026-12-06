@@ -1,0 +1,40 @@
+import { createClient } from "@supabase/supabase-js";
+import { mapearConta, mapearProduto, type LinhaProduto } from "./mapeamento";
+import type { Acesso, Repositorio } from "./tipos";
+
+/** Repositório real. As regras de negócio ficam nas funções do banco (supabase/migrations/0003). */
+export function criarRepositorioSupabase(url: string, chavePublica: string): Repositorio {
+  const db = createClient(url, chavePublica, { auth: { persistSession: false } });
+  const base = ({ slug, mesa, dispositivo }: Acesso) => ({ p_slug: slug, p_mesa: mesa, p_device: dispositivo });
+
+  async function rpc<T>(nome: string, args: object): Promise<T> {
+    const { data, error } = await db.rpc(nome, args);
+    if (error) throw new Error(error.message);
+    return data as T;
+  }
+
+  return {
+    async carregarCardapio(slug, mesa) {
+      const { data: r } = await db.from("restaurants").select("id, slug, nome, tables!inner(numero)")
+        .eq("slug", slug).eq("tables.numero", mesa).maybeSingle();
+      if (!r) return null;
+      const [cats, prods] = await Promise.all([
+        db.from("categories").select("id, nome").eq("restaurant_id", r.id).order("ordem"),
+        db.from("products").select("id, category_id, nome, descricao, preco_centavos, foto_url, ativo, addons(id, nome, preco_centavos)")
+          .eq("restaurant_id", r.id).order("ordem"),
+      ]);
+      if (cats.error || prods.error) throw new Error("Não foi possível carregar o cardápio.");
+      return {
+        restaurante: { slug: r.slug, nome: r.nome }, mesa,
+        categorias: cats.data, produtos: (prods.data as LinhaProduto[]).map(mapearProduto),
+      };
+    },
+    abrirMesa: async (acesso, nome) => { await rpc("abrir_mesa", { ...base(acesso), p_nome: nome }); },
+    fazerPedido: async (acesso, itens) => {
+      const p_itens = itens.map((i) => ({ produto_id: i.produtoId, qtd: i.qtd, adicionais: i.adicionais, obs: i.obs }));
+      return (await rpc<{ status: "realizado" | "aguardando_confirmacao" }>("fazer_pedido", { ...base(acesso), p_itens })).status;
+    },
+    verConta: async (acesso) => mapearConta(await rpc("ver_conta", base(acesso))),
+    criarAlerta: async (acesso, tipo) => { await rpc("criar_alerta", { ...base(acesso), p_tipo: tipo }); },
+  };
+}

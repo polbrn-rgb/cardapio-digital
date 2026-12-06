@@ -30,6 +30,7 @@ export interface Produto {
   precoCentavos: Centavos;
   fotoUrl?: string;
   ativo: boolean;
+  adicionais?: Adicional[];
 }
 
 export interface Categoria {
