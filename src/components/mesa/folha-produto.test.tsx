@@ -95,4 +95,23 @@ describe("FolhaProduto com sabores", () => {
     await userEvent.click(screen.getByRole("button", { name: /adicionar/i }));
     expect(onAdicionar.mock.calls[0][0].adicionais.map((a: { id: string; precoCentavos: number }) => [a.id, a.precoCentavos])).toEqual([["m", 250], ["k", 0]]);
   });
+
+  it("combo: a opção que cita um produto com sabores abre os sabores dele logo abaixo", async () => {
+    const combo: Produto = { ...smash, id: "c", nome: "Combo", adicionais: [
+      { id: "o-suco", nome: "Jarra de suco natural", precoCentavos: 0, grupo: "Bebida" },
+      { id: "o-agua", nome: "Água", precoCentavos: 0, grupo: "Bebida" },
+    ] };
+    const onAdicionar = vi.fn();
+    render(<FolhaProduto produto={combo} produtos={[suco, combo]} onAdicionar={onAdicionar} />);
+    expect(screen.queryByRole("group", { name: /Sabor/ })).toBeNull();
+    await userEvent.click(screen.getByRole("radio", { name: /suco natural/ }));
+    expect(screen.getByRole("group", { name: /Sabor · Suco natural/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Escolha: Sabor · Suco natural" })).toBeDisabled();
+    await userEvent.click(screen.getByRole("radio", { name: /Morango/ }));
+    expect(screen.getByRole("button", { name: /adicionar/i })).toHaveTextContent(/37,40/);
+    await userEvent.click(screen.getByRole("radio", { name: /Água/ })); // trocou: some o sabor e não cobra mais
+    expect(screen.queryByRole("group", { name: /Sabor/ })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: /adicionar/i }));
+    expect(onAdicionar.mock.calls[0][0].adicionais.map((a: { id: string }) => a.id)).toEqual(["o-agua"]);
+  });
 });

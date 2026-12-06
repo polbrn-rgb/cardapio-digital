@@ -95,15 +95,22 @@ test("combo: cliente escolhe acompanhamento e bebida, e a cozinha vê as escolha
   const gaveta = cliente.getByRole("dialog");
   await expect(gaveta.getByRole("button", { name: /Escolha: Acompanhamento, Bebida/ })).toBeDisabled();
   await gaveta.getByText("Onion rings").click();
-  await gaveta.getByText("Limonada suíça").click();
+  await gaveta.getByRole("radio", { name: "Suco natural" }).click(); // abre os sabores do suco logo abaixo
+  await expect(gaveta.getByRole("button", { name: /Escolha: Sabor · Suco natural/ })).toBeDisabled();
+  await gaveta.getByText("Abacaxi com hortelã").click();
+  await gaveta.getByText("Limonada suíça").click(); // trocou a bebida: o sabor some
+  await expect(gaveta.getByRole("group", { name: /Sabor/ })).toHaveCount(0);
+  await gaveta.getByRole("radio", { name: "Suco natural" }).click(); // voltou: o sabor escolhido continua marcado
+  await expect(gaveta.getByRole("checkbox", { name: /Abacaxi com hortelã/ })).toBeChecked();
   await gaveta.getByRole("button", { name: /Adicionar/ }).click();
   await cliente.getByRole("button", { name: /ver pedido/i }).click();
-  await expect(cliente.getByRole("dialog")).toContainText("Bebida: Limonada suíça");
+  await expect(cliente.getByRole("dialog")).toContainText("Bebida: Suco natural");
   await cliente.getByRole("button", { name: /enviar pedido/i }).click();
   await expect(cliente.getByRole("status")).toContainText("Pedido enviado");
 
   const cartao = page.getByRole("article", { name: `Pedido da mesa ${mesa}` });
   await expect(cartao).toContainText("1× Combo Smash", { timeout: 10_000 });
   await expect(cartao).toContainText("Acompanhamento: Onion rings");
-  await expect(cartao).toContainText("Bebida: Limonada suíça");
+  await expect(cartao).toContainText("Bebida: Suco natural");
+  await expect(cartao).toContainText("Sabor: Abacaxi com hortelã");
 });

@@ -35,6 +35,7 @@ export const produtosDemo: Produto[] = [
     { id: "11-onion", nome: "Onion rings", precoCentavos: 0, grupo: "Acompanhamento" },
     { id: "11-suco", nome: "Suco de laranja", precoCentavos: 0, grupo: "Bebida" },
     { id: "11-limonada", nome: "Limonada suíça", precoCentavos: 200, grupo: "Bebida" },
+    { id: "11-natural", nome: "Suco natural", precoCentavos: 0, grupo: "Bebida" },
     { id: "11-bacon", nome: "Bacon", precoCentavos: 500 },
   ]),
   { ...p("12", "bebidas", "Suco natural", 1190, "500 ml. Escolha até 2 sabores.", [
