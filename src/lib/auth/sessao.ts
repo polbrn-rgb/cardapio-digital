@@ -93,19 +93,24 @@ export async function precisaTrocarSenha(): Promise<boolean> {
   return data.user?.user_metadata?.trocar_senha === true;
 }
 
-/** Manda o e-mail com o link de nova senha. Não diz se o e-mail existe. */
-export async function pedirNovaSenha(email: string): Promise<void> {
+/** Manda o e-mail com o link de nova senha (volta para `voltarPara`). Não diz se o e-mail existe. */
+export async function pedirNovaSenha(email: string, voltarPara: string): Promise<void> {
   if (!usaSupabase) return;
-  await (await clienteServidor()).auth.resetPasswordForEmail(email);
+  await (await clienteServidor()).auth.resetPasswordForEmail(email, { redirectTo: voltarPara });
 }
 
-/** Link do e-mail de recuperação: entra com o token para a pessoa escolher a senha nova. */
-export async function confirmarRecuperacao(tokenHash: string): Promise<boolean> {
+/**
+ * Link do e-mail de recuperação: entra para a pessoa escolher a senha nova.
+ * `code`: e-mail padrão do Supabase (precisa abrir no mesmo navegador em que pediu).
+ * `tokenHash`: modelo de e-mail próprio (funciona em qualquer navegador; exige SMTP próprio no Supabase).
+ */
+export async function confirmarRecuperacao({ code, tokenHash }: { code?: string; tokenHash?: string }): Promise<boolean> {
   if (!usaSupabase) {
-    if (tokenHash !== "demo") return false;
+    if (tokenHash !== "demo" && code !== "demo") return false;
     (await cookies()).set(COOKIE_DEMO, "1", { httpOnly: true, sameSite: "lax", path: "/" });
     return true;
   }
-  const { error } = await (await clienteServidor()).auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
-  return !error;
+  const auth = (await clienteServidor()).auth;
+  if (tokenHash) return !(await auth.verifyOtp({ token_hash: tokenHash, type: "recovery" })).error;
+  return Boolean(code) && !(await auth.exchangeCodeForSession(code!)).error;
 }

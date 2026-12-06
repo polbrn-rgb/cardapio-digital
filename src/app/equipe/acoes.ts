@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { origem } from "@/lib/origem";
 import { z } from "zod";
 import { validarNovaSenha } from "@/domain/senha";
 import { entrar, pedirNovaSenha, precisaTrocarSenha, sair, trocarSenha } from "@/lib/auth/sessao";
@@ -31,5 +32,5 @@ export async function salvarNovaSenha(senha: string, confirmacao: string): Promi
 /** Pede o e-mail de recuperação. A resposta é sempre a mesma, para não revelar quais e-mails têm conta. */
 export async function esqueciSenha(email: string): Promise<void> {
   const dados = z.string().email().max(200).safeParse(email.trim().toLowerCase());
-  if (dados.success) await pedirNovaSenha(dados.data).catch(() => undefined);
+  if (dados.success) await pedirNovaSenha(dados.data, `${await origem()}/auth/confirmar`).catch(() => undefined);
 }

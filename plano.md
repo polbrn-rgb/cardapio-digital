@@ -96,7 +96,9 @@ Produto **comercial** (vendido a restaurantes): o visual precisa ser profissiona
 ### Fase 10: senhas
 - **1º login:** quem recebeu senha provisória cai em `/equipe/senha` e escolhe a própria senha (mínimo de 8 caracteres, com letras e números).
 - **Trocar senha:** pelo link "Trocar senha" na tela de escolha de área.
-- **Esqueci minha senha** (`/equipe/esqueci`): o Supabase manda um link que passa por `/auth/confirmar` e leva a criar a senha nova. ⚠️ O e-mail padrão do Supabase só entrega para a própria equipe do projeto (cerca de 2 por hora). Para os clientes receberem, é preciso configurar um SMTP próprio (ex.: Resend).
+- **Esqueci minha senha** (`/equipe/esqueci`): o Supabase manda um link que passa por `/auth/confirmar` e leva a criar a senha nova.
+  - ⚠️ O e-mail padrão do Supabase só entrega para a própria equipe do projeto (cerca de 2 por hora) e, no plano grátis, não deixa mudar o texto (fica em inglês). O link (`?code=`) também só funciona no mesmo navegador em que a pessoa pediu.
+  - **Com um SMTP próprio** (ex.: Resend), basta trocar o modelo do e-mail de recuperação para `{{ .SiteURL }}/auth/confirmar?token_hash={{ .TokenHash }}&type=recovery`. Assim o link funciona em qualquer navegador e o código já aceita esse formato.
 - **Senha nova gerada:** o admin gera para alguém da equipe dele, e o dono gera para o admin de um restaurante. Por segurança, o admin não gera senha para quem também tem acesso em outro restaurante.
 
 ## 7. Hospedagem

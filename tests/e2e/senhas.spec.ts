@@ -10,7 +10,7 @@ test("esqueci minha senha: pede o link pelo login", async ({ page }) => {
 });
 
 test("o link do e-mail leva a criar a senha nova e depois à escolha de área", async ({ page }) => {
-  await page.goto("/auth/confirmar?token_hash=demo&type=recovery");
+  await page.goto("/auth/confirmar?code=demo"); // e-mail padrão do Supabase manda ?code=
   await expect(page).toHaveURL(/\/equipe\/senha$/);
   await page.getByLabel("Nova senha", { exact: true }).fill("cozinha2027");
   await page.getByLabel("Repita a nova senha").fill("cozinha2028");
