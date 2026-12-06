@@ -3,11 +3,11 @@ import type { StatusPedido } from "@/domain/pedido";
 import type { Adicional, Produto } from "@/domain/tipos";
 import type { ContaMesa, MesaAberta, Painel, RestauranteDaEquipe, TipoAlerta } from "./tipos";
 
-interface LinhaAdicional { id: string; nome: string; preco_centavos: number; grupo?: string | null }
+interface LinhaAdicional { id: string; nome: string; preco_centavos: number; grupo?: string | null; sabor?: boolean; esgotado?: boolean }
 
 export interface LinhaProduto {
   id: string; category_id: string; nome: string; descricao: string | null;
-  preco_centavos: number; foto_url: string | null; ativo: boolean; addons: LinhaAdicional[] | null;
+  preco_centavos: number; foto_url: string | null; ativo: boolean; addons: LinhaAdicional[] | null; max_sabores?: number;
 }
 
 interface RespostaConta {
@@ -18,13 +18,17 @@ interface RespostaConta {
   }[];
 }
 
-const mapearAdicional = (a: LinhaAdicional): Adicional => ({ id: a.id, nome: a.nome, precoCentavos: a.preco_centavos, ...(a.grupo && { grupo: a.grupo }) });
+const mapearAdicional = (a: LinhaAdicional): Adicional => ({
+  id: a.id, nome: a.nome, precoCentavos: a.preco_centavos, ...(a.grupo && { grupo: a.grupo }),
+  ...(a.sabor && { sabor: true }), ...(a.esgotado && { esgotado: true }),
+});
 
 export function mapearProduto(l: LinhaProduto): Produto {
   return {
     id: l.id, categoriaId: l.category_id, nome: l.nome, descricao: l.descricao ?? undefined,
     precoCentavos: l.preco_centavos, fotoUrl: l.foto_url ?? undefined, ativo: l.ativo,
     adicionais: (l.addons ?? []).map(mapearAdicional),
+    ...((l.max_sabores ?? 1) > 1 && { maxSabores: l.max_sabores }),
   };
 }
 

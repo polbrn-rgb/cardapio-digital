@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { faltaEscolher, separarAdicionais, type GrupoEscolha } from "@/domain/combo";
 import { subtotalItem } from "@/domain/item";
+import { cobrarSabores, faltaSabor, saboresDe } from "@/domain/sabores";
 import { formatarMoeda } from "@/domain/moeda";
 import { useTextos } from "@/i18n";
 import type { Adicional, ItemCarrinho, Produto } from "@/domain/tipos";
 import { Contador } from "../ui/contador";
+import { EscolhaSabores } from "./escolha-sabores";
 
 interface Props {
   produto: Produto;
@@ -39,13 +41,14 @@ export function FolhaProduto({ produto, onAdicionar, observacoes = true }: Props
   const [qtd, setQtd] = useState(1);
   const [marcados, setMarcados] = useState<string[]>([]);
   const [escolhas, setEscolhas] = useState<Record<string, string>>({});
+  const [sabores, setSabores] = useState<string[]>([]);
   const [obs, setObs] = useState("");
   const todos = produto.adicionais ?? [];
   const { grupos, extras } = separarAdicionais(todos);
-  const ids = [...Object.values(escolhas), ...marcados];
-  const faltam = faltaEscolher(todos, ids);
+  const ids = [...sabores, ...Object.values(escolhas), ...marcados];
+  const faltam = [...(faltaSabor(produto, ids) ? [t.sabor] : []), ...faltaEscolher(todos, ids)];
   const item: ItemCarrinho = {
-    produtoId: produto.id, nome: produto.nome, precoCentavos: produto.precoCentavos, qtd, adicionais: todos.filter((a) => ids.includes(a.id)),
+    produtoId: produto.id, nome: produto.nome, precoCentavos: produto.precoCentavos, qtd, adicionais: cobrarSabores(todos.filter((a) => ids.includes(a.id))),
     ...(obs.trim() && { obs: obs.trim() }),
   };
   const alternar = (id: string) => setMarcados((m) => (m.includes(id) ? m.filter((x) => x !== id) : [...m, id]));
@@ -53,6 +56,9 @@ export function FolhaProduto({ produto, onAdicionar, observacoes = true }: Props
   return (
     <div className="flex flex-col gap-5">
       {produto.descricao && <p className="text-texto-suave">{produto.descricao}</p>}
+      {!!saboresDe(todos).length && (
+        <EscolhaSabores sabores={saboresDe(todos)} maximo={produto.maxSabores ?? 1} escolhidos={sabores} onMudar={setSabores} />
+      )}
       {grupos.map((g) => (
         <Grupo key={g.nome} grupo={g} escolhido={escolhas[g.nome]} onEscolher={(id) => setEscolhas((e) => ({ ...e, [g.nome]: id }))} />
       ))}

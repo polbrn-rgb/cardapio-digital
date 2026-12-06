@@ -27,5 +27,11 @@ describe("combo", () => {
   it("mostra a escolha com o nome do grupo", () => {
     expect(rotuloAdicional(opcoes[0])).toBe("Bebida: Coca-Cola");
     expect(rotuloAdicional(opcoes[1])).toBe("+ Bacon");
+    expect(rotuloAdicional({ nome: "Uva", sabor: true })).toBe("Sabor: Uva");
+    expect(rotuloAdicional({ nome: "Uva", sabor: true }, "Flavor")).toBe("Flavor: Uva");
+  });
+
+  it("sabores não entram como extras", () => {
+    expect(separarAdicionais([{ id: "u", nome: "Uva", precoCentavos: 0, sabor: true }]).extras).toEqual([]);
   });
 });

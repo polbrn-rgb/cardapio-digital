@@ -7,6 +7,10 @@ export interface Adicional {
   precoCentavos: Centavos;
   /** Com grupo, é uma opção de combo (escolha obrigatória de 1 por grupo); sem grupo, é um extra opcional. */
   grupo?: string;
+  /** Sabor do produto (ex.: Laranja). O preço é o extra sobre o preço do produto. */
+  sabor?: boolean;
+  /** Sabor que acabou: aparece, mas não dá para escolher. */
+  esgotado?: boolean;
 }
 
 export interface ItemCarrinho {
@@ -33,6 +37,8 @@ export interface Produto {
   fotoUrl?: string;
   ativo: boolean;
   adicionais?: Adicional[];
+  /** Quantos sabores o cliente pode escolher (padrão 1). */
+  maxSabores?: number;
 }
 
 export interface Categoria {
@@ -46,6 +52,8 @@ export interface AdicionalEditado {
   nome: string;
   precoCentavos: Centavos;
   grupo?: string;
+  sabor?: boolean;
+  esgotado?: boolean;
 }
 
 export interface ProdutoEditado {
@@ -57,4 +65,5 @@ export interface ProdutoEditado {
   fotoUrl?: string;
   ativo: boolean;
   adicionais: AdicionalEditado[];
+  maxSabores?: number;
 }

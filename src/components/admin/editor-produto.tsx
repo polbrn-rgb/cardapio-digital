@@ -6,6 +6,7 @@ import type { Categoria, Produto, ProdutoEditado } from "@/domain/tipos";
 import { BotaoConfirmar } from "../ui/botao-confirmar";
 import { CampoFoto } from "./campo-foto";
 import { EditorAdicionais } from "./editor-adicionais";
+import { EditorSabores } from "./editor-sabores";
 import { botaoPrincipal, campo, rotulo } from "./estilo";
 
 interface Props {
@@ -18,11 +19,12 @@ interface Props {
   onErro: (mensagem: string) => void;
 }
 
-/** Formulário de produto: foto, nome, preço, categoria, disponibilidade e adicionais. */
+/** Formulário de produto: foto, nome, preço, categoria, disponibilidade, sabores e adicionais. */
 export function EditorProduto({ slug, produto, categoriaInicial, categorias, onSalvar, onExcluir, onErro }: Props) {
   const [r, setR] = useState(() => rascunhoDe(produto, categoriaInicial));
   const [salvando, setSalvando] = useState(false);
   const mudar = (parte: Partial<typeof r>) => setR((atual) => ({ ...atual, ...parte }));
+  const precoNosSabores = r.sabores.porSabor && r.sabores.lista.length > 0;
 
   async function salvar(e: React.FormEvent) {
     e.preventDefault();
@@ -44,9 +46,11 @@ export function EditorProduto({ slug, produto, categoriaInicial, categorias, onS
           className="rounded-controle bg-superficie p-3 font-normal outline-none focus:ring-2 focus:ring-destaque" />
       </label>
       <div className="flex gap-3">
-        <label className={`${rotulo} w-32`}>Preço (R$)
-          <input value={r.preco} onChange={(e) => mudar({ preco: e.target.value })} inputMode="decimal" placeholder="0,00" className={campo} />
-        </label>
+        {precoNosSabores ? <p className="w-32 self-center text-sm text-texto-suave">Preço definido em cada sabor</p> : (
+          <label className={`${rotulo} w-32`}>Preço (R$)
+            <input value={r.preco} onChange={(e) => mudar({ preco: e.target.value })} inputMode="decimal" placeholder="0,00" className={campo} />
+          </label>
+        )}
         <label className={`${rotulo} flex-1`}>Categoria
           <select value={r.categoriaId} onChange={(e) => mudar({ categoriaId: e.target.value })} className={campo}>
             {categorias.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
@@ -57,6 +61,7 @@ export function EditorProduto({ slug, produto, categoriaInicial, categorias, onS
         <input type="checkbox" checked={r.ativo} onChange={(e) => mudar({ ativo: e.target.checked })} className="size-5 accent-destaque" />
         <span className="flex flex-col">Disponível<span className="text-sm font-normal text-texto-suave">Desmarque quando acabar</span></span>
       </label>
+      <EditorSabores sabores={r.sabores} precoProduto={r.preco} onMudar={(sabores) => mudar({ sabores })} />
       <EditorAdicionais linhas={r.adicionais} onMudar={(adicionais) => mudar({ adicionais })} />
       <button type="submit" disabled={salvando} className={botaoPrincipal}>{salvando ? "Salvando…" : "Salvar produto"}</button>
       {onExcluir && (

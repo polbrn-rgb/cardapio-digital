@@ -26,7 +26,7 @@ describe("EditorProduto", () => {
     await userEvent.click(screen.getByRole("button", { name: "Salvar produto" }));
     expect(onSalvar).toHaveBeenCalledWith({
       categoriaId: "c2", nome: "Suco verde", descricao: undefined, precoCentavos: 1250, fotoUrl: undefined, ativo: true,
-      adicionais: [{ nome: "Gengibre", precoCentavos: 200 }],
+      adicionais: [{ nome: "Gengibre", precoCentavos: 200 }], maxSabores: 1,
     });
   });
 
@@ -54,5 +54,41 @@ describe("EditorProduto", () => {
     await userEvent.click(screen.getByRole("button", { name: "Excluir produto" }));
     await userEvent.click(screen.getByRole("button", { name: "Toque de novo para excluir" }));
     expect(onExcluir).toHaveBeenCalledOnce();
+  });
+
+  it("cadastra sabores com o mesmo preço; Enter já abre o próximo", async () => {
+    const { onSalvar } = renderizar();
+    await userEvent.type(screen.getByLabelText("Nome"), "Suco natural");
+    await userEvent.type(screen.getByLabelText("Preço (R$)"), "10");
+    expect(screen.queryByText("Preço diferente por sabor")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "+ Sabor" }));
+    await userEvent.type(screen.getByLabelText("Sabor 1"), "Laranja{Enter}");
+    await userEvent.type(screen.getByLabelText("Sabor 2"), "Uva");
+    expect(screen.queryByLabelText("Preço do sabor 1")).toBeNull();
+    await userEvent.click(screen.getByLabelText("Esgotado: sabor 2"));
+    await userEvent.click(screen.getByRole("button", { name: "Salvar produto" }));
+    expect(onSalvar).toHaveBeenCalledWith(expect.objectContaining({ precoCentavos: 1000, maxSabores: 1, adicionais: [
+      { nome: "Laranja", precoCentavos: 0, sabor: true }, { nome: "Uva", precoCentavos: 0, sabor: true, esgotado: true },
+    ] }));
+  });
+
+  it("preço por sabor esconde o preço do produto e deixa escolher vários sabores", async () => {
+    const { onSalvar } = renderizar();
+    await userEvent.type(screen.getByLabelText("Nome"), "Açaí");
+    await userEvent.type(screen.getByLabelText("Preço (R$)"), "10");
+    await userEvent.click(screen.getByRole("button", { name: "+ Sabor" }));
+    await userEvent.type(screen.getByLabelText("Sabor 1"), "Morango{Enter}Kiwi");
+    await userEvent.click(screen.getByLabelText(/Preço diferente por sabor/));
+    expect(screen.queryByLabelText("Preço (R$)")).toBeNull();
+    expect(screen.getByLabelText("Preço do sabor 1")).toHaveValue("10");
+    await userEvent.clear(screen.getByLabelText("Preço do sabor 2"));
+    await userEvent.type(screen.getByLabelText("Preço do sabor 2"), "12");
+    await userEvent.click(screen.getByRole("button", { name: "Mais sabores por pedido" }));
+    expect(screen.getByRole("button", { name: "Mais sabores por pedido" })).toBeDisabled(); // só há 2 sabores
+    expect(screen.getByText(/cobra o preço do sabor mais caro/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Salvar produto" }));
+    expect(onSalvar).toHaveBeenCalledWith(expect.objectContaining({ precoCentavos: 1000, maxSabores: 2, adicionais: [
+      { nome: "Morango", precoCentavos: 0, sabor: true }, { nome: "Kiwi", precoCentavos: 200, sabor: true },
+    ] }));
   });
 });

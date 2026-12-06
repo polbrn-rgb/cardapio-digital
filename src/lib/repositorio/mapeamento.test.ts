@@ -12,6 +12,17 @@ describe("mapearProduto", () => {
       fotoUrl: undefined, ativo: true, adicionais: [{ id: "a1", nome: "Bacon", precoCentavos: 500 }],
     });
   });
+
+  it("traz sabores, esgotado e quantos sabores o cliente escolhe", () => {
+    const linha = {
+      id: "p", category_id: "c", nome: "Suco", descricao: null, preco_centavos: 1000, foto_url: null, ativo: true, max_sabores: 2,
+      addons: [{ id: "u", nome: "Uva", preco_centavos: 0, sabor: true, esgotado: true }, { id: "k", nome: "Kiwi", preco_centavos: 0, sabor: true, esgotado: false }],
+    };
+    expect(mapearProduto(linha)).toMatchObject({ maxSabores: 2, adicionais: [
+      { id: "u", nome: "Uva", precoCentavos: 0, sabor: true, esgotado: true }, { id: "k", nome: "Kiwi", precoCentavos: 0, sabor: true },
+    ] });
+    expect(mapearProduto({ ...linha, max_sabores: 1 }).maxSabores).toBeUndefined();
+  });
 });
 
 describe("mapearConta", () => {

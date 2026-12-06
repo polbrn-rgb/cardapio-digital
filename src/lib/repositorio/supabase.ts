@@ -23,7 +23,7 @@ export function criarRepositorioSupabase(url: string, chavePublica: string): Rep
       const config = (r.config ?? {}) as { observacoes?: boolean; idiomas?: string[] };
       const [cats, prods] = await Promise.all([
         db.from("categories").select("id, nome").eq("restaurant_id", r.id).order("ordem"),
-        db.from("products").select("id, category_id, nome, descricao, preco_centavos, foto_url, ativo, addons(id, nome, preco_centavos, grupo)")
+        db.from("products").select("id, category_id, nome, descricao, preco_centavos, foto_url, ativo, max_sabores, addons(id, nome, preco_centavos, grupo, sabor, esgotado)")
           .eq("restaurant_id", r.id).order("ordem"),
       ]);
       if (cats.error || prods.error) throw new Error("Não foi possível carregar o cardápio.");

@@ -40,6 +40,17 @@ describe("repositório do admin em memória (mesmas regras do banco)", () => {
     expect(produto.adicionais![0].id).toBe(bacon.id);
   });
 
+  it("salva sabores com esgotado e quantos o cliente pode escolher", async () => {
+    const id = await admin.salvarProduto("demo", novo({ maxSabores: 2, adicionais: [
+      { nome: "Uva", precoCentavos: 0, sabor: true, esgotado: true }, { nome: "Kiwi", precoCentavos: 200, sabor: true },
+    ] }));
+    const produto = (await cliente.carregarCardapio("demo", 4))!.produtos.find((p) => p.id === id)!;
+    expect(produto.maxSabores).toBe(2);
+    expect(produto.adicionais!.map((a) => [a.nome, a.precoCentavos, a.sabor, a.esgotado])).toEqual([["Uva", 0, true, true], ["Kiwi", 200, true, undefined]]);
+    await expect(admin.salvarProduto("demo", novo({ maxSabores: 3, adicionais: [{ nome: "Uva", precoCentavos: 0, sabor: true }] })))
+      .rejects.toThrow("Quantidade de sabores inválida.");
+  });
+
   it("valida produto", async () => {
     await expect(admin.salvarProduto("demo", novo({ nome: " " }))).rejects.toThrow("Nome do produto inválido.");
     await expect(admin.salvarProduto("demo", novo({ precoCentavos: -1 }))).rejects.toThrow("Preço inválido.");

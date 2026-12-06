@@ -60,3 +60,34 @@ describe("FolhaProduto sem observações", () => {
     expect(onAdicionar.mock.calls[0][0].adicionais).toEqual([{ id: "limonada", nome: "Limonada", precoCentavos: 200, grupo: "Bebida" }]);
   });
 });
+
+describe("FolhaProduto com sabores", () => {
+  const sabor = (id: string, nome: string, precoCentavos = 0, esgotado = false) => ({ id, nome, precoCentavos, sabor: true, ...(esgotado && { esgotado }) });
+  const suco: Produto = {
+    id: "7", categoriaId: "b", nome: "Suco natural", precoCentavos: 1000, ativo: true,
+    adicionais: [sabor("l", "Laranja"), sabor("m", "Morango", 250), sabor("u", "Uva", 0, true)],
+  };
+
+  it("pede 1 sabor, não deixa escolher o esgotado e cobra a diferença do sabor", async () => {
+    const onAdicionar = vi.fn();
+    render(<FolhaProduto produto={suco} onAdicionar={onAdicionar} />);
+    expect(screen.getByRole("group", { name: /Sabor/ })).toHaveTextContent("Escolha 1");
+    expect(screen.getByRole("button", { name: "Escolha: Sabor" })).toBeDisabled();
+    expect(screen.getByRole("radio", { name: /Uva/ })).toBeDisabled();
+    expect(screen.getByText("Esgotado")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("radio", { name: /Morango/ }));
+    await userEvent.click(screen.getByRole("button", { name: /adicionar/i }));
+    expect(onAdicionar.mock.calls[0][0].adicionais).toEqual([sabor("m", "Morango", 250)]);
+  });
+
+  it("com vários sabores, limita a escolha e cobra só o mais caro", async () => {
+    const onAdicionar = vi.fn();
+    render(<FolhaProduto produto={{ ...suco, maxSabores: 2, adicionais: [...suco.adicionais!, sabor("k", "Kiwi", 100)] }} onAdicionar={onAdicionar} />);
+    expect(screen.getByRole("group", { name: /Sabor/ })).toHaveTextContent("Escolha até 2");
+    await userEvent.click(screen.getByRole("checkbox", { name: /Morango/ }));
+    await userEvent.click(screen.getByRole("checkbox", { name: /Kiwi/ }));
+    expect(screen.getByRole("checkbox", { name: /Laranja/ })).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: /adicionar/i }));
+    expect(onAdicionar.mock.calls[0][0].adicionais.map((a: { id: string; precoCentavos: number }) => [a.id, a.precoCentavos])).toEqual([["m", 250], ["k", 0]]);
+  });
+});

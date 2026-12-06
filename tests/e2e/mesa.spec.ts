@@ -96,6 +96,28 @@ test("com a gaveta aberta, o cardápio atrás fica inativo", async ({ page }, in
   await expect(atras).toBeFocused();
 });
 
+test("suco com sabores: escolhe até 2, esgotado não entra e cobra o mais caro", async ({ page }, info) => {
+  await entrar(page, mesaDo(info, 7), "Leo");
+  await page.getByRole("button", { name: "Bebidas" }).click();
+  await page.getByRole("button", { name: "Adicionar Suco natural" }).click(); // tem sabor: abre a gaveta
+  const folha = page.getByRole("dialog", { name: "Suco natural" });
+  await expect(folha.getByRole("group", { name: /Sabor/ })).toContainText("Escolha até 2");
+  await expect(folha.getByRole("checkbox", { name: /Maracujá/ })).toBeDisabled();
+  await expect(folha.getByRole("button", { name: "Escolha: Sabor" })).toBeDisabled();
+  await folha.getByRole("checkbox", { name: /Laranja/ }).check();
+  await folha.getByRole("checkbox", { name: /Morango/ }).check();
+  await expect(folha.getByRole("checkbox", { name: /Abacaxi/ })).toBeDisabled();
+  await folha.getByRole("button", { name: /adicionar/i }).click();
+
+  await page.getByRole("button", { name: /ver pedido/i }).click();
+  const carrinho = page.getByRole("dialog", { name: "Seu pedido" });
+  await expect(carrinho).toContainText("Sabor: Laranja");
+  await expect(carrinho).toContainText("Sabor: Morango");
+  await expect(carrinho).toContainText("13,90"); // 11,90 + 2,00 do Morango
+  await page.getByRole("button", { name: /enviar pedido/i }).click();
+  await expect(page.getByRole("status")).toContainText("O garçom vai confirmar");
+});
+
 test("busca e categorias funcionam", async ({ page }, info) => {
   await entrar(page, mesaDo(info, 5), "Ana");
   await page.getByRole("searchbox", { name: "Buscar no cardápio" }).fill("suica");

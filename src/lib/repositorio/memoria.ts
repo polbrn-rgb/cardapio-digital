@@ -1,6 +1,7 @@
 import { validarNomeCliente } from "@/domain/cliente";
 import { faltaEscolher } from "@/domain/combo";
 import { statusInicialPedido } from "@/domain/pedido";
+import { cobrarSabores, faltaSabor } from "@/domain/sabores";
 import type { ItemConta } from "@/domain/tipos";
 import { contaCompleta, criarEstado, SLUG_DEMO, type Estado, type Pessoa } from "./estado-memoria";
 import { criarAdminMemoria } from "./memoria-admin";
@@ -20,9 +21,10 @@ function montarItem(estado: Estado, item: ItemPedido, pessoa: Pessoa): ItemConta
     return a;
   });
   if (faltaEscolher(produto.adicionais ?? [], item.adicionais).length) throw new Error("Escolha uma opção em cada grupo do combo.");
+  if (faltaSabor(produto, item.adicionais)) throw new Error("Escolha o sabor.");
   return {
     guestId: pessoa.guestId, nomeCliente: pessoa.nome, produtoId: produto.id, nome: produto.nome,
-    precoCentavos: produto.precoCentavos, qtd: item.qtd, adicionais, obs: item.obs?.trim().slice(0, 140) || undefined,
+    precoCentavos: produto.precoCentavos, qtd: item.qtd, adicionais: cobrarSabores(adicionais), obs: item.obs?.trim().slice(0, 140) || undefined,
   };
 }
 

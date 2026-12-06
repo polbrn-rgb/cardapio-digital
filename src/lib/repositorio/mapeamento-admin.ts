@@ -32,6 +32,7 @@ export function produtoParaBanco(p: ProdutoEditado) {
   return {
     id: p.id ?? null, categoria_id: p.categoriaId, nome: p.nome, descricao: p.descricao ?? null,
     preco_centavos: p.precoCentavos, foto_url: p.fotoUrl ?? null, ativo: p.ativo,
-    adicionais: p.adicionais.map((a) => ({ id: a.id ?? null, nome: a.nome, preco_centavos: a.precoCentavos, grupo: a.grupo ?? null })),
+    adicionais: p.adicionais.map((a) => ({ id: a.id ?? null, nome: a.nome, preco_centavos: a.precoCentavos, grupo: a.grupo ?? null, sabor: !!a.sabor, esgotado: !!a.esgotado })),
+    max_sabores: p.maxSabores ?? 1,
   };
 }
