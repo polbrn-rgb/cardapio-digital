@@ -150,6 +150,12 @@ Produto **comercial** (vendido a restaurantes): o visual precisa ser profissiona
 - **Janelas** (editar produto e outras): centralizadas no computador e subindo de baixo no celular.
 - **Testes:** `tests/e2e/desktop.spec.ts` (projeto `desktop`, 1366×768) confere o layout, a rolagem lateral de 320 a 1920 px e a acessibilidade. Os outros testes rodam nos projetos de celular.
 
+### QR Codes das mesas
+- **Formato:** um cartão A6 (105 × 148 mm, o "10 × 15") por mesa, uma mesa por folha. A página `/r/[slug]/admin/qrcodes` define o papel como A6 sem margem; na janela de impressão, escolha papel A6 e escala 100%.
+- **Cartão:** nome do restaurante, "Mesa N" na cor da marca, QR de 66 mm e a frase "Aponte a câmera…". A faixa e o número da mesa usam a cor da marca, com texto claro ou escuro conforme o contraste.
+- **Logo:** se o restaurante tem logo, ela vai no centro do QR (24% do lado, uns 6% da área). Com logo, o QR usa correção de erro alta (H), que recupera até ~30% de dano. Há o botão "Sem a logo" para o caso de uma logo que atrapalhe a leitura.
+- **Testes:** `domain/qr.test.ts` (formato, nível de correção, cores), `cartao-qr.test.tsx` e `tests/e2e/qrcode.spec.ts` (cartão de 105 × 148 mm, PDF em A6 com uma página por mesa, logo centralizada).
+
 ## 7. Hospedagem
 - **Desenvolvimento e demonstrações:** Vercel Hobby (grátis).
 - **Primeiro restaurante pagante:** Vercel Pro (US$ 20/mês). A alternativa gratuita com uso comercial permitido é a Cloudflare.
