@@ -51,7 +51,7 @@ export function PainelPlataforma({ inicial, hoje, vencimentoPadrao }: Props) {
         </div>
         <button type="button" onClick={() => sairDaEquipe()} className="h-10 rounded-controle px-2 text-sm font-semibold text-texto-suave">Sair</button>
       </header>
-      <main className="mx-auto flex max-w-xl flex-col gap-8 px-4 pt-3 pb-16">
+      <main className="mx-auto flex max-w-xl flex-col gap-8 px-4 pt-3 pb-16 lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:px-6">
         <ul className="flex flex-col gap-3">
           {lista.map((r) => (
             <CartaoRestaurante key={r.slug} restaurante={r} hoje={hoje}
@@ -60,8 +60,10 @@ export function PainelPlataforma({ inicial, hoje, vencimentoPadrao }: Props) {
               onBloquear={(b) => aplicar(definirBloqueio(r.slug, b), b ? "Restaurante bloqueado." : "Restaurante desbloqueado.")} />
           ))}
         </ul>
-        {senha && <CartaoSenha {...senha} />}
-        <NovoRestaurante vencimentoPadrao={vencimentoPadrao} onCriar={criar} />
+        <div className="flex flex-col gap-8 lg:sticky lg:top-20">
+          {senha && <CartaoSenha {...senha} />}
+          <NovoRestaurante vencimentoPadrao={vencimentoPadrao} onCriar={criar} />
+        </div>
       </main>
       <Aviso mensagem={aviso} />
     </div>

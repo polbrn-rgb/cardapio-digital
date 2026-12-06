@@ -15,6 +15,7 @@ import { Aviso } from "../ui/aviso";
 import { CarregandoLista } from "../ui/carregando-lista";
 import { Folha } from "../ui/folha";
 import { useAviso } from "../ui/use-aviso";
+import { useTelaGrande } from "../ui/use-tela-grande";
 import { ContaCaixa } from "./conta-caixa";
 import { ErroCaixa, ResumoFechamento } from "./fechamento";
 
@@ -26,6 +27,7 @@ export function PainelCaixa({ slug, restaurante, inicial }: { slug: string; rest
   const [aberta, setAberta] = useState<Aberta>(null);
   const [aviso, avisar] = useAviso(5000);
   const impressora = useImpressora("caixa");
+  const grande = useTelaGrande();
 
   const atualizar = useCallback(async () => {
     const r = await listarMesas(slug);
@@ -73,35 +75,56 @@ export function PainelCaixa({ slug, restaurante, inicial }: { slug: string; rest
   }
 
   const titulo = aberta?.tipo === "mesa" ? `Mesa ${aberta.mesa.mesa}` : aberta?.tipo === "dia" ? "Fechamento de hoje" : "Impressora do caixa";
+  const detalhe = (
+    <>
+      {aberta?.tipo === "mesa" && !aberta.caixa && !aberta.erro && <CarregandoLista rotulo="Carregando conta" />}
+      {aberta?.tipo === "mesa" && aberta.erro && <ErroCaixa mensagem={aberta.erro} onTentar={() => abrirMesa(aberta.mesa)} />}
+      {aberta?.tipo === "mesa" && aberta.caixa && (
+        <ContaCaixa caixa={aberta.caixa} onPagar={(p) => pagar(aberta.mesa, p)}
+          onImprimir={() => imprimir(conferencia(aberta.mesa, aberta.caixa!))} onFechar={() => fecharConta(aberta.mesa, aberta.caixa!)} />
+      )}
+      {aberta?.tipo === "dia" && !aberta.fechamento && !aberta.erro && <CarregandoLista rotulo="Carregando fechamento" />}
+      {aberta?.tipo === "dia" && aberta.erro && <ErroCaixa mensagem={aberta.erro} onTentar={abrirDia} />}
+      {aberta?.tipo === "dia" && aberta.fechamento && (
+        <ResumoFechamento fechamento={aberta.fechamento} onImprimir={() => imprimir(cupomFechamento(restaurante, aberta.dia!, aberta.fechamento!))} />
+      )}
+      {aberta?.tipo === "impressora" && (
+        <ConfigImpressora uso="caixa" config={impressora.config} onMudar={impressora.mudar} onImprimir={impressora.imprimir} />
+      )}
+    </>
+  );
+  const selecionada = aberta?.tipo === "mesa" ? aberta.mesa.tabId : null;
+
   return (
     <div className="min-h-dvh bg-superficie">
-      <header className="sticky top-0 z-10 flex flex-wrap items-center gap-1 bg-fundo/95 px-4 py-3 backdrop-blur">
+      <header className="sticky top-0 z-10 flex flex-wrap items-center gap-1 bg-fundo/95 px-4 py-3 backdrop-blur lg:px-6">
         <h1 className="flex-1 text-xl font-extrabold tracking-tight">Caixa</h1>
         <button type="button" onClick={abrirDia} className={botaoTopo}>Fechamento</button>
         <button type="button" onClick={() => setAberta({ tipo: "impressora" })} className={botaoTopo}>Impressora</button>
         <button type="button" onClick={() => sairDaEquipe()} className={`${botaoTopo} text-texto-suave`}>Sair</button>
       </header>
-      <main inert={aberta !== null} className="mx-auto flex max-w-xl flex-col gap-3 px-4 pt-4 pb-10">
-        <h2 className="text-lg font-extrabold">Mesas abertas <span className="rounded-full bg-fundo px-2 text-sm tabular-nums">{mesas.length}</span></h2>
-        {mesas.length === 0 && <p className="text-sm text-texto-suave">Nenhuma mesa aberta.</p>}
-        {mesas.map((m) => <LinhaMesa key={m.tabId} mesa={m} onAbrir={() => abrirMesa(m)} />)}
+      {/* celular: a conta abre numa gaveta; computador: fica num painel ao lado da lista de mesas */}
+      <main inert={aberta !== null && !grande} className="mx-auto flex max-w-xl flex-col gap-3 px-4 pt-4 pb-10 lg:grid lg:max-w-none lg:grid-cols-[minmax(0,1fr)_460px] lg:items-start lg:gap-6 lg:px-6">
+        <section aria-label="Mesas abertas" className="flex flex-col gap-3">
+          <h2 className="text-lg font-extrabold">Mesas abertas <span className="rounded-full bg-fundo px-2 text-sm tabular-nums">{mesas.length}</span></h2>
+          {mesas.length === 0 && <p className="text-sm text-texto-suave">Nenhuma mesa aberta.</p>}
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 2xl:grid-cols-3">
+            {mesas.map((m) => <LinhaMesa key={m.tabId} mesa={m} selecionada={m.tabId === selecionada} onAbrir={() => abrirMesa(m)} />)}
+          </div>
+        </section>
+        {grande && (
+          <aside aria-label="Detalhes" className="sticky top-20 flex max-h-[calc(100dvh-6rem)] flex-col rounded-card bg-fundo shadow-[0_8px_24px_rgba(0,0,0,0.06)]">
+            <header className="flex items-center justify-between px-5 pt-4 pb-2">
+              <h2 className="text-lg font-extrabold tracking-tight">{aberta ? titulo : "Conta"}</h2>
+              {aberta && <button type="button" onClick={fechar} aria-label="Fechar" className="flex size-11 items-center justify-center rounded-full bg-superficie text-xl leading-none">×</button>}
+            </header>
+            <div className="overflow-y-auto overscroll-contain px-5 pb-5">
+              {aberta ? detalhe : <p className="py-10 text-center text-texto-suave">Escolha uma mesa para ver a conta e receber o pagamento.</p>}
+            </div>
+          </aside>
+        )}
       </main>
-      <Folha aberta={aberta !== null} titulo={titulo} onFechar={fechar}>
-        {aberta?.tipo === "mesa" && !aberta.caixa && !aberta.erro && <CarregandoLista rotulo="Carregando conta" />}
-        {aberta?.tipo === "mesa" && aberta.erro && <ErroCaixa mensagem={aberta.erro} onTentar={() => abrirMesa(aberta.mesa)} />}
-        {aberta?.tipo === "mesa" && aberta.caixa && (
-          <ContaCaixa caixa={aberta.caixa} onPagar={(p) => pagar(aberta.mesa, p)}
-            onImprimir={() => imprimir(conferencia(aberta.mesa, aberta.caixa!))} onFechar={() => fecharConta(aberta.mesa, aberta.caixa!)} />
-        )}
-        {aberta?.tipo === "dia" && !aberta.fechamento && !aberta.erro && <CarregandoLista rotulo="Carregando fechamento" />}
-        {aberta?.tipo === "dia" && aberta.erro && <ErroCaixa mensagem={aberta.erro} onTentar={abrirDia} />}
-        {aberta?.tipo === "dia" && aberta.fechamento && (
-          <ResumoFechamento fechamento={aberta.fechamento} onImprimir={() => imprimir(cupomFechamento(restaurante, aberta.dia!, aberta.fechamento!))} />
-        )}
-        {aberta?.tipo === "impressora" && (
-          <ConfigImpressora uso="caixa" config={impressora.config} onMudar={impressora.mudar} onImprimir={impressora.imprimir} />
-        )}
-      </Folha>
+      <Folha aberta={aberta !== null && !grande} titulo={titulo} onFechar={fechar}>{detalhe}</Folha>
       <Aviso mensagem={aviso} />
     </div>
   );

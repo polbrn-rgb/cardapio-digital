@@ -40,7 +40,7 @@ export function AbaCardapio({ slug, dados, aplicar, avisar }: PropsAba) {
     : aberta?.categoria ? "Editar categoria" : "Nova categoria";
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="grid grid-cols-1 gap-x-10 gap-y-6 lg:grid-cols-2 lg:items-start">
       {dados.categorias.map((c) => (
         <section key={c.id} aria-label={c.nome} className="flex flex-col">
           <header className="flex items-center gap-2">
@@ -56,7 +56,7 @@ export function AbaCardapio({ slug, dados, aplicar, avisar }: PropsAba) {
             className="h-11 self-start text-sm font-bold text-destaque">+ Produto em {c.nome}</button>
         </section>
       ))}
-      <button type="button" onClick={() => setAberta({ tipo: "categoria" })} className={`${botaoSecundario} h-12`}>+ Nova categoria</button>
+      <button type="button" onClick={() => setAberta({ tipo: "categoria" })} className={`${botaoSecundario} h-12 lg:col-span-2`}>+ Nova categoria</button>
 
       <Folha aberta={aberta !== null} titulo={titulo} onFechar={fechar}>
         {aberta?.tipo === "produto" && (
