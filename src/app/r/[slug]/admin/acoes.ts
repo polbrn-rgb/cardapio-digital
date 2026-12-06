@@ -72,7 +72,7 @@ export async function removerMembro(slug: string, userId: string) {
 export async function adicionarMembro(slug: string, email: string, areas: string[]) {
   return executar(async () => {
     const s = slugValido.parse(slug);
-    const dados = z.object({ email: z.string().email().max(200), areas: z.array(z.enum(["cozinha", "garcom"])).min(1).max(2) })
+    const dados = z.object({ email: z.string().email().max(200), areas: z.array(z.enum(["cozinha", "garcom", "caixa"])).min(1).max(3) })
       .parse({ email, areas });
     const repo = await repositorioAdmin();
     await repo.dadosAdmin(s); // garante que é admin antes de usar a chave secreta

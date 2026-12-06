@@ -57,7 +57,7 @@ test("QR Codes: um por mesa, apontando para a mesa certa", async ({ page }) => {
   await page.goto("/r/demo/admin/qrcodes");
   await expect(page.getByRole("heading", { name: `QR Codes · ${total} mesas` })).toBeVisible();
   await expect(page.locator("li svg")).toHaveCount(total);
-  await expect(page.getByLabel("QR da mesa 7")).toContainText("Mesa 7");
+  await expect(page.getByLabel("QR da mesa 7", { exact: true })).toContainText("Mesa 7");
 });
 
 test("equipe: dá acesso com senha provisória e remove", async ({ page }, info) => {

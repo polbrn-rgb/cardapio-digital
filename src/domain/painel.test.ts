@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { idsNovos, ordenarPedidos, tempoDecorrido, urgencia } from "./painel";
+import { idsNovos, ordenarPedidos, paraImprimir, tempoDecorrido, urgencia } from "./painel";
 
 const agora = new Date("2026-12-06T20:00:00Z");
 const ha = (min: number) => new Date(agora.getTime() - min * 60_000).toISOString();
@@ -45,5 +45,13 @@ describe("pendentesPorMesa", () => {
       pedido("3", "t2", 9, "Caio", "realizado", 1),
       pedido("4", "t1", 4, "Ana", "aguardando_confirmacao", 1),
     ])).toEqual([{ tabId: "t1", mesa: 4, clientes: ["Ana", "Bruno"], itens: 4 }]);
+  });
+});
+
+describe("paraImprimir", () => {
+  it("só pedidos confirmados que ainda não foram impressos, do mais antigo ao mais novo", () => {
+    const p = (id: string, status: "realizado" | "aguardando_confirmacao", min: number) => ({ id, status, criadoEm: ha(min) });
+    const lista = [p("1", "realizado", 1), p("2", "aguardando_confirmacao", 5), p("3", "realizado", 9), p("4", "realizado", 3)];
+    expect(paraImprimir(new Set(["4"]), lista).map((x) => x.id)).toEqual(["3", "1"]);
   });
 });

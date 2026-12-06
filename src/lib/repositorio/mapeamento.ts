@@ -10,7 +10,7 @@ export interface LinhaProduto {
   preco_centavos: number; foto_url: string | null; ativo: boolean; addons: LinhaAdicional[] | null; max_sabores?: number;
 }
 
-interface RespostaConta {
+export interface RespostaConta {
   confirmada: boolean; meu_guest_id: string | null; taxa_servico: number;
   itens: {
     guest_id: string; nome_cliente: string; produto_id: string | null; nome: string; preco_unit_centavos: number;
