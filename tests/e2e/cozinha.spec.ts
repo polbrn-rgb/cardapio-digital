@@ -62,6 +62,7 @@ test("chamado de garçom aparece na faixa e sai ao atender", async ({ page, brow
   await entrarNaCozinha(page);
   const cliente = await clienteNaMesa(browser, mesa, "Bruno");
   await cliente.getByRole("button", { name: "Chamar garçom" }).click();
+  await cliente.getByRole("button", { name: "Sim, chamar" }).click();
 
   const faixa = page.getByRole("region", { name: "Chamados das mesas" });
   const atender = faixa.getByRole("button", { name: `Atendido: mesa ${mesa} (Garçom)` });

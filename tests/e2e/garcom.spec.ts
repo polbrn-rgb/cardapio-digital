@@ -57,6 +57,7 @@ test("chamado de garçom aparece e some ao atender", async ({ page, browser }, i
   await entrarComoGarcom(page);
   const cliente = await clientePede(browser, mesa, "Caio", "Suco de laranja");
   await cliente.getByRole("button", { name: "Chamar garçom" }).click();
+  await cliente.getByRole("button", { name: "Sim, chamar" }).click();
   const chamado = page.getByRole("article", { name: `Chamado da mesa ${mesa}` });
   await expect(chamado).toContainText("Chamou o garçom", { timeout: 10_000 });
   await chamado.getByRole("button", { name: "Atendido" }).click();
