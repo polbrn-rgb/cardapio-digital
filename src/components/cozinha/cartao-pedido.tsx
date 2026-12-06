@@ -1,5 +1,6 @@
 import { tempoDecorrido, urgencia, type Urgencia } from "@/domain/painel";
 import type { PedidoPainel } from "@/lib/repositorio/tipos";
+import { rotuloAdicional } from "@/domain/combo";
 
 interface Props {
   pedido: PedidoPainel;
@@ -30,7 +31,7 @@ export function CartaoPedido({ pedido, agora, onConfirmar, onConcluir }: Props) 
         {pedido.itens.map((item, i) => (
           <li key={i} className="flex flex-col">
             <span className="text-[17px] font-bold">{item.qtd}× {item.nome}</span>
-            {item.adicionais.map((a) => <span key={a.id} className="text-sm text-texto-suave">+ {a.nome}</span>)}
+            {item.adicionais.map((a) => <span key={a.id} className="text-sm text-texto-suave">{rotuloAdicional(a)}</span>)}
             {item.obs && <span className="mt-0.5 w-fit rounded-md bg-[#FFF3C4] px-2 py-0.5 text-sm font-semibold text-[#5C4400]">{item.obs}</span>}
           </li>
         ))}

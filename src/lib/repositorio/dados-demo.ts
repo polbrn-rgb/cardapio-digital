@@ -6,6 +6,7 @@ export const categoriasDemo: Categoria[] = [
   { id: "porcoes", nome: "Porções" },
   { id: "bebidas", nome: "Bebidas" },
   { id: "doces", nome: "Doces" },
+  { id: "combos", nome: "Combos" },
 ];
 
 const p = (id: string, categoriaId: string, nome: string, precoCentavos: number, descricao: string,
@@ -29,4 +30,11 @@ export const produtosDemo: Produto[] = [
   p("8", "bebidas", "Limonada suíça", 1290, "400 ml."),
   p("9", "doces", "Brownie com sorvete", 1890, "Brownie de chocolate meio amargo e sorvete de creme."),
   p("10", "doces", "Milkshake de Ovomaltine", 2190, "400 ml."),
+  p("11", "combos", "Combo Smash", 4990, "Smash duplo, acompanhamento e bebida.", [
+    { id: "11-batata", nome: "Batata rústica", precoCentavos: 0, grupo: "Acompanhamento" },
+    { id: "11-onion", nome: "Onion rings", precoCentavos: 0, grupo: "Acompanhamento" },
+    { id: "11-suco", nome: "Suco de laranja", precoCentavos: 0, grupo: "Bebida" },
+    { id: "11-limonada", nome: "Limonada suíça", precoCentavos: 200, grupo: "Bebida" },
+    { id: "11-bacon", nome: "Bacon", precoCentavos: 500 },
+  ]),
 ];

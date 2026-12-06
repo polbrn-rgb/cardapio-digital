@@ -79,7 +79,7 @@ Produto **comercial** (vendido a restaurantes): o visual precisa ser profissiona
 - ✅ **Fase 7. Temas:** 3 layouts e o modo apresentação.
 - ✅ **Fase 8. PWA + polimento:** instalação, idiomas, acessibilidade e performance (Lighthouse ≥ 90).
 - ✅ **Fase 9. Venda por assinatura:** login único com escolha de área, um admin por restaurante, áreas por pessoa e painel do dono (restaurantes, mensalidade e bloqueio).
-- ⏳ **Fase 10. Pronto para vender:** ✅ senhas (trocar, criar a própria no 1º login, esqueci minha senha, senha nova gerada pelo admin ou pelo dono) · ⬜ combos · ⬜ separar cozinha e garçom também no banco.
+- ✅ **Fase 10. Pronto para vender:** senhas (trocar, criar a própria no 1º login, esqueci minha senha, senha nova gerada pelo admin ou pelo dono), combos e separação entre cozinha e garçom também no banco. Falta só configurar um SMTP próprio no Supabase para o e-mail de "esqueci minha senha" chegar aos clientes.
 
 ### Observações da Fase 8
 - Idiomas: botões, avisos e textos do app mudam (PT/EN/ES). Nomes e descrições dos pratos ficam como o restaurante escreveu.
@@ -100,6 +100,11 @@ Produto **comercial** (vendido a restaurantes): o visual precisa ser profissiona
   - ⚠️ O e-mail padrão do Supabase só entrega para a própria equipe do projeto (cerca de 2 por hora) e, no plano grátis, não deixa mudar o texto (fica em inglês). O link (`?code=`) também só funciona no mesmo navegador em que a pessoa pediu.
   - **Com um SMTP próprio** (ex.: Resend), basta trocar o modelo do e-mail de recuperação para `{{ .SiteURL }}/auth/confirmar?token_hash={{ .TokenHash }}&type=recovery`. Assim o link funciona em qualquer navegador e o código já aceita esse formato.
 - **Senha nova gerada:** o admin gera para alguém da equipe dele, e o dono gera para o admin de um restaurante. Por segurança, o admin não gera senha para quem também tem acesso em outro restaurante.
+
+### Fase 10: combos e áreas no banco
+- **Combo** (`src/domain/combo.ts`): é um produto com adicionais que têm **grupo** (ex.: "Bebida"). O cliente escolhe **exatamente 1** opção de cada grupo, e cada opção pode ter preço extra (ex.: Limonada +R$ 2). Adicionais sem grupo continuam opcionais. A cozinha e a conta mostram "Bebida: Limonada".
+- **Admin:** no editor do produto, cada adicional tem o campo "Grupo do combo (opcional)".
+- **Áreas no banco** (`0011`): só quem tem cozinha conclui pedidos; só quem tem garçom vê as mesas abertas, a conta e fecha a mesa. O admin entra em tudo. A equipe não altera pedidos, contas e alertas direto nas tabelas, só pelas funções.
 
 ## 7. Hospedagem
 - **Desenvolvimento e demonstrações:** Vercel Hobby (grátis).

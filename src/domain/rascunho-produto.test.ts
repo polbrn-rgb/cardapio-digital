@@ -32,4 +32,12 @@ describe("validarRascunho", () => {
     expect(validarRascunho({ ...base, preco: "abc" })).toEqual({ ok: false, erro: "Preço inválido. Ex.: 34,90" });
     expect(validarRascunho({ ...base, adicionais: [{ nome: "Ovo", preco: "x" }] })).toEqual({ ok: false, erro: "Preço inválido no adicional Ovo." });
   });
+
+  it("leva o grupo do combo e ignora grupo em branco", () => {
+    const r = validarRascunho({ ...rascunhoDe(undefined, "c1"), nome: "Combo", preco: "40",
+      adicionais: [{ nome: "Suco", preco: "", grupo: " Bebida " }, { nome: "Bacon", preco: "5", grupo: " " }] });
+    expect(r.ok && r.produto.adicionais).toEqual([{ nome: "Suco", precoCentavos: 0, grupo: "Bebida" }, { nome: "Bacon", precoCentavos: 500 }]);
+    expect(rascunhoDe({ id: "p", categoriaId: "c", nome: "C", precoCentavos: 1, ativo: true,
+      adicionais: [{ id: "a", nome: "Suco", precoCentavos: 0, grupo: "Bebida" }] }, "c").adicionais).toEqual([{ id: "a", nome: "Suco", preco: "0,00", grupo: "Bebida" }]);
+  });
 });

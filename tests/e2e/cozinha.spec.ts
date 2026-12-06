@@ -84,3 +84,25 @@ test("sair volta para o login", async ({ page }) => {
   await page.goto("/r/demo/cozinha");
   await expect(page).toHaveURL(/\/equipe\/entrar/);
 });
+
+test("combo: cliente escolhe acompanhamento e bebida, e a cozinha vê as escolhas", async ({ page, browser }, info) => {
+  const mesa = mesaDo(info, 5);
+  await entrarNaCozinha(page);
+  const cliente = await clienteNaMesa(browser, mesa, "Caio");
+  await cliente.getByRole("button", { name: "Combos" }).click();
+  await cliente.getByRole("button", { name: "Adicionar Combo Smash" }).click();
+  const gaveta = cliente.getByRole("dialog");
+  await expect(gaveta.getByRole("button", { name: /Escolha: Acompanhamento, Bebida/ })).toBeDisabled();
+  await gaveta.getByText("Onion rings").click();
+  await gaveta.getByText("Limonada suíça").click();
+  await gaveta.getByRole("button", { name: /Adicionar/ }).click();
+  await cliente.getByRole("button", { name: /ver pedido/i }).click();
+  await expect(cliente.getByRole("dialog")).toContainText("Bebida: Limonada suíça");
+  await cliente.getByRole("button", { name: /enviar pedido/i }).click();
+  await expect(cliente.getByRole("status")).toContainText("Pedido enviado");
+
+  const cartao = page.getByRole("article", { name: `Pedido da mesa ${mesa}` });
+  await expect(cartao).toContainText("1× Combo Smash", { timeout: 10_000 });
+  await expect(cartao).toContainText("Acompanhamento: Onion rings");
+  await expect(cartao).toContainText("Bebida: Limonada suíça");
+});

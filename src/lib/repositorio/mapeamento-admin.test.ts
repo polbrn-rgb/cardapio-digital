@@ -32,6 +32,6 @@ describe("produtoParaBanco", () => {
   it("usa os nomes que salvar_produto espera", () => {
     expect(produtoParaBanco({ categoriaId: "c1", nome: "X", precoCentavos: 100, ativo: true, adicionais: [{ id: "a1", nome: "Ovo", precoCentavos: 0 }] }))
       .toEqual({ id: null, categoria_id: "c1", nome: "X", descricao: null, preco_centavos: 100, foto_url: null, ativo: true,
-        adicionais: [{ id: "a1", nome: "Ovo", preco_centavos: 0 }] });
+        adicionais: [{ id: "a1", nome: "Ovo", preco_centavos: 0, grupo: null }] });
   });
 });

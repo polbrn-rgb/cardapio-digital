@@ -5,6 +5,8 @@ export interface Adicional {
   id: string;
   nome: string;
   precoCentavos: Centavos;
+  /** Com grupo, é uma opção de combo (escolha obrigatória de 1 por grupo); sem grupo, é um extra opcional. */
+  grupo?: string;
 }
 
 export interface ItemCarrinho {
@@ -43,6 +45,7 @@ export interface AdicionalEditado {
   id?: string;
   nome: string;
   precoCentavos: Centavos;
+  grupo?: string;
 }
 
 export interface ProdutoEditado {
