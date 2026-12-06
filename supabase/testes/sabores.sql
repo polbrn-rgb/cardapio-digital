@@ -48,8 +48,10 @@ begin
 end $$;
 reset role;
 do $$ begin
-  if (select sum((x->>'preco_centavos')::int) from public.order_items oi, jsonb_array_elements(oi.adicionais) x) <> 350
-     or (select count(*) from public.order_items oi, jsonb_array_elements(oi.adicionais) x where x ? 'sabor') <> 2 then
+  if (select sum((x->>'preco_centavos')::int) from public.order_items oi join public.products p on p.id = oi.product_id, jsonb_array_elements(oi.adicionais) x
+        where p.restaurant_id = '00000000-0000-0000-0000-0000000005b1') <> 350
+     or (select count(*) from public.order_items oi join public.products p on p.id = oi.product_id, jsonb_array_elements(oi.adicionais) x
+        where p.restaurant_id = '00000000-0000-0000-0000-0000000005b1' and x ? 'sabor') <> 2 then
     raise exception 'FALHOU: preço dos sabores no pedido'; end if;
 end $$;
 
