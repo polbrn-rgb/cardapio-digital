@@ -32,3 +32,18 @@ describe("mapearConta", () => {
     });
   });
 });
+
+describe("mapearPainel", () => {
+  it("converte a resposta de painel()", async () => {
+    const { mapearPainel } = await import("./mapeamento");
+    expect(mapearPainel({
+      pedidos: [{ id: "o1", tab_id: "t1", mesa: 3, cliente: "Ana", status: "realizado", criado_em: "2026-12-06T20:00:00Z",
+        itens: [{ nome: "Burger", qtd: 2, adicionais: [{ id: "a1", nome: "Bacon", preco_centavos: 500 }], obs: null }] }],
+      alertas: [{ id: "x1", mesa: 3, cliente: null, tipo: "conta", criado_em: "2026-12-06T20:01:00Z" }],
+    })).toEqual({
+      pedidos: [{ id: "o1", tabId: "t1", mesa: 3, cliente: "Ana", status: "realizado", criadoEm: "2026-12-06T20:00:00Z",
+        itens: [{ nome: "Burger", qtd: 2, adicionais: [{ id: "a1", nome: "Bacon", precoCentavos: 500 }], obs: undefined }] }],
+      alertas: [{ id: "x1", mesa: 3, cliente: undefined, tipo: "conta", criadoEm: "2026-12-06T20:01:00Z" }],
+    });
+  });
+});

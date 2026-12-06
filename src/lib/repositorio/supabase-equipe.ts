@@ -1,0 +1,19 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { mapearPainel } from "./mapeamento";
+import type { RepositorioEquipe, RestauranteDaEquipe } from "./tipos";
+
+/** Repositório da equipe: usa o cliente Supabase da pessoa logada (as funções do banco checam a permissão). */
+export function criarEquipeSupabase(db: SupabaseClient): RepositorioEquipe {
+  async function rpc<T>(nome: string, args?: object): Promise<T> {
+    const { data, error } = await db.rpc(nome, args);
+    if (error) throw new Error(error.message);
+    return data as T;
+  }
+  return {
+    meusRestaurantes: () => rpc<RestauranteDaEquipe[]>("meus_restaurantes"),
+    painel: async (slug) => mapearPainel(await rpc("painel", { p_slug: slug })),
+    confirmarMesa: async (id) => { await rpc("confirmar_mesa", { p_tab: id }); },
+    atenderAlerta: async (id) => { await rpc("atender_alerta", { p_alerta: id }); },
+    concluirPedido: async (id) => { await rpc("concluir_pedido", { p_pedido: id }); },
+  };
+}

@@ -1,6 +1,6 @@
 import type { StatusPedido } from "@/domain/pedido";
 import type { Adicional, Produto } from "@/domain/tipos";
-import type { ContaMesa } from "./tipos";
+import type { ContaMesa, Painel, TipoAlerta } from "./tipos";
 
 interface LinhaAdicional { id: string; nome: string; preco_centavos: number }
 
@@ -35,5 +35,23 @@ export function mapearConta(r: RespostaConta): ContaMesa {
       precoCentavos: i.preco_unit_centavos, qtd: i.qtd, adicionais: i.adicionais.map(mapearAdicional),
       obs: i.obs ?? undefined, status: i.status,
     })),
+  };
+}
+
+interface RespostaPainel {
+  pedidos: {
+    id: string; tab_id: string; mesa: number; cliente: string; status: StatusPedido; criado_em: string;
+    itens: { nome: string; qtd: number; adicionais: LinhaAdicional[]; obs: string | null }[];
+  }[];
+  alertas: { id: string; mesa: number; cliente: string | null; tipo: TipoAlerta; criado_em: string }[];
+}
+
+export function mapearPainel(r: RespostaPainel): Painel {
+  return {
+    pedidos: r.pedidos.map((p) => ({
+      id: p.id, tabId: p.tab_id, mesa: p.mesa, cliente: p.cliente, status: p.status, criadoEm: p.criado_em,
+      itens: p.itens.map((i) => ({ nome: i.nome, qtd: i.qtd, adicionais: i.adicionais.map(mapearAdicional), obs: i.obs ?? undefined })),
+    })),
+    alertas: r.alertas.map((a) => ({ id: a.id, mesa: a.mesa, cliente: a.cliente ?? undefined, tipo: a.tipo, criadoEm: a.criado_em })),
   };
 }

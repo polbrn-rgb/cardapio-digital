@@ -42,3 +42,48 @@ export interface Repositorio {
   verConta(acesso: Acesso): Promise<ContaMesa>;
   criarAlerta(acesso: Acesso, tipo: TipoAlerta): Promise<void>;
 }
+
+export interface ItemPainel {
+  nome: string;
+  qtd: number;
+  adicionais: { id: string; nome: string; precoCentavos: number }[];
+  obs?: string;
+}
+
+export interface PedidoPainel {
+  id: string;
+  tabId: string;
+  mesa: number;
+  cliente: string;
+  status: StatusPedido;
+  criadoEm: string;
+  itens: ItemPainel[];
+}
+
+export interface AlertaPainel {
+  id: string;
+  mesa: number;
+  cliente?: string;
+  tipo: TipoAlerta;
+  criadoEm: string;
+}
+
+export interface Painel {
+  pedidos: PedidoPainel[];
+  alertas: AlertaPainel[];
+}
+
+export interface RestauranteDaEquipe {
+  slug: string;
+  nome: string;
+  papel: "admin" | "cozinha" | "garcom";
+}
+
+/** O que a equipe logada (cozinha, garçom, admin) pode fazer. */
+export interface RepositorioEquipe {
+  meusRestaurantes(): Promise<RestauranteDaEquipe[]>;
+  painel(slug: string): Promise<Painel>;
+  confirmarMesa(tabId: string): Promise<void>;
+  atenderAlerta(alertaId: string): Promise<void>;
+  concluirPedido(pedidoId: string): Promise<void>;
+}
