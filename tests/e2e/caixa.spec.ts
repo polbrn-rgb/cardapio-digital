@@ -62,7 +62,7 @@ test("impressora: escolhe papel e imprime a conta pela janela do navegador", asy
   const config = page.getByRole("dialog", { name: "Impressora do caixa" });
   await config.getByRole("button", { name: "58 mm" }).click();
   await expect(config.getByRole("button", { name: "58 mm" })).toHaveAttribute("aria-pressed", "true");
-  await config.getByRole("button", { name: "Fechar" }).click();
+  await config.getByRole("button", { name: "Fechar", exact: true }).click();
 
   // o cupom vai para um iframe com a página no tamanho do papel (guardamos o HTML antes de ele sumir)
   await page.evaluate(() => new MutationObserver((mudancas) => mudancas.flatMap((m) => [...m.addedNodes]).forEach((n) => {
@@ -75,4 +75,17 @@ test("impressora: escolhe papel e imprime a conta pela janela do navegador", asy
   expect(cupom).toContain("size: 58mm auto");
   expect(cupom).toContain(`Mesa ${mesa}`);
   expect(cupom).toContain("NAO E DOCUMENTO FISCAL");
+
+  // depois de imprimir, a tela continua respondendo (antes, os toques paravam de funcionar)
+  await page.getByRole("dialog", { name: `Mesa ${mesa}` }).getByRole("button", { name: "Fechar", exact: true }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await page.getByRole("button", { name: "Impressora" }).click();
+  await config.getByRole("button", { name: "Imprimir teste" }).click();
+  await expect(config.getByRole("status")).toHaveText("Teste enviado.");
+  await config.getByRole("button", { name: "80 mm" }).click();
+  await expect(config.getByRole("button", { name: "80 mm" })).toHaveAttribute("aria-pressed", "true");
+  await config.getByRole("button", { name: "Fechar", exact: true }).click();
+  await expect(config).toBeHidden();
+  await page.getByRole("button", { name: "Fechamento" }).click();
+  await expect(page.getByRole("dialog", { name: "Fechamento de hoje" }).getByTestId("total-dia")).toBeVisible();
 });

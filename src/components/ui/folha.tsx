@@ -36,7 +36,7 @@ export function Folha({ aberta, titulo, onFechar, children, rodape }: Props) {
           <button type="button" onClick={onFechar} aria-label={t.fechar}
             className="flex size-11 items-center justify-center rounded-full bg-superficie text-xl leading-none">×</button>
         </header>
-        <div className="overflow-y-auto px-5 pb-4">{children}</div>
+        <div className="overflow-y-auto overscroll-contain px-5 pb-[max(16px,env(safe-area-inset-bottom))]">{children}</div>
         {rodape && <div className="border-t border-superficie px-5 pt-3 pb-[max(16px,env(safe-area-inset-bottom))]">{rodape}</div>}
       </section>
     </div>

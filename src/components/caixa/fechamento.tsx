@@ -16,3 +16,14 @@ export function ResumoFechamento({ fechamento, onImprimir }: { fechamento: Fecha
     </div>
   );
 }
+
+/** Erro do servidor dentro da gaveta, com a explicação e o botão de tentar de novo (o aviso rápido some sem dar tempo de ler). */
+export function ErroCaixa({ mensagem, onTentar }: { mensagem: string; onTentar: () => void }) {
+  return (
+    <div role="alert" className="flex flex-col gap-3 py-4">
+      <p className="font-bold">Não foi possível carregar.</p>
+      <p className="text-sm text-texto-suave">{mensagem}</p>
+      <button type="button" onClick={onTentar} className="h-12 rounded-controle bg-escuro font-bold text-sobre-escuro">Tentar de novo</button>
+    </div>
+  );
+}

@@ -16,10 +16,10 @@ import { CarregandoLista } from "../ui/carregando-lista";
 import { Folha } from "../ui/folha";
 import { useAviso } from "../ui/use-aviso";
 import { ContaCaixa } from "./conta-caixa";
-import { ResumoFechamento } from "./fechamento";
+import { ErroCaixa, ResumoFechamento } from "./fechamento";
 
-type Aberta = { tipo: "mesa"; mesa: MesaAberta; caixa: CaixaMesa | null } | { tipo: "dia"; dia: string; fechamento: Fechamento } | { tipo: "impressora" } | null;
-const botaoTopo = "h-10 rounded-controle px-3 text-sm font-semibold";
+type Aberta = { tipo: "mesa"; mesa: MesaAberta; caixa: CaixaMesa | null; erro?: string } | { tipo: "dia"; dia?: string; fechamento?: Fechamento; erro?: string } | { tipo: "impressora" } | null;
+const botaoTopo = "h-11 touch-manipulation rounded-controle px-3 text-sm font-semibold";
 
 export function PainelCaixa({ slug, restaurante, inicial }: { slug: string; restaurante: string; inicial: MesaAberta[] }) {
   const [mesas, setMesas] = useState(inicial);
@@ -37,13 +37,15 @@ export function PainelCaixa({ slug, restaurante, inicial }: { slug: string; rest
   async function abrirMesa(mesa: MesaAberta) {
     setAberta({ tipo: "mesa", mesa, caixa: null });
     const r = await verCaixaDaMesa(mesa.tabId);
-    if (!r.ok) return avisar(r.erro);
-    setAberta((a) => (a?.tipo === "mesa" && a.mesa.tabId === mesa.tabId ? { ...a, caixa: r.dados } : a));
+    const novo = r.ok ? { caixa: r.dados } : { erro: r.erro };
+    setAberta((a) => (a?.tipo === "mesa" && a.mesa.tabId === mesa.tabId ? { ...a, ...novo } : a));
   }
+  // abre na hora e carrega dentro da gaveta (antes, a tela ficava parada esperando o servidor)
   async function abrirDia() {
+    setAberta({ tipo: "dia" });
     const r = await pagamentosDeHoje(slug);
-    if (!r.ok) return avisar(r.erro);
-    setAberta({ tipo: "dia", dia: r.dados.dia, fechamento: fecharCaixa(r.dados.pagamentos) });
+    const dia = r.ok ? { dia: r.dados.dia, fechamento: fecharCaixa(r.dados.pagamentos) } : { erro: r.erro };
+    setAberta((a) => (a?.tipo === "dia" ? { tipo: "dia", ...dia } : a));
   }
   async function imprimir(linhas: Parameters<typeof impressora.imprimir>[0]) {
     const erro = await impressora.imprimir(linhas);
@@ -85,13 +87,16 @@ export function PainelCaixa({ slug, restaurante, inicial }: { slug: string; rest
         {mesas.map((m) => <LinhaMesa key={m.tabId} mesa={m} onAbrir={() => abrirMesa(m)} />)}
       </main>
       <Folha aberta={aberta !== null} titulo={titulo} onFechar={fechar}>
-        {aberta?.tipo === "mesa" && !aberta.caixa && <CarregandoLista rotulo="Carregando conta" />}
+        {aberta?.tipo === "mesa" && !aberta.caixa && !aberta.erro && <CarregandoLista rotulo="Carregando conta" />}
+        {aberta?.tipo === "mesa" && aberta.erro && <ErroCaixa mensagem={aberta.erro} onTentar={() => abrirMesa(aberta.mesa)} />}
         {aberta?.tipo === "mesa" && aberta.caixa && (
           <ContaCaixa caixa={aberta.caixa} onPagar={(p) => pagar(aberta.mesa, p)}
             onImprimir={() => imprimir(conferencia(aberta.mesa, aberta.caixa!))} onFechar={() => fecharConta(aberta.mesa, aberta.caixa!)} />
         )}
-        {aberta?.tipo === "dia" && (
-          <ResumoFechamento fechamento={aberta.fechamento} onImprimir={() => imprimir(cupomFechamento(restaurante, aberta.dia, aberta.fechamento))} />
+        {aberta?.tipo === "dia" && !aberta.fechamento && !aberta.erro && <CarregandoLista rotulo="Carregando fechamento" />}
+        {aberta?.tipo === "dia" && aberta.erro && <ErroCaixa mensagem={aberta.erro} onTentar={abrirDia} />}
+        {aberta?.tipo === "dia" && aberta.fechamento && (
+          <ResumoFechamento fechamento={aberta.fechamento} onImprimir={() => imprimir(cupomFechamento(restaurante, aberta.dia!, aberta.fechamento!))} />
         )}
         {aberta?.tipo === "impressora" && (
           <ConfigImpressora uso="caixa" config={impressora.config} onMudar={impressora.mudar} onImprimir={impressora.imprimir} />
