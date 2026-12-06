@@ -30,7 +30,7 @@ export const es: Textos = {
   esgotado: "Agotado",
   faltaEscolher: (grupos: string) => `Elige: ${grupos}`,
   observacao: "Nota",
-  exemploObs: "Ej.: sin cebolla",
+  exemploObs: "Ej.: quitar o cambiar algo",
   adicionar: "Agregar",
   diminuir: (nome) => `Quitar uno de ${nome}`,
   aumentar: (nome) => `Sumar uno de ${nome}`,

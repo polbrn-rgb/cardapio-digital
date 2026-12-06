@@ -31,6 +31,11 @@ describe("FolhaProduto", () => {
     });
   });
 
+  it("o exemplo da observação serve para qualquer produto (comida, bebida ou doce)", () => {
+    render(<FolhaProduto produto={smash} onAdicionar={vi.fn()} />);
+    expect(screen.getByLabelText("Observação")).toHaveAttribute("placeholder", "Ex.: tirar ou trocar algum item");
+  });
+
   it("não deixa a quantidade ficar abaixo de 1", () => {
     render(<FolhaProduto produto={smash} onAdicionar={vi.fn()} />);
     expect(screen.getByRole("button", { name: "Diminuir quantidade" })).toBeDisabled();
