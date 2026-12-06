@@ -31,8 +31,9 @@ export function CabecalhoMesa({ restaurante, logoUrl, mesa, cliente, onChamarGar
       </div>
       {extra}
       <button type="button" aria-label={t.chamarGarcom} onClick={onChamarGarcom}
-        className="flex size-11 items-center justify-center rounded-controle bg-superficie">
+        className="flex h-11 shrink-0 items-center gap-1.5 rounded-controle bg-superficie px-3 text-sm font-semibold">
         <IconeSino />
+        <span>{t.garcomCurto}</span>
       </button>
     </header>
   );

@@ -11,6 +11,7 @@ export const en: Textos = {
   aguarde: "Wait a moment and try again.",
   saudacao: (mesa, nome) => `Table ${mesa} · Hi, ${nome}`,
   chamarGarcom: "Call the waiter",
+  garcomCurto: "Waiter",
   manchete: { fresco: ["Order right", "from your table."], bistro: ["Hi, {nome}.", "What will it be today?"], noite: ["Tonight's", "menu"] },
   buscaExemplo: "Burger, juice, dessert…",
   buscar: "Search the menu",
