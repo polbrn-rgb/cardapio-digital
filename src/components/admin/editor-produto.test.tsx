@@ -1,0 +1,58 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import { EditorProduto } from "./editor-produto";
+
+vi.mock("@/app/r/[slug]/admin/acoes", () => ({ enviarFoto: vi.fn() }));
+
+const categorias = [{ id: "c1", nome: "Lanches" }, { id: "c2", nome: "Bebidas" }];
+const produto = { id: "p1", categoriaId: "c1", nome: "Burger", precoCentavos: 3490, ativo: true, adicionais: [{ id: "a1", nome: "Bacon", precoCentavos: 500 }] };
+
+function renderizar(extra: Partial<Parameters<typeof EditorProduto>[0]> = {}) {
+  const onSalvar = vi.fn().mockResolvedValue(true);
+  const onErro = vi.fn();
+  render(<EditorProduto slug="demo" categoriaInicial="c2" categorias={categorias} onSalvar={onSalvar} onErro={onErro} {...extra} />);
+  return { onSalvar, onErro };
+}
+
+describe("EditorProduto", () => {
+  it("cria produto novo convertendo o preço para centavos", async () => {
+    const { onSalvar } = renderizar();
+    await userEvent.type(screen.getByLabelText("Nome"), "Suco verde");
+    await userEvent.type(screen.getByLabelText("Preço (R$)"), "12,50");
+    await userEvent.click(screen.getByRole("button", { name: "+ Adicional" }));
+    await userEvent.type(screen.getByLabelText("Nome do adicional 1"), "Gengibre");
+    await userEvent.type(screen.getByLabelText("Preço do adicional 1"), "2");
+    await userEvent.click(screen.getByRole("button", { name: "Salvar produto" }));
+    expect(onSalvar).toHaveBeenCalledWith({
+      categoriaId: "c2", nome: "Suco verde", descricao: undefined, precoCentavos: 1250, fotoUrl: undefined, ativo: true,
+      adicionais: [{ nome: "Gengibre", precoCentavos: 200 }],
+    });
+  });
+
+  it("edita produto existente: marca esgotado e remove adicional", async () => {
+    const { onSalvar } = renderizar({ produto });
+    expect(screen.getByLabelText("Preço (R$)")).toHaveValue("34,90");
+    await userEvent.click(screen.getByLabelText(/^Disponível/));
+    await userEvent.click(screen.getByRole("button", { name: "Remover adicional 1" }));
+    await userEvent.click(screen.getByRole("button", { name: "Salvar produto" }));
+    expect(onSalvar).toHaveBeenCalledWith(expect.objectContaining({ id: "p1", ativo: false, adicionais: [] }));
+  });
+
+  it("avisa o erro e não salva com preço inválido", async () => {
+    const { onSalvar, onErro } = renderizar();
+    await userEvent.type(screen.getByLabelText("Nome"), "X");
+    await userEvent.type(screen.getByLabelText("Preço (R$)"), "abc");
+    await userEvent.click(screen.getByRole("button", { name: "Salvar produto" }));
+    expect(onErro).toHaveBeenCalledWith("Preço inválido. Ex.: 34,90");
+    expect(onSalvar).not.toHaveBeenCalled();
+  });
+
+  it("excluir pede confirmação", async () => {
+    const onExcluir = vi.fn();
+    renderizar({ produto, onExcluir });
+    await userEvent.click(screen.getByRole("button", { name: "Excluir produto" }));
+    await userEvent.click(screen.getByRole("button", { name: "Toque de novo para excluir" }));
+    expect(onExcluir).toHaveBeenCalledOnce();
+  });
+});

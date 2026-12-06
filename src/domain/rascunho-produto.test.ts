@@ -1,0 +1,35 @@
+import { describe, expect, it } from "vitest";
+import { rascunhoDe, validarRascunho } from "./rascunho-produto";
+
+const produto = {
+  id: "p1", categoriaId: "c1", nome: "Burger", descricao: "Pão e carne", precoCentavos: 3490, ativo: true,
+  adicionais: [{ id: "a1", nome: "Bacon", precoCentavos: 500 }],
+};
+
+describe("rascunhoDe", () => {
+  it("prepara um produto existente para edição", () => {
+    expect(rascunhoDe(produto, "c9")).toEqual({
+      id: "p1", categoriaId: "c1", nome: "Burger", descricao: "Pão e carne", preco: "34,90", fotoUrl: undefined, ativo: true,
+      adicionais: [{ id: "a1", nome: "Bacon", preco: "5,00" }],
+    });
+  });
+  it("começa um produto novo na categoria escolhida", () => {
+    expect(rascunhoDe(undefined, "c9")).toEqual({ categoriaId: "c9", nome: "", descricao: "", preco: "", ativo: true, adicionais: [] });
+  });
+});
+
+describe("validarRascunho", () => {
+  it("converte para o formato de salvar, sem espaços e ignorando adicionais em branco", () => {
+    const r = validarRascunho({ ...rascunhoDe(produto, "c1"), nome: " Burger ", descricao: " ", adicionais: [{ id: "a1", nome: "Bacon", preco: "6" }, { nome: " ", preco: "" }] });
+    expect(r).toEqual({ ok: true, produto: {
+      id: "p1", categoriaId: "c1", nome: "Burger", descricao: undefined, precoCentavos: 3490, fotoUrl: undefined, ativo: true,
+      adicionais: [{ id: "a1", nome: "Bacon", precoCentavos: 600 }],
+    } });
+  });
+  it("aponta o que está errado", () => {
+    const base = rascunhoDe(produto, "c1");
+    expect(validarRascunho({ ...base, nome: " " })).toEqual({ ok: false, erro: "Dê um nome ao produto." });
+    expect(validarRascunho({ ...base, preco: "abc" })).toEqual({ ok: false, erro: "Preço inválido. Ex.: 34,90" });
+    expect(validarRascunho({ ...base, adicionais: [{ nome: "Ovo", preco: "x" }] })).toEqual({ ok: false, erro: "Preço inválido no adicional Ovo." });
+  });
+});

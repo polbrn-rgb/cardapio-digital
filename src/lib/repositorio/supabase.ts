@@ -15,7 +15,7 @@ export function criarRepositorioSupabase(url: string, chavePublica: string): Rep
 
   return {
     async carregarCardapio(slug, mesa) {
-      const { data: r } = await db.from("restaurants").select("id, slug, nome, tables!inner(numero)")
+      const { data: r } = await db.from("restaurants").select("id, slug, nome, cor_destaque, logo_url, config, tables!inner(numero)")
         .eq("slug", slug).eq("tables.numero", mesa).maybeSingle();
       if (!r) return null;
       const [cats, prods] = await Promise.all([
@@ -25,7 +25,11 @@ export function criarRepositorioSupabase(url: string, chavePublica: string): Rep
       ]);
       if (cats.error || prods.error) throw new Error("Não foi possível carregar o cardápio.");
       return {
-        restaurante: { slug: r.slug, nome: r.nome }, mesa,
+        restaurante: {
+          slug: r.slug, nome: r.nome, corDestaque: r.cor_destaque ?? undefined, logoUrl: r.logo_url ?? undefined,
+          observacoes: (r.config as { observacoes?: boolean })?.observacoes ?? true,
+        },
+        mesa,
         categorias: cats.data, produtos: (prods.data as LinhaProduto[]).map(mapearProduto),
       };
     },

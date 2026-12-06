@@ -24,3 +24,11 @@ describe("CabecalhoMesa", () => {
     expect(onChamarGarcom).toHaveBeenCalledOnce();
   });
 });
+
+describe("CabecalhoMesa com logo", () => {
+  it("mostra a logo no lugar das iniciais", () => {
+    const { container } = render(<CabecalhoMesa restaurante="Casa Nova" logoUrl="https://x/logo.webp" mesa={1} cliente="Ana" onChamarGarcom={vi.fn()} />);
+    expect(container.querySelector("img")?.getAttribute("src")).toBe("https://x/logo.webp");
+    expect(screen.queryByText("CN")).toBeNull();
+  });
+});

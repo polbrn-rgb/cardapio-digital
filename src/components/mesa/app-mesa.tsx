@@ -95,7 +95,7 @@ export function AppMesa({ cardapio }: { cardapio: Cardapio }) {
         onVerPedido={() => setGaveta({ tipo: "carrinho" })} onVerConta={abrirConta} />
       </div>
       <Folha aberta={gaveta?.tipo === "produto"} titulo={gaveta?.tipo === "produto" ? gaveta.produto.nome : ""} onFechar={fechar}>
-        {gaveta?.tipo === "produto" && <FolhaProduto key={gaveta.produto.id} produto={gaveta.produto} onAdicionar={adicionar} />}
+        {gaveta?.tipo === "produto" && <FolhaProduto key={gaveta.produto.id} produto={gaveta.produto} onAdicionar={adicionar} observacoes={cardapio.restaurante.observacoes} />}
       </Folha>
       <Folha aberta={gaveta?.tipo === "carrinho"} titulo="Seu pedido" onFechar={fechar}>
         <FolhaCarrinho itens={carrinho} enviando={enviando} onEnviar={enviar}

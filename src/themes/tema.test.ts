@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { comDestaque, temaParaCssVars } from "./tema";
+import { comDestaque, temaParaCssVars, varsDaMarca } from "./tema";
 import { fresco } from "./fresco";
 
 describe("temaParaCssVars", () => {
@@ -29,5 +29,20 @@ describe("comDestaque", () => {
 
   it("rejeita cor inválida", () => {
     expect(() => comDestaque(fresco, "vermelho")).toThrow("cor");
+  });
+});
+
+describe("comDestaque: texto sobre a cor", () => {
+  it("usa texto claro em cor escura e escuro em cor clara", () => {
+    expect(comDestaque(fresco, "#1F6F5C").cores.sobreDestaque).toBe("#FFFFFF");
+    expect(comDestaque(fresco, "#FACC15").cores.sobreDestaque).toBe("#141414");
+  });
+});
+
+describe("varsDaMarca", () => {
+  it("aplica a cor do restaurante, ou o tema puro se não houver cor válida", () => {
+    expect(varsDaMarca(fresco, "#1F6F5C")["--cor-destaque"]).toBe("#1F6F5C");
+    expect(varsDaMarca(fresco, undefined)["--cor-destaque"]).toBe(fresco.cores.destaque);
+    expect(varsDaMarca(fresco, "xyz")["--cor-destaque"]).toBe(fresco.cores.destaque);
   });
 });

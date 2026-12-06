@@ -9,10 +9,11 @@ import { Contador } from "../ui/contador";
 interface Props {
   produto: Produto;
   onAdicionar: (item: ItemCarrinho) => void;
+  observacoes?: boolean;
 }
 
 /** Conteúdo da gaveta de um produto: adicionais, observação e quantidade. */
-export function FolhaProduto({ produto, onAdicionar }: Props) {
+export function FolhaProduto({ produto, onAdicionar, observacoes = true }: Props) {
   const [qtd, setQtd] = useState(1);
   const [marcados, setMarcados] = useState<string[]>([]);
   const [obs, setObs] = useState("");
@@ -38,11 +39,13 @@ export function FolhaProduto({ produto, onAdicionar }: Props) {
           ))}
         </fieldset>
       )}
-      <div className="flex flex-col gap-1">
-        <label htmlFor="obs" className="font-bold">Observação</label>
-        <textarea id="obs" value={obs} onChange={(e) => setObs(e.target.value)} maxLength={140} rows={2}
-          placeholder="Ex.: sem cebola" className="rounded-controle bg-superficie p-3 outline-none focus:ring-2 focus:ring-destaque" />
-      </div>
+      {observacoes && (
+        <div className="flex flex-col gap-1">
+          <label htmlFor="obs" className="font-bold">Observação</label>
+          <textarea id="obs" value={obs} onChange={(e) => setObs(e.target.value)} maxLength={140} rows={2}
+            placeholder="Ex.: sem cebola" className="rounded-controle bg-superficie p-3 outline-none focus:ring-2 focus:ring-destaque" />
+        </div>
+      )}
       <div className="flex items-center gap-3">
         <Contador valor={qtd} onMudar={setQtd} minimo={1} rotuloMenos="Diminuir quantidade" rotuloMais="Aumentar quantidade" />
         <button type="button" onClick={() => onAdicionar(item)}

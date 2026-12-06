@@ -1,0 +1,75 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useRef, useState } from "react";
+import type { DadosAdmin } from "@/lib/repositorio/tipos-admin";
+import { sairDaEquipe } from "@/app/equipe/acoes";
+import { Aviso } from "../ui/aviso";
+import { AbaCardapio } from "./aba-cardapio";
+import { AbaEquipe } from "./aba-equipe";
+import { AbaMarca } from "./aba-marca";
+import { AbaMesas } from "./aba-mesas";
+import { botaoSecundario } from "./estilo";
+import type { Aplicar } from "./tipos";
+
+const ABAS = { cardapio: "Cardápio", marca: "Marca", mesas: "Mesas", equipe: "Equipe" } as const;
+type Aba = keyof typeof ABAS;
+
+export function PainelAdmin({ slug, inicial }: { slug: string; inicial: DadosAdmin }) {
+  const [dados, setDados] = useState(inicial);
+  const [aba, setAba] = useState<Aba>("cardapio");
+  const [aviso, setAviso] = useState<string | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  const avisar = useCallback((mensagem: string) => {
+    clearTimeout(timer.current);
+    setAviso(mensagem);
+    timer.current = setTimeout(() => setAviso(null), 3000);
+  }, []);
+
+  const aplicar: Aplicar = useCallback(async (acao, sucesso) => {
+    const r = await acao;
+    if (!r.ok) {
+      avisar(r.erro);
+      return false;
+    }
+    setDados(r.dados);
+    if (sucesso) avisar(sucesso);
+    return true;
+  }, [avisar]);
+
+  const props = { slug, dados, aplicar, avisar };
+  return (
+    <div className="min-h-dvh">
+      <header className="sticky top-0 z-10 bg-fundo/95 backdrop-blur">
+        <div className="flex items-center gap-2 px-4 pt-3">
+          <div className="flex min-w-0 flex-1 flex-col">
+            <span className="text-xs font-semibold tracking-wide text-texto-suave uppercase">Administração</span>
+            <h1 className="truncate text-xl font-extrabold tracking-tight">{dados.marca.nome}</h1>
+          </div>
+          <button type="button" onClick={() => sairDaEquipe()} className="h-10 rounded-controle px-2 text-sm font-semibold text-texto-suave">Sair</button>
+        </div>
+        <nav role="tablist" aria-label="Seções do admin" className="flex gap-1 px-4 py-2">
+          {(Object.keys(ABAS) as Aba[]).map((a) => (
+            <button key={a} type="button" role="tab" aria-selected={a === aba} onClick={() => setAba(a)}
+              className={`min-h-11 flex-1 rounded-controle px-1 text-sm font-semibold ${a === aba ? "bg-escuro font-bold text-sobre-escuro" : "bg-superficie"}`}>
+              {ABAS[a]}
+            </button>
+          ))}
+        </nav>
+      </header>
+      <main role="tabpanel" aria-label={ABAS[aba]} className="mx-auto max-w-xl px-4 pt-3 pb-16">
+        {aba === "cardapio" && <AbaCardapio {...props} />}
+        {aba === "marca" && <AbaMarca {...props} />}
+        {aba === "mesas" && <AbaMesas {...props} />}
+        {aba === "equipe" && <AbaEquipe {...props} />}
+        <nav aria-label="Outras telas" className="mt-10 flex flex-wrap gap-2 border-t border-superficie pt-4 text-sm font-semibold">
+          <Link href={`/r/${slug}/cozinha`} className={botaoSecundario + " flex items-center"}>Cozinha</Link>
+          <Link href={`/r/${slug}/garcom`} className={botaoSecundario + " flex items-center"}>Garçom</Link>
+          <a href={`/r/${slug}/mesa/1`} target="_blank" rel="noopener" className={botaoSecundario + " flex items-center"}>Ver como cliente</a>
+        </nav>
+      </main>
+      <Aviso mensagem={aviso} />
+    </div>
+  );
+}

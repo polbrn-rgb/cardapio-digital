@@ -36,3 +36,10 @@ describe("FolhaProduto", () => {
     expect(screen.getByRole("button", { name: "Diminuir quantidade" })).toBeDisabled();
   });
 });
+
+describe("FolhaProduto sem observações", () => {
+  it("esconde o campo quando o restaurante desligou a opção", () => {
+    render(<FolhaProduto produto={smash} onAdicionar={vi.fn()} observacoes={false} />);
+    expect(screen.queryByLabelText("Observação")).toBeNull();
+  });
+});

@@ -1,7 +1,9 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { criarAdminSupabase } from "../repositorio/supabase-admin";
 import { criarEquipeSupabase } from "../repositorio/supabase-equipe";
+import type { RepositorioAdmin } from "../repositorio/tipos-admin";
 import { memoria, SUPABASE_CHAVE, SUPABASE_URL, usaSupabase, type RepositorioEquipe } from "../repositorio";
 
 /** Login de demonstração, usado só quando não há Supabase (testes locais e CI). */
@@ -54,4 +56,13 @@ export async function repositorioEquipe(): Promise<RepositorioEquipe> {
     return memoria().equipe;
   }
   return criarEquipeSupabase(await clienteServidor());
+}
+
+/** Repositório do admin; as funções do banco recusam quem não é admin do restaurante. */
+export async function repositorioAdmin(): Promise<RepositorioAdmin> {
+  if (!usaSupabase) {
+    if (!(await usuarioAtual())) throw new Error("Faça login.");
+    return memoria().admin;
+  }
+  return criarAdminSupabase(await clienteServidor());
 }

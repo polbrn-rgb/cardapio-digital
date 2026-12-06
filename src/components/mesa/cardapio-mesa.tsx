@@ -26,7 +26,7 @@ export function CardapioMesa({ cardapio, cliente, onAbrirProduto, onAdicionarRap
 
   return (
     <main className="mx-auto flex w-full max-w-xl flex-col gap-4 px-5 pt-5 pb-32">
-      <CabecalhoMesa restaurante={restaurante.nome} mesa={mesa} cliente={cliente} onChamarGarcom={onChamarGarcom} />
+      <CabecalhoMesa restaurante={restaurante.nome} logoUrl={restaurante.logoUrl} mesa={mesa} cliente={cliente} onChamarGarcom={onChamarGarcom} />
       <h1 className="mt-1 text-[28px] leading-tight font-extrabold tracking-tight">Peça direto<br />da sua mesa.</h1>
       <CampoBusca valor={busca} onMudar={setBusca} placeholder="Hambúrguer, suco, sobremesa…" />
       <ChipsCategorias categorias={categorias} ativa={categoria} onSelecionar={(id) => { setCategoria(id); setBusca(""); }} />

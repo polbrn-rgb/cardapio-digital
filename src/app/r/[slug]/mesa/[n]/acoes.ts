@@ -4,8 +4,8 @@ import { z } from "zod";
 import type { ItemCarrinho } from "@/domain/tipos";
 import { repositorio } from "@/lib/repositorio";
 import type { Acesso, ContaMesa, TipoAlerta } from "@/lib/repositorio/tipos";
+import { executar, type Resultado } from "@/lib/resultado";
 
-export type Resultado<T> = { ok: true; dados: T } | { ok: false; erro: string };
 
 const acessoValido = z.object({
   slug: z.string().regex(/^[a-z0-9-]{2,40}$/),
@@ -20,14 +20,6 @@ const itensValidos = z.array(z.object({
   obs: z.string().max(140).optional(),
 })).min(1).max(50);
 
-async function executar<T>(acao: () => Promise<T>): Promise<Resultado<T>> {
-  try {
-    return { ok: true, dados: await acao() };
-  } catch (e) {
-    const erro = e instanceof z.ZodError ? "Dados inválidos." : e instanceof Error ? e.message : "Erro inesperado.";
-    return { ok: false, erro };
-  }
-}
 
 export async function entrarNaMesa(acesso: Acesso, nome: string) {
   return executar(() => repositorio().abrirMesa(acessoValido.parse(acesso), z.string().max(60).parse(nome)));

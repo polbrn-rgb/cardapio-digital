@@ -37,3 +37,21 @@ export interface Categoria {
   id: string;
   nome: string;
 }
+
+/** Produto como o admin envia para salvar (adicionais sem id são novos). */
+export interface AdicionalEditado {
+  id?: string;
+  nome: string;
+  precoCentavos: Centavos;
+}
+
+export interface ProdutoEditado {
+  id?: string;
+  categoriaId: string;
+  nome: string;
+  descricao?: string;
+  precoCentavos: Centavos;
+  fotoUrl?: string;
+  ativo: boolean;
+  adicionais: AdicionalEditado[];
+}

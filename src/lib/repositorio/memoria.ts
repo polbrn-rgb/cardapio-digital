@@ -1,15 +1,14 @@
 import { validarNomeCliente } from "@/domain/cliente";
 import { statusInicialPedido } from "@/domain/pedido";
 import type { ItemConta } from "@/domain/tipos";
-import { categoriasDemo, produtosDemo } from "./dados-demo";
-import { contaCompleta, criarEstado, MESAS_DEMO, SLUG_DEMO, type Estado, type Pessoa } from "./estado-memoria";
+import { contaCompleta, criarEstado, SLUG_DEMO, type Estado, type Pessoa } from "./estado-memoria";
+import { criarAdminMemoria } from "./memoria-admin";
 import { criarEquipeMemoria } from "./memoria-equipe";
 import type { Acesso, ItemPedido, Repositorio, RepositorioEquipe } from "./tipos";
+import type { RepositorioAdmin } from "./tipos-admin";
 
-const mesaValida = (slug: string, mesa: number) => slug === SLUG_DEMO && Number.isInteger(mesa) && mesa >= 1 && mesa <= MESAS_DEMO;
-
-function montarItem(item: ItemPedido, pessoa: Pessoa): ItemConta {
-  const produto = produtosDemo.find((p) => p.id === item.produtoId && p.ativo);
+function montarItem(estado: Estado, item: ItemPedido, pessoa: Pessoa): ItemConta {
+  const produto = estado.loja.produtos.find((p) => p.id === item.produtoId && p.ativo);
   if (!produto) throw new Error("Produto indisponível.");
   if (!Number.isInteger(item.qtd) || item.qtd < 1 || item.qtd > 50) throw new Error("Quantidade inválida.");
   const adicionais = item.adicionais.map((id) => {
@@ -25,6 +24,8 @@ function montarItem(item: ItemPedido, pessoa: Pessoa): ItemConta {
 
 /** Lado do cliente da versão em memória. Segue as regras de supabase/migrations/0003. */
 function criarClienteMemoria(estado: Estado): Repositorio {
+  const mesaValida = (slug: string, mesa: number) => slug === SLUG_DEMO && Number.isInteger(mesa) && mesa >= 1 && mesa <= estado.loja.mesas;
+
   function pessoaDaMesa({ slug, mesa, dispositivo }: Acesso) {
     const conta = mesaValida(slug, mesa) ? estado.contas.get(mesa) : undefined;
     const pessoa = conta?.pessoas.get(dispositivo);
@@ -35,7 +36,9 @@ function criarClienteMemoria(estado: Estado): Repositorio {
   return {
     async carregarCardapio(slug, mesa) {
       if (!mesaValida(slug, mesa)) return null;
-      return { restaurante: { slug, nome: "Seu Restaurante" }, mesa, categorias: categoriasDemo, produtos: produtosDemo };
+      const { marca, categorias, produtos } = estado.loja;
+      const restaurante = { slug, nome: marca.nome, corDestaque: marca.corDestaque, logoUrl: marca.logoUrl, observacoes: marca.config.observacoes };
+      return structuredClone({ restaurante, mesa, categorias, produtos });
     },
 
     async abrirMesa({ slug, mesa, dispositivo }, nomeInformado) {
@@ -52,7 +55,7 @@ function criarClienteMemoria(estado: Estado): Repositorio {
       const { conta, pessoa } = pessoaDaMesa(acesso);
       if (itens.length < 1 || itens.length > 50) throw new Error("Pedido vazio ou grande demais.");
       const status = statusInicialPedido({ contaConfirmada: conta.confirmada });
-      const montados = itens.map((i) => montarItem(i, pessoa));
+      const montados = itens.map((i) => montarItem(estado, i, pessoa));
       estado.pedidos.push({ id: estado.novoId("o"), conta, pessoa, status, criadoEm: new Date().toISOString(), itens: montados, concluido: false });
       return status;
     },
@@ -70,9 +73,9 @@ function criarClienteMemoria(estado: Estado): Repositorio {
   };
 }
 
-export function criarMemoria(): { cliente: Repositorio; equipe: RepositorioEquipe } {
+export function criarMemoria(): { cliente: Repositorio; equipe: RepositorioEquipe; admin: RepositorioAdmin } {
   const estado = criarEstado();
-  return { cliente: criarClienteMemoria(estado), equipe: criarEquipeMemoria(estado) };
+  return { cliente: criarClienteMemoria(estado), equipe: criarEquipeMemoria(estado), admin: criarAdminMemoria(estado) };
 }
 
 export const criarRepositorioMemoria = () => criarMemoria().cliente;
