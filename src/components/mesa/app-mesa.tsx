@@ -13,13 +13,14 @@ import { CarregandoLista } from "../ui/carregando-lista";
 import { Folha } from "../ui/folha";
 import { CardapioMesa } from "./cardapio-mesa";
 import { FolhaCarrinho } from "./folha-carrinho";
+import { FolhaChamarGarcom } from "./folha-chamar-garcom";
 import { FolhaConta } from "./folha-conta";
 import { FolhaProduto } from "./folha-produto";
 import { SeletorIdioma } from "./seletor-idioma";
 import { TelaNome } from "./tela-nome";
 import { chaveNome, useDispositivo } from "./use-dispositivo";
 
-type Gaveta = { tipo: "produto"; produto: Produto } | { tipo: "carrinho" } | { tipo: "conta"; conta: ContaMesa | null } | null;
+type Gaveta = { tipo: "produto"; produto: Produto } | { tipo: "carrinho" } | { tipo: "conta"; conta: ContaMesa | null } | { tipo: "garcom" } | null;
 
 const paraItem = (p: Produto): ItemCarrinho => ({ produtoId: p.id, nome: p.nome, precoCentavos: p.precoCentavos, qtd: 1, adicionais: [] });
 
@@ -98,7 +99,7 @@ export function AppMesa({ cardapio }: { cardapio: Cardapio }) {
     <>
       <Aviso mensagem={aviso} />
       <div inert={gaveta !== null}>
-      <CardapioMesa cardapio={cardapio} cliente={cliente} extra={seletor} onChamarGarcom={() => alertar("garcom")}
+      <CardapioMesa cardapio={cardapio} cliente={cliente} extra={seletor} onChamarGarcom={() => setGaveta({ tipo: "garcom" })}
         onAbrirProduto={(produto) => setGaveta({ tipo: "produto", produto })} onAdicionarRapido={(p) => adicionar(paraItem(p))} />
       <BarraPedido quantidade={contarItens(carrinho)} totalCentavos={totalCarrinho(carrinho)}
         onVerPedido={() => setGaveta({ tipo: "carrinho" })} onVerConta={abrirConta} />
@@ -113,6 +114,9 @@ export function AppMesa({ cardapio }: { cardapio: Cardapio }) {
       <Folha aberta={gaveta?.tipo === "conta"} titulo={t.contaDaMesa} onFechar={fechar}>
         {gaveta?.tipo === "conta" && !gaveta.conta && <CarregandoLista rotulo={t.carregandoConta} />}
         {gaveta?.tipo === "conta" && gaveta.conta && <FolhaConta conta={gaveta.conta} onPedirConta={() => { fechar(); alertar("conta"); }} />}
+      </Folha>
+      <Folha aberta={gaveta?.tipo === "garcom"} titulo={t.confirmarGarcom} onFechar={fechar}>
+        <FolhaChamarGarcom mesa={cardapio.mesa} onCancelar={fechar} onChamar={() => { fechar(); alertar("garcom"); }} />
       </Folha>
     </>
   );

@@ -77,6 +77,11 @@ test("conta separa quem pediu em cada celular", async ({ page, browser }, info) 
 test("chama o garçom e pede a conta", async ({ page }, info) => {
   await entrar(page, mesaDo(info, 4), "Ana");
   await page.getByRole("button", { name: "Chamar garçom" }).click();
+  const confirmar = page.getByRole("dialog", { name: "Chamar o garçom?" });
+  await confirmar.getByRole("button", { name: "Cancelar" }).click();
+  await expect(confirmar).toBeHidden(); // tocou sem querer: nada é enviado
+  await page.getByRole("button", { name: "Chamar garçom" }).click();
+  await confirmar.getByRole("button", { name: "Sim, chamar" }).click();
   await expect(page.getByRole("status")).toContainText("Garçom chamado");
   await page.getByRole("button", { name: "Conta" }).click();
   await page.getByRole("button", { name: "Pedir a conta" }).click();
