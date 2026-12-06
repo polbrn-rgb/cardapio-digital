@@ -7,6 +7,7 @@ const DESCRICAO: Record<Area, string> = {
   admin: "Cardápio, marca, mesas, QR Codes e equipe",
   cozinha: "Pedidos chegando em tempo real",
   garcom: "Chamadas, contas e confirmação de mesas",
+  caixa: "Cobrança das mesas, impressão e fechamento do dia",
 };
 
 const opcao = "flex min-h-16 flex-col justify-center rounded-card bg-superficie px-4 py-3 active:scale-[0.98] transition-transform";

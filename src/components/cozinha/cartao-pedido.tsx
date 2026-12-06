@@ -7,6 +7,7 @@ interface Props {
   agora: Date;
   onConfirmar: () => void;
   onConcluir: () => void;
+  onImprimir?: () => void;
 }
 
 const corTempo: Record<Urgencia, string> = {
@@ -15,7 +16,7 @@ const corTempo: Record<Urgencia, string> = {
   atrasado: "bg-[#FBD5D0] text-[#8A1C0F]",
 };
 
-export function CartaoPedido({ pedido, agora, onConfirmar, onConcluir }: Props) {
+export function CartaoPedido({ pedido, agora, onConfirmar, onConcluir, onImprimir }: Props) {
   const aguardando = pedido.status === "aguardando_confirmacao";
   return (
     <article aria-label={`Pedido da mesa ${pedido.mesa}`}
@@ -42,7 +43,13 @@ export function CartaoPedido({ pedido, agora, onConfirmar, onConcluir }: Props) 
           <button type="button" onClick={onConfirmar} className="h-12 rounded-controle bg-destaque font-bold text-sobre-destaque">Confirmar mesa</button>
         </div>
       ) : (
-        <button type="button" onClick={onConcluir} className="h-12 rounded-controle bg-escuro font-bold text-sobre-escuro">Pronto</button>
+        <div className="flex gap-2">
+          {onImprimir && (
+            <button type="button" onClick={onImprimir} aria-label={`Imprimir pedido da mesa ${pedido.mesa}`}
+              className="h-12 rounded-controle bg-superficie px-4 font-bold">Imprimir</button>
+          )}
+          <button type="button" onClick={onConcluir} className="h-12 flex-1 rounded-controle bg-escuro font-bold text-sobre-escuro">Pronto</button>
+        </div>
       )}
     </article>
   );

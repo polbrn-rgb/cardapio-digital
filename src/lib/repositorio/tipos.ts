@@ -1,4 +1,5 @@
 import type { AcessoEquipe } from "@/domain/acesso";
+import type { Pagamento, PagamentoDoDia } from "@/domain/caixa";
 import type { Assinatura } from "@/domain/assinatura";
 import type { StatusPedido } from "@/domain/pedido";
 import type { Categoria, ItemConta, Produto } from "@/domain/tipos";
@@ -93,6 +94,11 @@ export interface MesaAberta {
   pediuConta: boolean;
 }
 
+export interface PagamentoRegistrado extends Pagamento { id: string; criadoEm: string }
+
+/** Conta da mesa com o que já foi pago, para o caixa. */
+export interface CaixaMesa { conta: ContaMesa; pagamentos: PagamentoRegistrado[] }
+
 /** O que a equipe logada (cozinha, garçom, admin) pode fazer. */
 export interface RepositorioEquipe {
   meusRestaurantes(): Promise<RestauranteDaEquipe[]>;
@@ -103,4 +109,8 @@ export interface RepositorioEquipe {
   mesasAbertas(slug: string): Promise<MesaAberta[]>;
   contaDaMesa(tabId: string): Promise<ContaMesa>;
   fecharMesa(tabId: string): Promise<void>;
+  caixaDaMesa(tabId: string): Promise<CaixaMesa>;
+  registrarPagamento(tabId: string, pagamento: Pagamento): Promise<void>;
+  /** Pagamentos recebidos no dia (AAAA-MM-DD, horário do Brasil). */
+  pagamentosDoDia(slug: string, dia: string): Promise<PagamentoDoDia[]>;
 }

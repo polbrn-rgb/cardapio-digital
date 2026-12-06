@@ -44,3 +44,8 @@ export function pendentesPorMesa(pedidos: PedidoResumo[]) {
   }
   return [...mesas.values()];
 }
+
+/** Pedidos confirmados que ainda não saíram na impressora da cozinha (o 1º da mesa só sai depois de confirmado). */
+export function paraImprimir<T extends { id: string; status: StatusPedido; criadoEm: string }>(impressos: Set<string>, pedidos: T[]): T[] {
+  return ordenarPedidos(pedidos.filter((p) => p.status === "realizado" && !impressos.has(p.id)));
+}

@@ -1,10 +1,10 @@
 /** Quem entra em qual tela da equipe. O admin (um por restaurante) entra em tudo; o resto só nas áreas marcadas. */
-export type Area = "admin" | "cozinha" | "garcom";
+export type Area = "admin" | "cozinha" | "garcom" | "caixa";
 export type AreaEquipe = Exclude<Area, "admin">;
 export type Papel = "admin" | "equipe";
 
-export const AREAS_EQUIPE: AreaEquipe[] = ["cozinha", "garcom"];
-export const NOME_AREA: Record<Area, string> = { admin: "Administrador", cozinha: "Cozinha", garcom: "Garçom" };
+export const AREAS_EQUIPE: AreaEquipe[] = ["cozinha", "garcom", "caixa"];
+export const NOME_AREA: Record<Area, string> = { admin: "Administrador", cozinha: "Cozinha", garcom: "Garçom", caixa: "Caixa" };
 
 export interface AcessoEquipe { papel: Papel; areas: AreaEquipe[] }
 

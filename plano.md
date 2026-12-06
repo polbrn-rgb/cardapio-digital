@@ -81,7 +81,7 @@ Produto **comercial** (vendido a restaurantes): o visual precisa ser profissiona
 - ✅ **Fase 9. Venda por assinatura:** login único com escolha de área, um admin por restaurante, áreas por pessoa e painel do dono (restaurantes, mensalidade e bloqueio).
 - ✅ **Fase 10. Pronto para vender:** senhas (trocar, criar a própria no 1º login, esqueci minha senha, senha nova gerada pelo admin ou pelo dono), combos e separação entre cozinha e garçom também no banco. Falta só configurar um SMTP próprio no Supabase para o e-mail de "esqueci minha senha" chegar aos clientes.
 - ✅ **Marca Zero Espera:** app da equipe, site de vendas em `/` e fim das demos (detalhes no fim deste arquivo).
-- ⬜ **Fase 11. Caixa:** tela de cobrança das mesas com impressão em impressora térmica (detalhes abaixo).
+- ✅ **Fase 11. Caixa:** tela de cobrança das mesas com impressão em impressora térmica (detalhes abaixo). Ainda falta: desconto e cancelamento de item.
 
 ### Observações da Fase 8
 - Idiomas: botões, avisos e textos do app mudam (PT/EN/ES). Nomes e descrições dos pratos ficam como o restaurante escreveu.
@@ -109,28 +109,36 @@ Produto **comercial** (vendido a restaurantes): o visual precisa ser profissiona
 - **Sabores** (`src/domain/sabores.ts`, migração 0012): seção própria no editor do produto. Por padrão todos os sabores custam o preço do produto; com "Preço diferente por sabor", cada um tem o seu (o menor vira o preço do produto e os outros guardam a diferença). O admin escolhe quantos sabores o cliente pode pedir (1 ou mais); com vários, cobra o sabor mais caro. Sabor esgotado aparece riscado e não pode ser escolhido. A cozinha e a conta mostram "Sabor: Laranja".
 - **Áreas no banco** (`0011`): só quem tem cozinha conclui pedidos; só quem tem garçom vê as mesas abertas, a conta e fecha a mesa. O admin entra em tudo. A equipe não altera pedidos, contas e alertas direto nas tabelas, só pelas funções.
 
-### Fase 11: caixa (a fazer)
-- **Endereço:** `/r/[slug]/caixa`. É uma nova área (`caixa`) que o admin libera por e-mail, como cozinha e garçom. Pensada para o computador ou tablet do balcão, mas tem que funcionar no celular.
-- **Cobrança das mesas:**
-  - lista das mesas abertas com o total;
-  - conta detalhada por pessoa e pela mesa toda, com taxa de serviço;
-  - pagamento dividido entre pessoas e entre formas (dinheiro com troco, Pix, débito, crédito);
-  - desconto e cancelamento de item, com motivo (só admin ou caixa);
-  - fecha a mesa quando tudo estiver pago.
-- **Fechamento do caixa do dia:** total por forma de pagamento, mesas atendidas e ticket médio.
-- **Banco:**
-  - tabela `pagamentos` (mesa/conta, forma, valor, troco, quem recebeu, quando);
-  - função `registrar_pagamento`, checando a área `caixa`.
-  - Regras em `src/domain/caixa.ts`: divisão, troco, quanto falta pagar.
-- **Impressão (impressoras térmicas de 58 e 80 mm, padrão ESC/POS: Epson, Elgin, Bematech, Daruma, Tanca e outras):**
-  1. **Pelo navegador (`window.print`)**, com uma página de cupom formatada para 58/80 mm. Funciona com qualquer impressora que tenha driver instalado no computador. É o caminho mais compatível e entra primeiro.
-  2. **ESC/POS direto, sem caixa de diálogo:**
-     - USB/serial via Web Serial ou WebUSB (Chrome no computador e no Android);
-     - Bluetooth para as impressoras portáteis (Web Bluetooth).
-     - Também corta o papel e abre a gaveta de dinheiro.
-  3. **Impressora de rede (IP, porta 9100):** o navegador não fala direto com ela. Precisa de um pequeno programa no computador do restaurante (ponte local). Fica para depois, se algum cliente pedir.
-  - Comanda da cozinha impressa também pode usar o mesmo código.
-  - ⚠️ O cupom é **não fiscal** ("conferência de conta"). Nota fiscal (NFC-e) exige integração com um emissor fiscal autorizado. É outra fase, se for necessária.
+### Fase 11: caixa e impressoras térmicas
+- **Endereço:** `/r/[slug]/caixa`. É uma área nova (`caixa`) que o admin libera por e-mail, como a cozinha e o garçom. Funciona no computador do balcão, no tablet e no celular.
+- **Cobrança** (`src/domain/caixa.ts`):
+  - lista das mesas abertas; a conta abre com o total por pessoa, o serviço e o total;
+  - o pagamento pode ser em partes, por pessoa ou dividido igualmente (÷ N), em dinheiro, Pix, débito ou crédito;
+  - no dinheiro, "Dinheiro recebido" calcula o troco; nenhuma forma passa do que falta pagar;
+  - o botão "Fechar mesa" aparece quando falta R$ 0,00.
+- **Fechamento do dia:** total por forma de pagamento, mesas atendidas e ticket médio (no horário de Brasília). Pode ser impresso.
+- **Banco** (`0014_caixa.sql`):
+  - a tabela `pagamentos` só é acessada pelas funções `caixa_mesa`, `registrar_pagamento` e `pagamentos_do_dia`, que checam a área `caixa`;
+  - o garçom e o caixa veem as mesas abertas e fecham a mesa;
+  - os testes ficam em `supabase/testes/caixa.sql`.
+- **Impressão** (`src/domain/cupom.ts`, `cupons.ts`, `escpos.ts` e `src/lib/impressora/`). Cada aparelho guarda a própria impressora; cozinha e caixa ficam separados.
+  1. **Janela de impressão** (padrão): uma página de cupom de 58 ou 80 mm. Funciona com qualquer impressora instalada no computador.
+  2. **ESC/POS direto, sem janela** (Chrome ou Edge; no Android, Chrome):
+     - cabo USB pela porta serial (Web Serial);
+     - cabo USB direto (WebUSB);
+     - Bluetooth BLE (Web Bluetooth).
+     Depois de conectada uma vez, a impressora reconecta sozinha. Corta o papel e abre a gaveta de dinheiro.
+  - **Cozinha:** botão "Imprimir" em cada pedido. A opção "Imprimir sozinho cada pedido confirmado" imprime a comanda (o 1º pedido da mesa só sai depois de confirmado).
+  - **Caixa:**
+    - "Imprimir conta" (conferência, com pagamentos e troco) e "Imprimir fechamento";
+    - opção de imprimir a conta ao fechar a mesa;
+    - opção de abrir a gaveta ao receber em dinheiro.
+  - Os textos saem sem acento (Acai, Pao) para funcionar em qualquer tabela de caracteres das térmicas.
+  - Dica para imprimir sem janela pela opção 1: abrir o Chrome com `--kiosk-printing` e escolher a térmica como impressora padrão.
+  - ⚠️ O cupom é **não fiscal** ("conferência de conta"). A NFC-e exige um emissor fiscal autorizado e fica para outra fase.
+- **Fica para depois:**
+  - desconto e cancelamento de item, com motivo;
+  - impressora de rede (IP, porta 9100), que precisa de um programa ponte no computador do restaurante.
 
 ## 7. Hospedagem
 - **Desenvolvimento e demonstrações:** Vercel Hobby (grátis).

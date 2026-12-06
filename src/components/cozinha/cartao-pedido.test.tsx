@@ -36,4 +36,11 @@ describe("CartaoPedido", () => {
     await userEvent.click(screen.getByRole("button", { name: "Confirmar mesa" }));
     expect(onConfirmar).toHaveBeenCalledOnce();
   });
+
+  it("imprime a comanda do pedido", async () => {
+    const onImprimir = vi.fn();
+    render(<CartaoPedido pedido={pedido} agora={agora} onConfirmar={vi.fn()} onConcluir={vi.fn()} onImprimir={onImprimir} />);
+    await userEvent.click(screen.getByRole("button", { name: "Imprimir pedido da mesa 3" }));
+    expect(onImprimir).toHaveBeenCalledOnce();
+  });
 });

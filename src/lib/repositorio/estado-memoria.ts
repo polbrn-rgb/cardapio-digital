@@ -1,3 +1,4 @@
+import type { FormaPagamento } from "@/domain/caixa";
 import type { StatusPedido } from "@/domain/pedido";
 import type { Categoria, ItemConta, Produto } from "@/domain/tipos";
 import { categoriasDemo, produtosDemo } from "./dados-demo";
@@ -9,6 +10,7 @@ import type { RestaurantePlataforma } from "./tipos-plataforma";
 export interface Pessoa { guestId: string; nome: string }
 export interface Conta { id: string; mesa: number; confirmada: boolean; abertaEm: string; pessoas: Map<string, Pessoa> }
 export interface PedidoMem { id: string; conta: Conta; pessoa: Pessoa; status: StatusPedido; criadoEm: string; itens: ItemConta[]; concluido: boolean }
+export interface PagamentoMem { id: string; tabId: string; forma: FormaPagamento; valor: number; troco: number; criadoEm: string }
 export interface AlertaMem { id: string; conta: Conta; pessoa: Pessoa; tipo: TipoAlerta; criadoEm: string; atendido: boolean }
 
 /** Restaurante demo editável pelo admin (na memória). */
@@ -26,6 +28,7 @@ export interface Estado {
   contas: Map<number, Conta>;
   pedidos: PedidoMem[];
   alertas: AlertaMem[];
+  pagamentos: PagamentoMem[];
   loja: Loja;
   /** Restaurantes criados pelo dono no painel da plataforma (só a lista; o cardápio na memória é só o demo). */
   outrosRestaurantes: RestaurantePlataforma[];
@@ -33,7 +36,7 @@ export interface Estado {
 }
 
 export const SLUG_DEMO = "demo";
-export const MESAS_DEMO = 60; // na memória, mais mesas para os testes E2E não se cruzarem
+export const MESAS_DEMO = 70; // na memória, mais mesas para os testes E2E não se cruzarem
 export const ID_RESTAURANTE_DEMO = "r-demo";
 export const EU_DEMO = { userId: "u-equipe", email: "equipe@demo.local" };
 
@@ -50,7 +53,7 @@ function lojaDemo(): Loja {
 
 export function criarEstado(): Estado {
   let seq = 0;
-  return { contas: new Map(), pedidos: [], alertas: [], loja: lojaDemo(), outrosRestaurantes: [], novoId: (prefixo) => `${prefixo}${++seq}` };
+  return { contas: new Map(), pedidos: [], alertas: [], pagamentos: [], loja: lojaDemo(), outrosRestaurantes: [], novoId: (prefixo) => `${prefixo}${++seq}` };
 }
 
 export function contaCompleta(estado: Estado, conta: Conta): ContaMesa {

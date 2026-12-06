@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { mapearConta, mapearMesas, mapearPainel, mapearRestauranteEquipe, type LinhaRestauranteEquipe } from "./mapeamento";
+import { mapearCaixa, mapearPagamentosDoDia } from "./mapeamento-caixa";
 import type { RepositorioEquipe } from "./tipos";
 
 /** Repositório da equipe: usa o cliente Supabase da pessoa logada (as funções do banco checam a permissão). */
@@ -18,5 +19,10 @@ export function criarEquipeSupabase(db: SupabaseClient): RepositorioEquipe {
     mesasAbertas: async (slug) => mapearMesas(await rpc("mesas_abertas", { p_slug: slug })),
     contaDaMesa: async (id) => mapearConta(await rpc("conta_mesa", { p_tab: id })),
     fecharMesa: async (id) => { await rpc("fechar_mesa", { p_tab: id }); },
+    caixaDaMesa: async (id) => mapearCaixa(await rpc("caixa_mesa", { p_tab: id })),
+    registrarPagamento: async (id, p) => {
+      await rpc("registrar_pagamento", { p_tab: id, p_forma: p.forma, p_valor: p.valor, p_troco: p.troco });
+    },
+    pagamentosDoDia: async (slug, dia) => mapearPagamentosDoDia(await rpc("pagamentos_do_dia", { p_slug: slug, p_dia: dia })),
   };
 }

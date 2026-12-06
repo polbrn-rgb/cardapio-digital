@@ -1,3 +1,6 @@
+import { faltaPagar } from "@/domain/caixa";
+import { resumirConta } from "@/domain/conta";
+import { hojeNoBrasil } from "@/domain/assinatura";
 import { subtotalItem } from "@/domain/item";
 import { contaCompleta, EU_DEMO, SLUG_DEMO, type Estado } from "./estado-memoria";
 import type { RepositorioEquipe } from "./tipos";
@@ -9,6 +12,10 @@ export function criarEquipeMemoria(estado: Estado): RepositorioEquipe {
     if (!conta) throw new Error("Sem permissão.");
     return conta;
   };
+  const caixaDe = (tabId: string) => ({
+    conta: contaCompleta(estado, contaPorId(tabId)),
+    pagamentos: estado.pagamentos.filter((p) => p.tabId === tabId).map(({ id, forma, valor, troco, criadoEm }) => ({ id, forma, valor, troco, criadoEm })),
+  });
   return {
     async meusRestaurantes() {
       const eu = estado.loja.equipe.find((m) => m.userId === EU_DEMO.userId);
@@ -59,6 +66,24 @@ export function criarEquipeMemoria(estado: Estado): RepositorioEquipe {
       const conta = contaPorId(tabId);
       estado.contas.delete(conta.mesa);
       estado.alertas.filter((a) => a.conta === conta).forEach((a) => (a.atendido = true));
+    },
+
+    async caixaDaMesa(tabId) {
+      return caixaDe(tabId);
+    },
+
+    async registrarPagamento(tabId, pagamento) {
+      const { conta, pagamentos } = caixaDe(tabId);
+      const falta = faltaPagar(resumirConta(conta.itens, conta.taxaServico).total, pagamentos);
+      if (pagamento.valor < 1 || pagamento.valor > falta) throw new Error("O valor passa do que falta pagar.");
+      if (pagamento.troco && pagamento.forma !== "dinheiro") throw new Error("Só tem troco no dinheiro.");
+      estado.pagamentos.push({ id: estado.novoId("pg"), tabId, ...pagamento, criadoEm: new Date().toISOString() });
+    },
+
+    async pagamentosDoDia(slug, dia) {
+      if (slug !== SLUG_DEMO) throw new Error("Sem permissão.");
+      return estado.pagamentos.filter((p) => hojeNoBrasil(new Date(p.criadoEm)) === dia)
+        .map(({ tabId, forma, valor }) => ({ tabId, forma, valor }));
     },
   };
 }
