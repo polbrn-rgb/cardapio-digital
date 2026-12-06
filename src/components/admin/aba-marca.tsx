@@ -80,7 +80,7 @@ function FormMarca({ slug, dados, aplicar, avisar }: PropsAba) {
       <label className="flex min-h-14 items-center gap-3 rounded-controle bg-superficie px-4 py-2 font-semibold">
         <input type="checkbox" checked={marca.config.observacoes} className="size-5 accent-destaque"
           onChange={(e) => mudar({ config: { ...marca.config, observacoes: e.target.checked } })} />
-        <span className="flex flex-col">Observação nos itens<span className="text-sm font-normal text-texto-suave">Ex.: “sem cebola”</span></span>
+        <span className="flex flex-col">Observação nos itens<span className="text-sm font-normal text-texto-suave">Ex.: “tirar ou trocar algum item”</span></span>
       </label>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-sm font-bold">Idiomas do cardápio</legend>

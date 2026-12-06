@@ -30,7 +30,7 @@ export const en: Textos = {
   esgotado: "Sold out",
   faltaEscolher: (grupos: string) => `Choose: ${grupos}`,
   observacao: "Note",
-  exemploObs: "E.g.: no onions",
+  exemploObs: "E.g.: remove or swap an item",
   adicionar: "Add",
   diminuir: (nome) => `Decrease ${nome}`,
   aumentar: (nome) => `Increase ${nome}`,

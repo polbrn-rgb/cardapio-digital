@@ -32,7 +32,7 @@ export const pt = {
   esgotado: "Esgotado",
   faltaEscolher: (grupos: string) => `Escolha: ${grupos}`,
   observacao: "Observação",
-  exemploObs: "Ex.: sem cebola",
+  exemploObs: "Ex.: tirar ou trocar algum item",
   adicionar: "Adicionar",
   diminuir: (nome: string) => `Diminuir ${nome}`,
   aumentar: (nome: string) => `Aumentar ${nome}`,
