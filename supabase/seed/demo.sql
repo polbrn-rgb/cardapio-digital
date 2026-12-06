@@ -33,5 +33,17 @@ select prods.restaurant_id, prods.id, a.nome, a.preco from prods join (values
   ('Cheddar & bacon', 'Bacon extra', 500), ('Frango crocante', 'Queijo prato', 400)
 ) a(prod, nome, preco) on a.prod = prods.nome;
 
+-- Suco com sabores: o cliente escolhe até 2; Maracujá está esgotado.
+with suco as (
+  insert into public.products (restaurant_id, category_id, nome, descricao, preco_centavos, max_sabores, ordem)
+  select c.restaurant_id, c.id, 'Suco natural', '500 ml. Escolha até 2 sabores.', 1190, 2, 3
+  from public.categories c join public.restaurants r on r.id = c.restaurant_id where r.slug = 'demo' and c.nome = 'Bebidas'
+  returning id, restaurant_id
+)
+insert into public.addons (restaurant_id, product_id, nome, preco_centavos, sabor, esgotado)
+select suco.restaurant_id, suco.id, s.nome, s.preco, true, s.esgotado from suco cross join (values
+  ('Laranja', 0, false), ('Morango', 200, false), ('Abacaxi com hortelã', 0, false), ('Maracujá', 0, true)
+) s(nome, preco, esgotado);
+
 select (select count(*) from public.products p join public.restaurants r on r.id = p.restaurant_id where r.slug = 'demo') as produtos,
        (select count(*) from public.tables t join public.restaurants r on r.id = t.restaurant_id where r.slug = 'demo') as mesas;

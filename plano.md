@@ -104,6 +104,7 @@ Produto **comercial** (vendido a restaurantes): o visual precisa ser profissiona
 ### Fase 10: combos e áreas no banco
 - **Combo** (`src/domain/combo.ts`): é um produto com adicionais que têm **grupo** (ex.: "Bebida"). O cliente escolhe **exatamente 1** opção de cada grupo, e cada opção pode ter preço extra (ex.: Limonada +R$ 2). Adicionais sem grupo continuam opcionais. A cozinha e a conta mostram "Bebida: Limonada".
 - **Admin:** no editor do produto, cada adicional tem o campo "Grupo do combo (opcional)".
+- **Sabores** (`src/domain/sabores.ts`, migração 0012): seção própria no editor do produto. Por padrão todos os sabores custam o preço do produto; com "Preço diferente por sabor", cada um tem o seu (o menor vira o preço do produto e os outros guardam a diferença). O admin escolhe quantos sabores o cliente pode pedir (1 ou mais); com vários, cobra o sabor mais caro. Sabor esgotado aparece riscado e não pode ser escolhido. A cozinha e a conta mostram "Sabor: Laranja".
 - **Áreas no banco** (`0011`): só quem tem cozinha conclui pedidos; só quem tem garçom vê as mesas abertas, a conta e fecha a mesa. O admin entra em tudo. A equipe não altera pedidos, contas e alertas direto nas tabelas, só pelas funções.
 
 ## 7. Hospedagem

@@ -37,4 +37,10 @@ export const produtosDemo: Produto[] = [
     { id: "11-limonada", nome: "Limonada suíça", precoCentavos: 200, grupo: "Bebida" },
     { id: "11-bacon", nome: "Bacon", precoCentavos: 500 },
   ]),
+  { ...p("12", "bebidas", "Suco natural", 1190, "500 ml. Escolha até 2 sabores.", [
+    { id: "12-laranja", nome: "Laranja", precoCentavos: 0, sabor: true },
+    { id: "12-morango", nome: "Morango", precoCentavos: 200, sabor: true },
+    { id: "12-abacaxi", nome: "Abacaxi com hortelã", precoCentavos: 0, sabor: true },
+    { id: "12-maracuja", nome: "Maracujá", precoCentavos: 0, sabor: true, esgotado: true },
+  ]), maxSabores: 2 },
 ];

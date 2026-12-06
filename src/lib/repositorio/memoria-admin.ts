@@ -14,7 +14,10 @@ function validarProduto(estado: Estado, p: ProdutoEditado) {
   exigir(tamanho(p.nome, 1, 80), "Nome do produto inválido.");
   exigir(entre(p.precoCentavos, 0, PRECO_MAXIMO), "Preço inválido.");
   exigir(estado.loja.categorias.some((c) => c.id === p.categoriaId), "Categoria inválida.");
-  exigir(p.adicionais.length <= 20, "No máximo 20 adicionais.");
+  exigir(p.adicionais.filter((a) => !a.sabor).length <= 20, "No máximo 20 adicionais.");
+  const sabores = p.adicionais.filter((a) => a.sabor).length;
+  exigir(sabores <= 20, "No máximo 20 sabores.");
+  exigir(entre(p.maxSabores ?? 1, 1, Math.max(sabores, 1)), "Quantidade de sabores inválida.");
   p.adicionais.forEach((a) => exigir(tamanho(a.nome, 1, 40) && entre(a.precoCentavos, 0, 1_000_000), "Adicional inválido."));
   p.adicionais.forEach((a) => exigir((a.grupo ?? "").trim().length <= 30, "Nome do grupo muito longo (até 30 letras)."));
 }
@@ -22,11 +25,13 @@ function validarProduto(estado: Estado, p: ProdutoEditado) {
 function montarProduto(estado: Estado, id: string, p: ProdutoEditado, antigo?: Produto): Produto {
   const adicionais = p.adicionais.map((a) => ({
     id: a.id && antigo?.adicionais?.some((x) => x.id === a.id) ? a.id : estado.novoId("ad"),
-    nome: a.nome.trim(), precoCentavos: a.precoCentavos, ...(a.grupo?.trim() && { grupo: a.grupo.trim() }),
+    nome: a.nome.trim(), precoCentavos: a.precoCentavos, ...(a.grupo?.trim() && !a.sabor && { grupo: a.grupo.trim() }),
+    ...(a.sabor && { sabor: true }), ...(a.sabor && a.esgotado && { esgotado: true }),
   }));
   return {
     id, categoriaId: p.categoriaId, nome: p.nome.trim(), descricao: p.descricao?.trim().slice(0, 300) || undefined,
     precoCentavos: p.precoCentavos, fotoUrl: p.fotoUrl, ativo: p.ativo, adicionais,
+    ...((p.maxSabores ?? 1) > 1 && { maxSabores: p.maxSabores }),
   };
 }
 

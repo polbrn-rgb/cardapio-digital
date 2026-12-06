@@ -56,4 +56,15 @@ describe("repositório em memória (mesmas regras do banco)", () => {
     await repo.fazerPedido(bia, [{ produtoId: "11", qtd: 1, adicionais: ["11-onion", "11-limonada"] }]);
     expect((await repo.verConta(bia)).itens[0].adicionais.map((a) => a.grupo)).toEqual(["Acompanhamento", "Bebida"]);
   });
+
+  it("sabores: exige escolher, recusa esgotado e, com vários, cobra só o mais caro", async () => {
+    const leo = { slug: "demo", mesa: 8, dispositivo: "cel-leo-00001" };
+    await repo.abrirMesa(leo, "Leo");
+    await expect(repo.fazerPedido(leo, [{ produtoId: "12", qtd: 1, adicionais: [] }])).rejects.toThrow("Escolha o sabor.");
+    await expect(repo.fazerPedido(leo, [{ produtoId: "12", qtd: 1, adicionais: ["12-maracuja"] }])).rejects.toThrow("Escolha o sabor.");
+    await expect(repo.fazerPedido(leo, [{ produtoId: "12", qtd: 1, adicionais: ["12-laranja", "12-morango", "12-abacaxi"] }])).rejects.toThrow("Escolha o sabor.");
+    await repo.fazerPedido(leo, [{ produtoId: "12", qtd: 1, adicionais: ["12-laranja", "12-morango"] }]);
+    const [item] = (await repo.verConta(leo)).itens;
+    expect(item.adicionais.map((a) => [a.nome, a.precoCentavos, a.sabor])).toEqual([["Laranja", 0, true], ["Morango", 200, true]]);
+  });
 });

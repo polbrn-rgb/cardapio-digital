@@ -10,7 +10,7 @@ export function gruposDeEscolha(adicionais: Adicional[]): GrupoEscolha[] {
 }
 
 export function separarAdicionais(adicionais: Adicional[]): { grupos: GrupoEscolha[]; extras: Adicional[] } {
-  return { grupos: gruposDeEscolha(adicionais), extras: adicionais.filter((a) => !a.grupo) };
+  return { grupos: gruposDeEscolha(adicionais), extras: adicionais.filter((a) => !a.grupo && !a.sabor) };
 }
 
 /** Nomes dos grupos sem exatamente 1 opção escolhida. */
@@ -20,4 +20,5 @@ export function faltaEscolher(adicionais: Adicional[], escolhidos: string[]): st
     .map((g) => g.nome);
 }
 
-export const rotuloAdicional = (a: Pick<Adicional, "nome" | "grupo">) => (a.grupo ? `${a.grupo}: ${a.nome}` : `+ ${a.nome}`);
+export const rotuloAdicional = (a: Pick<Adicional, "nome" | "grupo" | "sabor">, sabor = "Sabor") =>
+  a.sabor ? `${sabor}: ${a.nome}` : a.grupo ? `${a.grupo}: ${a.nome}` : `+ ${a.nome}`;
