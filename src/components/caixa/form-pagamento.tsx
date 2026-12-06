@@ -48,7 +48,7 @@ export function FormPagamento({ falta, pessoas, onRegistrar }: Props) {
         ))}
         <span className="flex items-center gap-1 rounded-controle bg-superficie pl-1">
           <button type="button" aria-label="Menos pessoas" onClick={() => setPartes(Math.max(2, partes - 1))} className="size-11 text-lg font-bold">−</button>
-          <button type="button" onClick={() => setTexto(precoParaCampo(dividirIgual(falta, partes)[0]))} className="h-11 px-1 text-sm font-bold">÷ {partes}</button>
+          <button type="button" onClick={() => setTexto(precoParaCampo(dividirIgual(falta, partes)[0]))} className="h-11 min-w-11 px-1 text-sm font-bold">÷ {partes}</button>
           <button type="button" aria-label="Mais pessoas" onClick={() => setPartes(Math.min(20, partes + 1))} className="size-11 text-lg font-bold">+</button>
         </span>
       </div>

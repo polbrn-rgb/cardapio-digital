@@ -133,6 +133,7 @@ Produto **comercial** (vendido a restaurantes): o visual precisa ser profissiona
     - "Imprimir conta" (conferência, com pagamentos e troco) e "Imprimir fechamento";
     - opção de imprimir a conta ao fechar a mesa;
     - opção de abrir a gaveta ao receber em dinheiro.
+  - A impressão pela janela usa um iframe escondido. Ele só sai da página depois que o `print()` termina: tirá-lo no `afterprint` travava os toques na tela. Há um teste E2E que toca na tela depois de imprimir.
   - Os textos saem sem acento (Acai, Pao) para funcionar em qualquer tabela de caracteres das térmicas.
   - Dica para imprimir sem janela pela opção 1: abrir o Chrome com `--kiosk-printing` e escolher a térmica como impressora padrão.
   - ⚠️ O cupom é **não fiscal** ("conferência de conta"). A NFC-e exige um emissor fiscal autorizado e fica para outra fase.

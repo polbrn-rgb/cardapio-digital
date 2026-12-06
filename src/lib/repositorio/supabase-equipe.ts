@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { mapearConta, mapearMesas, mapearPainel, mapearRestauranteEquipe, type LinhaRestauranteEquipe } from "./mapeamento";
+import { mensagemDoErro } from "./erro-banco";
 import { mapearCaixa, mapearPagamentosDoDia } from "./mapeamento-caixa";
 import type { RepositorioEquipe } from "./tipos";
 
@@ -7,7 +8,7 @@ import type { RepositorioEquipe } from "./tipos";
 export function criarEquipeSupabase(db: SupabaseClient): RepositorioEquipe {
   async function rpc<T>(nome: string, args?: object): Promise<T> {
     const { data, error } = await db.rpc(nome, args);
-    if (error) throw new Error(error.message);
+    if (error) throw new Error(mensagemDoErro(error));
     return data as T;
   }
   return {

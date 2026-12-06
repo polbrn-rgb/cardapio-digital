@@ -19,7 +19,7 @@ const TESTE: LinhaCupom[] = [
 function Opcao({ ativo, onClick, children }: { ativo: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button type="button" aria-pressed={ativo} onClick={onClick}
-      className={`flex min-h-12 flex-col justify-center rounded-controle px-4 py-2 text-left ${ativo ? "bg-escuro text-sobre-escuro" : "bg-superficie"}`}>
+      className={`flex min-h-12 w-full touch-manipulation flex-col justify-center rounded-controle px-4 py-2 text-left transition-transform active:scale-[0.98] ${ativo ? "bg-escuro text-sobre-escuro" : "bg-superficie"}`}>
       {children}
     </button>
   );
@@ -44,6 +44,7 @@ interface Props {
 /** Escolha da impressora deste aparelho: largura do papel, como conectar e impressão automática. */
 export function ConfigImpressora({ uso, config, onMudar, onImprimir }: Props) {
   const [situacao, setSituacao] = useState<string | null>(null);
+  const [testando, setTestando] = useState(false);
   const direta = config.conexao !== "navegador";
   const mudar = (parte: Partial<ConfigImpressora>) => onMudar({ ...config, ...parte });
 
@@ -57,6 +58,12 @@ export function ConfigImpressora({ uso, config, onMudar, onImprimir }: Props) {
     }
   }
 
+  async function testar() {
+    setTestando(true);
+    setSituacao((await onImprimir(TESTE)) ?? "Teste enviado.");
+    setTestando(false);
+  }
+
   return (
     <div className="flex flex-col gap-5">
       <fieldset className="flex flex-col gap-2">
@@ -68,24 +75,29 @@ export function ConfigImpressora({ uso, config, onMudar, onImprimir }: Props) {
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-bold">Como imprimir</legend>
         {(["navegador", ...conexoesDisponiveis()] as Conexao[]).map((c) => (
-          <Opcao key={c} ativo={config.conexao === c} onClick={() => { setSituacao(null); mudar({ conexao: c }); }}>
-            <span className="font-bold">{NOME_CONEXAO[c].titulo}</span>
-            <span className="text-sm opacity-80">{NOME_CONEXAO[c].dica}</span>
-          </Opcao>
+          <div key={c} className="flex flex-col gap-2">
+            <Opcao ativo={config.conexao === c} onClick={() => { setSituacao(null); mudar({ conexao: c }); }}>
+              <span className="font-bold">{NOME_CONEXAO[c].titulo}</span>
+              <span className="text-sm opacity-80">{NOME_CONEXAO[c].dica}</span>
+            </Opcao>
+            {c !== "navegador" && config.conexao === c && (
+              <button type="button" onClick={conectarAgora} className="h-12 touch-manipulation rounded-controle bg-destaque font-bold text-sobre-destaque">Conectar impressora</button>
+            )}
+          </div>
         ))}
       </fieldset>
-      {direta && (
-        <button type="button" onClick={conectarAgora} className="h-12 rounded-controle bg-destaque font-bold text-sobre-destaque">Conectar impressora</button>
-      )}
-      {situacao && <p role="status" className="text-sm font-semibold">{situacao}</p>}
       <Marcar marcado={config.automatico} onMudar={(v) => mudar({ automatico: v })}>
         {uso === "cozinha" ? "Imprimir sozinho cada pedido confirmado" : "Imprimir a conta ao fechar a mesa"}
       </Marcar>
       {uso === "caixa" && direta && (
         <Marcar marcado={config.gaveta} onMudar={(v) => mudar({ gaveta: v })}>Abrir a gaveta ao receber em dinheiro</Marcar>
       )}
-      <button type="button" onClick={async () => setSituacao((await onImprimir(TESTE)) ?? "Teste enviado.")}
-        className="h-12 rounded-controle bg-escuro font-bold text-sobre-escuro">Imprimir teste</button>
+      <button type="button" disabled={testando} onClick={testar}
+        className="h-12 touch-manipulation rounded-controle bg-escuro font-bold text-sobre-escuro disabled:opacity-60">
+        {testando ? "Imprimindo…" : "Imprimir teste"}
+      </button>
+      {/* a mensagem fica no fim, para não empurrar os botões de lugar depois do toque */}
+      <p role="status" className="min-h-5 text-sm font-semibold">{situacao}</p>
     </div>
   );
 }

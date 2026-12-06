@@ -17,19 +17,29 @@ b { display: inline-block }
 </style></head><body><pre>${corpo}</pre></body></html>`;
 }
 
-/** Imprime por um iframe escondido: funciona com qualquer impressora instalada no computador. */
+/**
+ * Imprime por um iframe escondido: funciona com qualquer impressora instalada no computador.
+ * O iframe só sai da página depois que o print() terminou: tirá-lo durante a impressão
+ * (no "afterprint", que o Chrome dispara antes de o print() voltar) trava os toques na tela.
+ */
 export function imprimirPeloNavegador(linhas: LinhaCupom[], largura: Largura): Promise<void> {
   return new Promise((resolve) => {
     const iframe = document.createElement("iframe");
     iframe.setAttribute("aria-hidden", "true");
-    iframe.style.cssText = "position:fixed;width:0;height:0;border:0;right:0;bottom:0";
+    iframe.tabIndex = -1;
+    iframe.style.cssText = "position:fixed;width:0;height:0;border:0;right:0;bottom:0;pointer-events:none";
     iframe.srcdoc = htmlDoCupom(linhas, largura);
+    let terminou = false;
+    const terminar = () => {
+      if (terminou) return;
+      terminou = true;
+      setTimeout(() => { iframe.remove(); resolve(); }, 1000);
+    };
     iframe.onload = () => {
       const janela = iframe.contentWindow!;
-      janela.addEventListener("afterprint", () => { iframe.remove(); resolve(); }, { once: true });
-      janela.focus();
+      janela.addEventListener("afterprint", terminar, { once: true });
       janela.print();
-      setTimeout(() => { iframe.remove(); resolve(); }, 60_000); // navegadores que não avisam o fim
+      setTimeout(terminar, 60_000); // navegadores que não avisam o fim
     };
     document.body.append(iframe);
   });

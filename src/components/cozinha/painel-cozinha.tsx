@@ -73,7 +73,7 @@ export function PainelCozinha({ slug, inicial }: { slug: string; inicial: Painel
               className={`h-10 rounded-controle px-3 text-sm font-bold ${som ? "bg-superficie" : "bg-destaque text-sobre-destaque"}`}>
               {som ? "Som ligado" : "Ativar som"}
             </button>
-            <button type="button" onClick={() => setConfigurando(true)} className="h-10 rounded-controle px-3 text-sm font-semibold">Impressora</button>
+            <button type="button" onClick={() => setConfigurando(true)} className="h-10 touch-manipulation rounded-controle px-3 text-sm font-semibold">Impressora</button>
             <Link href={`/r/${slug}/garcom`} className="flex h-10 items-center rounded-controle px-3 text-sm font-semibold">Garçom</Link>
             <button type="button" onClick={() => sairDaEquipe()} className="h-10 rounded-controle px-3 text-sm font-semibold text-texto-suave">Sair</button>
           </div>
