@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mapearConta, mapearProduto } from "./mapeamento";
+import { mapearConta, mapearProduto, mapearRestauranteEquipe } from "./mapeamento";
 
 describe("mapearProduto", () => {
   it("converte a linha do banco para o domínio", () => {
@@ -53,5 +53,12 @@ describe("mapearMesas", () => {
     const { mapearMesas } = await import("./mapeamento");
     expect(mapearMesas([{ tab_id: "t1", mesa: 4, confirmada: true, aberta_em: "2026-12-06T20:00:00Z", pessoas: 2, subtotal_centavos: 10000, pediu_conta: false }]))
       .toEqual([{ tabId: "t1", mesa: 4, confirmada: true, abertaEm: "2026-12-06T20:00:00Z", pessoas: 2, subtotalCentavos: 10000, pediuConta: false }]);
+  });
+});
+
+describe("mapearRestauranteEquipe", () => {
+  it("junta papel, áreas e mensalidade", () => {
+    expect(mapearRestauranteEquipe({ slug: "bar", nome: "Bar", papel: "equipe", areas: null, pago_ate: "2027-01-10", bloqueado: false }))
+      .toEqual({ slug: "bar", nome: "Bar", papel: "equipe", areas: [], assinatura: { pagoAte: "2027-01-10", bloqueado: false } });
   });
 });

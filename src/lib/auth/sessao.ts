@@ -3,7 +3,9 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { criarAdminSupabase } from "../repositorio/supabase-admin";
 import { criarEquipeSupabase } from "../repositorio/supabase-equipe";
+import { criarPlataformaSupabase } from "../repositorio/supabase-plataforma";
 import type { RepositorioAdmin } from "../repositorio/tipos-admin";
+import type { RepositorioPlataforma } from "../repositorio/tipos-plataforma";
 import { memoria, SUPABASE_CHAVE, SUPABASE_URL, usaSupabase, type RepositorioEquipe } from "../repositorio";
 
 /** Login de demonstração, usado só quando não há Supabase (testes locais e CI). */
@@ -65,4 +67,13 @@ export async function repositorioAdmin(): Promise<RepositorioAdmin> {
     return memoria().admin;
   }
   return criarAdminSupabase(await clienteServidor());
+}
+
+/** Repositório do dono da plataforma; as funções do banco recusam quem não está na tabela `donos`. */
+export async function repositorioPlataforma(): Promise<RepositorioPlataforma> {
+  if (!usaSupabase) {
+    if (!(await usuarioAtual())) throw new Error("Faça login.");
+    return memoria().plataforma;
+  }
+  return criarPlataformaSupabase(await clienteServidor());
 }

@@ -1,6 +1,7 @@
+import type { AreaEquipe, Papel } from "@/domain/acesso";
 import type { StatusPedido } from "@/domain/pedido";
 import type { Adicional, Produto } from "@/domain/tipos";
-import type { ContaMesa, MesaAberta, Painel, TipoAlerta } from "./tipos";
+import type { ContaMesa, MesaAberta, Painel, RestauranteDaEquipe, TipoAlerta } from "./tipos";
 
 interface LinhaAdicional { id: string; nome: string; preco_centavos: number }
 
@@ -65,4 +66,12 @@ export function mapearMesas(linhas: LinhaMesa[]): MesaAberta[] {
     tabId: m.tab_id, mesa: m.mesa, confirmada: m.confirmada, abertaEm: m.aberta_em,
     pessoas: Number(m.pessoas), subtotalCentavos: Number(m.subtotal_centavos), pediuConta: m.pediu_conta,
   }));
+}
+
+export interface LinhaRestauranteEquipe {
+  slug: string; nome: string; papel: Papel; areas: AreaEquipe[] | null; pago_ate: string | null; bloqueado: boolean;
+}
+
+export function mapearRestauranteEquipe(l: LinhaRestauranteEquipe): RestauranteDaEquipe {
+  return { slug: l.slug, nome: l.nome, papel: l.papel, areas: l.areas ?? [], assinatura: { pagoAte: l.pago_ate, bloqueado: l.bloqueado } };
 }

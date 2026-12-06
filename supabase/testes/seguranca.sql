@@ -29,9 +29,8 @@ set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000001","r
 do $$ declare n int; begin
   if (select count(*) from public.tabs) <> 0 then
     raise exception 'FALHOU: usuário de fora viu contas'; end if;
-  update public.restaurants set nome = 'hack' where slug = 'teste-rls';
-  get diagnostics n = row_count;
-  if n <> 0 then raise exception 'FALHOU: usuário de fora alterou restaurante'; end if;
+  begin update public.restaurants set nome = 'hack' where slug = 'teste-rls'; raise exception 'FALHOU: usuário de fora alterou restaurante';
+  exception when others then if sqlerrm like 'FALHOU%' then raise; end if; end;
 end $$;
 reset role;
 

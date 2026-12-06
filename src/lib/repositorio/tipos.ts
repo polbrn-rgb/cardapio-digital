@@ -1,10 +1,12 @@
+import type { AcessoEquipe } from "@/domain/acesso";
+import type { Assinatura } from "@/domain/assinatura";
 import type { StatusPedido } from "@/domain/pedido";
 import type { Categoria, ItemConta, Produto } from "@/domain/tipos";
 import type { Idioma } from "@/domain/idioma";
 import type { TemaId } from "@/themes/tema";
 
 export interface Cardapio {
-  restaurante: { slug: string; nome: string; corDestaque?: string; logoUrl?: string; observacoes: boolean; tema: TemaId; idiomas: Idioma[] };
+  restaurante: { slug: string; nome: string; corDestaque?: string; logoUrl?: string; observacoes: boolean; tema: TemaId; idiomas: Idioma[]; assinatura: Assinatura };
   mesa: number;
   categorias: Categoria[];
   produtos: Produto[];
@@ -75,10 +77,10 @@ export interface Painel {
   alertas: AlertaPainel[];
 }
 
-export interface RestauranteDaEquipe {
+export interface RestauranteDaEquipe extends AcessoEquipe {
   slug: string;
   nome: string;
-  papel: "admin" | "cozinha" | "garcom";
+  assinatura: Assinatura;
 }
 
 export interface MesaAberta {

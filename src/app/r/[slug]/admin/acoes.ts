@@ -64,14 +64,15 @@ export async function removerMembro(slug: string, userId: string) {
 }
 
 /** Liga um e-mail à equipe. Se a pessoa ainda não tem conta, cria com senha provisória (mostrada uma vez ao admin). */
-export async function adicionarMembro(slug: string, email: string, papel: string) {
+export async function adicionarMembro(slug: string, email: string, areas: string[]) {
   return executar(async () => {
     const s = slugValido.parse(slug);
-    const dados = z.object({ email: z.string().email().max(200), papel: z.enum(["admin", "cozinha", "garcom"]) }).parse({ email, papel });
+    const dados = z.object({ email: z.string().email().max(200), areas: z.array(z.enum(["cozinha", "garcom"])).min(1).max(2) })
+      .parse({ email, areas });
     const repo = await repositorioAdmin();
     await repo.dadosAdmin(s); // garante que é admin antes de usar a chave secreta
     const usuario = await garantirUsuario(dados.email);
-    await repo.adicionarMembro(s, usuario, dados.papel);
+    await repo.adicionarMembro(s, usuario, dados.areas);
     return { dados: await repo.dadosAdmin(s), senhaProvisoria: usuario.senhaProvisoria };
   });
 }

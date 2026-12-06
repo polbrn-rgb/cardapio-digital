@@ -1,10 +1,10 @@
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 import QRCode from "qrcode";
 import { BotaoImprimir } from "@/components/admin/botao-imprimir";
 import { SemAcesso } from "@/components/equipe/sem-acesso";
 import { urlDaMesa } from "@/domain/mesas";
-import { repositorioAdmin, usuarioAtual } from "@/lib/auth/sessao";
+import { acessoDaArea } from "@/lib/auth/acesso";
+import { repositorioAdmin } from "@/lib/auth/sessao";
 
 async function origem() {
   const h = await headers();
@@ -15,7 +15,8 @@ async function origem() {
 /** Folha para imprimir: um QR Code por mesa, que abre o cardápio já na mesa certa. */
 export default async function QrCodesPage({ params }: PageProps<"/r/[slug]/admin/qrcodes">) {
   const { slug } = await params;
-  if (!(await usuarioAtual())) redirect(`/equipe/entrar?volta=/r/${slug}/admin`);
+  const acesso = await acessoDaArea(slug, "admin");
+  if (!acesso.ok) return <SemAcesso motivo={acesso.motivo} />;
   const dados = await (await repositorioAdmin()).dadosAdmin(slug).catch(() => null);
   if (!dados) return <SemAcesso />;
   const base = await origem();

@@ -23,7 +23,7 @@ export function criarAdminSupabase(db: SupabaseClient): RepositorioAdmin {
       await rpc("salvar_restaurante", { p_slug: slug, p });
     },
     definirMesas: async (slug, total) => { await rpc("definir_mesas", { p_slug: slug, p_total: total }); },
-    adicionarMembro: async (slug, u, papel) => { await rpc("adicionar_membro", { p_slug: slug, p_user: u.id, p_papel: papel }); },
+    adicionarMembro: async (slug, u, areas) => { await rpc("adicionar_membro", { p_slug: slug, p_user: u.id, p_areas: areas }); },
     removerMembro: async (slug, userId) => { await rpc("remover_membro", { p_slug: slug, p_user: userId }); },
     async enviarFoto(restauranteId, foto) {
       const caminho = `${restauranteId}/${crypto.randomUUID()}.${EXTENSAO[foto.type] ?? "webp"}`;

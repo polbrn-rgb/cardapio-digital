@@ -4,7 +4,7 @@ import type { TemaId } from "@/themes/tema";
 
 export type { AdicionalEditado, ProdutoEditado } from "@/domain/tipos";
 
-export type Papel = "admin" | "cozinha" | "garcom";
+import type { AcessoEquipe, AreaEquipe } from "@/domain/acesso";
 
 export interface ConfigRestaurante {
   taxaServico: number;
@@ -20,10 +20,9 @@ export interface Marca {
   config: ConfigRestaurante;
 }
 
-export interface MembroEquipe {
+export interface MembroEquipe extends AcessoEquipe {
   userId: string;
   email: string;
-  papel: Papel;
 }
 
 export interface DadosAdmin {
@@ -45,7 +44,7 @@ export interface RepositorioAdmin {
   excluirProduto(id: string): Promise<void>;
   salvarMarca(slug: string, marca: Marca): Promise<void>;
   definirMesas(slug: string, total: number): Promise<void>;
-  adicionarMembro(slug: string, usuario: { id: string; email: string }, papel: Papel): Promise<void>;
+  adicionarMembro(slug: string, usuario: { id: string; email: string }, areas: AreaEquipe[]): Promise<void>;
   removerMembro(slug: string, userId: string): Promise<void>;
   enviarFoto(restauranteId: string, foto: Blob): Promise<string>;
 }
