@@ -111,3 +111,30 @@ test("modo apresentação mostra o cardápio real em cada layout", async ({ page
   await tela.getByRole("button", { name: "Fechar apresentação" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
+
+test("sabores salvos continuam sendo sabores (não viram adicionais)", async ({ page, browser }, info) => {
+  const produto = `Suco teste ${info.project.name}`;
+  await entrarNoAdmin(page);
+  await page.getByRole("button", { name: "+ Produto em Bebidas" }).click();
+  await page.getByLabel("Nome", { exact: true }).fill(produto);
+  await page.getByLabel("Preço (R$)").fill("9,90");
+  await page.getByRole("button", { name: "+ Sabor" }).click();
+  await page.getByLabel("Sabor 1", { exact: true }).fill("Laranja");
+  await page.getByRole("button", { name: "+ Sabor" }).click();
+  await page.getByLabel("Sabor 2", { exact: true }).fill("Uva");
+  await page.getByRole("button", { name: "Salvar produto" }).click();
+  await expect(page.getByRole("button", { name: `Editar ${produto}` })).toBeVisible();
+
+  await page.getByRole("button", { name: `Editar ${produto}` }).click();
+  await expect(page.getByLabel("Sabor 1", { exact: true })).toHaveValue("Laranja");
+  await expect(page.getByLabel("Sabor 2", { exact: true })).toHaveValue("Uva");
+  await expect(page.getByLabel(/Nome do adicional/)).toHaveCount(0);
+
+  const cliente = await (await browser.newContext()).newPage();
+  await cliente.goto(`/r/demo/mesa/${mesaDo(info, 2)}`);
+  await cliente.getByLabel("Seu nome").fill("Ana");
+  await cliente.getByRole("button", { name: "Ver cardápio" }).click();
+  await cliente.getByRole("button", { name: "Bebidas" }).click();
+  await cliente.getByRole("button", { name: `Ver ${produto}` }).click();
+  await expect(cliente.getByRole("dialog", { name: produto })).toContainText("Sabor");
+});

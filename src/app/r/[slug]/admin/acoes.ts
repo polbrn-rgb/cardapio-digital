@@ -13,7 +13,12 @@ const urlImagem = z.string().max(600_000).regex(/^(https:\/\/|data:image\/)/);
 const produtoValido = z.object({
   id: id.optional(), categoriaId: id, nome: z.string().min(1).max(80), descricao: z.string().max(300).optional(),
   precoCentavos: z.number().int().min(0).max(PRECO_MAXIMO), fotoUrl: urlImagem.optional(), ativo: z.boolean(),
-  adicionais: z.array(z.object({ id: id.optional(), nome: z.string().min(1).max(40), precoCentavos: z.number().int().min(0).max(1_000_000) })).max(20),
+  maxSabores: z.number().int().min(1).max(20).optional(),
+  // Sabores andam junto com os adicionais (marcados com `sabor`): até 20 de cada.
+  adicionais: z.array(z.object({
+    id: id.optional(), nome: z.string().min(1).max(40), precoCentavos: z.number().int().min(0).max(1_000_000),
+    grupo: z.string().max(30).optional(), sabor: z.boolean().optional(), esgotado: z.boolean().optional(),
+  })).max(40).refine((l) => l.filter((a) => a.sabor).length <= 20 && l.filter((a) => !a.sabor).length <= 20),
 });
 const marcaValida = z.object({
   nome: z.string().min(1).max(60), tema: z.enum(["fresco", "bistro", "noite"]), corDestaque: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), logoUrl: urlImagem.optional(),
