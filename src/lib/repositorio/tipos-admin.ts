@@ -1,4 +1,5 @@
 import type { Categoria, Produto, ProdutoEditado } from "@/domain/tipos";
+import type { TemaId } from "@/themes/tema";
 
 export type { AdicionalEditado, ProdutoEditado } from "@/domain/tipos";
 
@@ -13,6 +14,7 @@ export interface Marca {
   nome: string;
   corDestaque?: string;
   logoUrl?: string;
+  tema: TemaId;
   config: ConfigRestaurante;
 }
 

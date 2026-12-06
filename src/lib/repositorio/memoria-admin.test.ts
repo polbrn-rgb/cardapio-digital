@@ -61,13 +61,14 @@ describe("repositório do admin em memória (mesmas regras do banco)", () => {
   });
 
   it("marca e taxa aparecem para o cliente; taxa acima de 30% é recusada", async () => {
-    await admin.salvarMarca("demo", { nome: "Casa Nova", corDestaque: "#1F6F5C", config: { taxaServico: 12, observacoes: false } });
+    await admin.salvarMarca("demo", { nome: "Casa Nova", tema: "bistro", corDestaque: "#1F6F5C", config: { taxaServico: 12, observacoes: false } });
     const cardapio = (await cliente.carregarCardapio("demo", 4))!;
-    expect(cardapio.restaurante).toMatchObject({ nome: "Casa Nova", corDestaque: "#1F6F5C", observacoes: false });
+    expect(cardapio.restaurante).toMatchObject({ nome: "Casa Nova", corDestaque: "#1F6F5C", observacoes: false, tema: "bistro" });
     await cliente.abrirMesa(ana, "Ana");
     expect((await cliente.verConta(ana)).taxaServico).toBe(12);
-    await expect(admin.salvarMarca("demo", { nome: "X", config: { taxaServico: 50, observacoes: true } })).rejects.toThrow("entre 0% e 30%");
-    await expect(admin.salvarMarca("demo", { nome: "X", corDestaque: "vermelho", config: { taxaServico: 0, observacoes: true } })).rejects.toThrow("Cor inválida.");
+    await expect(admin.salvarMarca("demo", { nome: "X", tema: "fresco", config: { taxaServico: 50, observacoes: true } })).rejects.toThrow("entre 0% e 30%");
+    await expect(admin.salvarMarca("demo", { nome: "X", tema: "neon" as "fresco", config: { taxaServico: 0, observacoes: true } })).rejects.toThrow("Layout inválido.");
+    await expect(admin.salvarMarca("demo", { nome: "X", tema: "fresco", corDestaque: "vermelho", config: { taxaServico: 0, observacoes: true } })).rejects.toThrow("Cor inválida.");
   });
 
   it("define o número de mesas, sem apagar mesa com conta", async () => {

@@ -1,5 +1,6 @@
 import type { Produto } from "@/domain/tipos";
 import { PRECO_MAXIMO } from "@/domain/preco";
+import { TEMAS } from "@/themes";
 import { EU_DEMO, ID_RESTAURANTE_DEMO, SLUG_DEMO, type Estado } from "./estado-memoria";
 import type { ProdutoEditado, RepositorioAdmin } from "./tipos-admin";
 
@@ -70,6 +71,7 @@ export function criarAdminMemoria(estado: Estado): RepositorioAdmin {
       doDemo(slug);
       exigir(tamanho(marca.nome, 1, 60), "Nome inválido.");
       exigir(marca.config.taxaServico >= 0 && marca.config.taxaServico <= 30, "A taxa de serviço deve ficar entre 0% e 30%.");
+      exigir(marca.tema in TEMAS, "Layout inválido.");
       exigir(!marca.corDestaque || /^#[0-9a-f]{6}$/i.test(marca.corDestaque), "Cor inválida.");
       loja.marca = { ...structuredClone(marca), nome: marca.nome.trim() };
     },

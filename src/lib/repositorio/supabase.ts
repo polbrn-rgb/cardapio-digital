@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { temaPorId } from "@/themes";
 import { mapearConta, mapearProduto, type LinhaProduto } from "./mapeamento";
 import type { Acesso, Repositorio } from "./tipos";
 
@@ -15,7 +16,7 @@ export function criarRepositorioSupabase(url: string, chavePublica: string): Rep
 
   return {
     async carregarCardapio(slug, mesa) {
-      const { data: r } = await db.from("restaurants").select("id, slug, nome, cor_destaque, logo_url, config, tables!inner(numero)")
+      const { data: r } = await db.from("restaurants").select("id, slug, nome, tema, cor_destaque, logo_url, config, tables!inner(numero)")
         .eq("slug", slug).eq("tables.numero", mesa).maybeSingle();
       if (!r) return null;
       const [cats, prods] = await Promise.all([
@@ -27,7 +28,7 @@ export function criarRepositorioSupabase(url: string, chavePublica: string): Rep
       return {
         restaurante: {
           slug: r.slug, nome: r.nome, corDestaque: r.cor_destaque ?? undefined, logoUrl: r.logo_url ?? undefined,
-          observacoes: (r.config as { observacoes?: boolean })?.observacoes ?? true,
+          observacoes: (r.config as { observacoes?: boolean })?.observacoes ?? true, tema: temaPorId(r.tema).id,
         },
         mesa,
         categorias: cats.data, produtos: (prods.data as LinhaProduto[]).map(mapearProduto),

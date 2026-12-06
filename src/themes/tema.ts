@@ -1,6 +1,20 @@
+export type TemaId = "fresco" | "bistro" | "noite";
+
+/** Como o cardápio se organiza em cada layout (além das cores). */
+export interface EstiloCardapio {
+  cartao: "grade" | "lista" | "vitrine";
+  chips: "pilula" | "sublinhado" | "contorno";
+  /** Manchete do topo; {nome} vira o nome do cliente. A 2ª linha sai na cor de destaque. */
+  manchete: [string, string];
+}
+
 export interface Tema {
-  id: "fresco" | "bistro" | "noite";
+  id: TemaId;
   nome: string;
+  descricao: string;
+  estilo: EstiloCardapio;
+  /** Fontes carregadas em app/layout.tsx (variáveis --f-*). */
+  fontes: { corpo: string; titulo: string };
   cores: {
     fundo: string;
     superficie: string;
@@ -11,6 +25,7 @@ export interface Tema {
     escuro: string;
     sobreEscuro: string;
     placeholder: string;
+    linha: string;
   };
   raio: { card: string; controle: string };
 }
@@ -20,6 +35,8 @@ const kebab = (s: string) => s.replace(/[A-Z]/g, (l) => `-${l.toLowerCase()}`);
 export function temaParaCssVars(tema: Tema): Record<string, string> {
   const vars: Record<string, string> = {};
   for (const [nome, valor] of Object.entries(tema.cores)) vars[`--cor-${kebab(nome)}`] = valor;
+  vars["--fonte-corpo"] = tema.fontes.corpo;
+  vars["--fonte-titulo"] = tema.fontes.titulo;
   vars["--raio-card"] = tema.raio.card;
   vars["--raio-controle"] = tema.raio.controle;
   return vars;

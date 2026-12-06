@@ -11,15 +11,17 @@
   --color-escuro: var(--cor-escuro);
   --color-sobre-escuro: var(--cor-sobre-escuro);
   --color-placeholder: var(--cor-placeholder);
+  --color-linha: var(--cor-linha);
   --radius-card: var(--raio-card);
   --radius-controle: var(--raio-controle);
   --font-sans: var(--fonte-corpo), system-ui, sans-serif;
+  --font-titulo: var(--fonte-titulo), system-ui, sans-serif;
 }
 
 body {
   background: var(--cor-fundo);
   color: var(--cor-texto);
-  font-family: var(--font-sans);
+  font-family: var(--fonte-corpo), system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 

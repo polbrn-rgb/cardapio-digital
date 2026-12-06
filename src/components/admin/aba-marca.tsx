@@ -1,32 +1,44 @@
 "use client";
 
 import { useState } from "react";
-import { fresco } from "@/themes/fresco";
+import { temaPorId } from "@/themes";
 import { varsDaMarca } from "@/themes/tema";
 import { salvarMarca } from "@/app/r/[slug]/admin/acoes";
 import { CampoFoto } from "./campo-foto";
+import { EscolherLayout } from "./escolher-layout";
 import { botaoPrincipal, campo, cartao, rotulo } from "./estilo";
 import type { PropsAba } from "./tipos";
 
 const CORES = ["#C2410C", "#B4532A", "#8C2F39", "#1F6F5C", "#5E6B3A", "#1D4ED8", "#6D28D9", "#141414"];
 
 /** Marca do restaurante (nome, logo, cor) e as opções que ligam e desligam. */
-export function AbaMarca({ slug, dados, aplicar, avisar }: PropsAba) {
+export function AbaMarca(props: PropsAba) {
+  return (
+    <div className="flex flex-col gap-8">
+      <EscolherLayout {...props} />
+      <FormMarca {...props} />
+    </div>
+  );
+}
+
+function FormMarca({ slug, dados, aplicar, avisar }: PropsAba) {
   const [marca, setMarca] = useState(dados.marca);
   const [taxa, setTaxa] = useState(String(dados.marca.config.taxaServico));
-  const cor = marca.corDestaque ?? fresco.cores.destaque;
+  const tema = temaPorId(dados.marca.tema);
+  const cor = marca.corDestaque ?? tema.cores.destaque;
   const mudar = (parte: Partial<typeof marca>) => setMarca((m) => ({ ...m, ...parte }));
 
   function salvar(e: React.FormEvent) {
     e.preventDefault();
     const taxaServico = Number(taxa.replace(",", "."));
     if (!Number.isFinite(taxaServico) || taxaServico < 0 || taxaServico > 30) return avisar("A taxa de serviço deve ficar entre 0% e 30%.");
-    aplicar(salvarMarca(slug, { ...marca, config: { ...marca.config, taxaServico } }), "Marca salva.");
+    aplicar(salvarMarca(slug, { ...marca, tema: dados.marca.tema, config: { ...marca.config, taxaServico } }), "Marca salva.");
   }
 
   return (
-    <form onSubmit={salvar} className="flex flex-col gap-5">
-      <div aria-label="Prévia" style={varsDaMarca(fresco, cor)} className={`${cartao} flex items-center gap-3`}>
+    <form onSubmit={salvar} aria-label="Marca" className="flex flex-col gap-5">
+      <h2 className="text-lg font-extrabold">Marca</h2>
+      <div aria-label="Prévia" style={varsDaMarca(tema, cor)} className={`${cartao} flex items-center gap-3`}>
         <span className="flex size-11 items-center justify-center overflow-hidden rounded-controle bg-destaque font-extrabold text-sobre-destaque">
           {/* eslint-disable-next-line @next/next/no-img-element -- logo já comprimida */}
           {marca.logoUrl ? <img src={marca.logoUrl} alt="" className="size-full object-cover" /> : marca.nome.slice(0, 2).toUpperCase()}
@@ -52,6 +64,11 @@ export function AbaMarca({ slug, dados, aplicar, avisar }: PropsAba) {
           </label>
         </div>
       </fieldset>
+      {marca.corDestaque && (
+        <button type="button" onClick={() => mudar({ corDestaque: undefined })} className="-mt-3 h-10 self-start text-sm font-semibold text-texto-suave">
+          Usar a cor do layout
+        </button>
+      )}
       <h2 className="pt-2 text-lg font-extrabold">Opções</h2>
       <label className={rotulo}>Taxa de serviço (%)
         <input value={taxa} onChange={(e) => setTaxa(e.target.value)} inputMode="decimal" className={`${campo} w-28`} />

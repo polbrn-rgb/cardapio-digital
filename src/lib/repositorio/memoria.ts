@@ -37,7 +37,7 @@ function criarClienteMemoria(estado: Estado): Repositorio {
     async carregarCardapio(slug, mesa) {
       if (!mesaValida(slug, mesa)) return null;
       const { marca, categorias, produtos } = estado.loja;
-      const restaurante = { slug, nome: marca.nome, corDestaque: marca.corDestaque, logoUrl: marca.logoUrl, observacoes: marca.config.observacoes };
+      const restaurante = { slug, nome: marca.nome, corDestaque: marca.corDestaque, logoUrl: marca.logoUrl, observacoes: marca.config.observacoes, tema: marca.tema };
       return structuredClone({ restaurante, mesa, categorias, produtos });
     },
 

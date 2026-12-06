@@ -34,7 +34,7 @@ export const EU_DEMO = { userId: "u-equipe", email: "equipe@demo.local" };
 
 function lojaDemo(): Loja {
   return {
-    marca: { nome: "Seu Restaurante", config: { taxaServico: 10, observacoes: true } },
+    marca: { nome: "Seu Restaurante", tema: "fresco", config: { taxaServico: 10, observacoes: true } },
     mesas: MESAS_DEMO,
     categorias: structuredClone(categoriasDemo),
     produtos: structuredClone(produtosDemo),

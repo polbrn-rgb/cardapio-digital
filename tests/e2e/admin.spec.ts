@@ -80,3 +80,25 @@ test("o painel do admin cabe no celular", async ({ page }) => {
   const largura = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(largura).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
+
+// Só apresenta, sem salvar: trocar o layout do demo atrapalharia os outros testes, que rodam em paralelo.
+test("modo apresentação mostra o cardápio real em cada layout", async ({ page }) => {
+  await entrarNoAdmin(page);
+  await page.getByRole("tab", { name: "Marca" }).click();
+  await expect(page.getByRole("listitem", { name: "Layout Fresco" })).toContainText("Em uso");
+  await page.getByRole("button", { name: "Apresentar layouts em tela cheia" }).click();
+  const tela = page.getByRole("dialog");
+  await expect(tela).toHaveAccessibleName("Apresentação do layout Fresco");
+  await expect(tela.getByRole("heading", { name: "Smash duplo da casa" })).toBeVisible();
+  await tela.getByRole("button", { name: "Próximo layout" }).click();
+  await expect(tela).toHaveAccessibleName("Apresentação do layout Bistrô");
+  await expect(tela.getByText("Olá, Ana.")).toBeVisible();
+  await expect(tela.getByText(/Dois smash de 90 g/)).toBeVisible(); // a lista do Bistrô mostra a descrição
+  await tela.getByRole("button", { name: "Próximo layout" }).click();
+  await expect(tela.getByRole("heading", { level: 1 })).toContainText("Carta da");
+  await expect(tela.getByRole("button", { name: "Usar o layout Noite" })).toBeEnabled();
+  const largura = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(largura).toBeLessThanOrEqual(page.viewportSize()!.width);
+  await tela.getByRole("button", { name: "Fechar apresentação" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});

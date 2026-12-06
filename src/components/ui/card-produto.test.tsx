@@ -36,3 +36,18 @@ describe("CardProduto", () => {
     expect(onAbrir).toHaveBeenCalledOnce();
   });
 });
+
+describe.each(["lista", "vitrine"] as const)("CardProduto no layout %s", (variante) => {
+  it("mostra descrição, preço e as duas ações", async () => {
+    const onAbrir = vi.fn();
+    const onAdicionar = vi.fn();
+    render(<CardProduto {...props} variante={variante} descricao="Dois smash de 90 g" onAbrir={onAbrir} onAdicionar={onAdicionar} />);
+    expect(screen.getByRole("heading", { name: "Smash duplo" })).toBeInTheDocument();
+    expect(screen.getByText("Dois smash de 90 g")).toBeInTheDocument();
+    expect(screen.getByText(/34,90/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Ver Smash duplo" }));
+    await userEvent.click(screen.getByRole("button", { name: "Adicionar Smash duplo" }));
+    expect(onAbrir).toHaveBeenCalledOnce();
+    expect(onAdicionar).toHaveBeenCalledOnce();
+  });
+});

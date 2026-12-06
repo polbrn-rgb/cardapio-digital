@@ -1,8 +1,9 @@
 import type { StatusPedido } from "@/domain/pedido";
 import type { Categoria, ItemConta, Produto } from "@/domain/tipos";
+import type { TemaId } from "@/themes/tema";
 
 export interface Cardapio {
-  restaurante: { slug: string; nome: string; corDestaque?: string; logoUrl?: string; observacoes: boolean };
+  restaurante: { slug: string; nome: string; corDestaque?: string; logoUrl?: string; observacoes: boolean; tema: TemaId };
   mesa: number;
   categorias: Categoria[];
   produtos: Produto[];
