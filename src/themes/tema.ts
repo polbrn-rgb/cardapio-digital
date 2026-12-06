@@ -30,7 +30,7 @@ export interface Tema {
 
 const kebab = (s: string) => s.replace(/[A-Z]/g, (l) => `-${l.toLowerCase()}`);
 
-export function temaParaCssVars(tema: Tema): Record<string, string> {
+export function temaParaCssVars(tema: Pick<Tema, "fontes" | "cores" | "raio">): Record<string, string> {
   const vars: Record<string, string> = {};
   for (const [nome, valor] of Object.entries(tema.cores)) vars[`--cor-${kebab(nome)}`] = valor;
   vars["--fonte-corpo"] = tema.fontes.corpo;

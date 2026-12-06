@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useHidratado } from "../ui/use-hidratado";
 import { botaoEntrada, campoEntrada, telaEntrada } from "./estilo-equipe";
+import { Marca } from "@/components/ui/marca";
 
 interface Props {
   obrigatoria: boolean;
@@ -25,7 +26,8 @@ export function TelaNovaSenha({ obrigatoria, onSalvar }: Props) {
   return (
     <main className={telaEntrada}>
       <div className="flex flex-col gap-2">
-        <h1 className="text-[30px] leading-tight font-extrabold tracking-tight">{obrigatoria ? "Crie a sua senha" : "Trocar senha"}</h1>
+        <Marca />
+        <h1 className="font-titulo text-[30px] leading-tight font-bold tracking-wide uppercase">{obrigatoria ? "Crie a sua senha" : "Trocar senha"}</h1>
         <p className="text-texto-suave">
           {obrigatoria ? "Você entrou com uma senha provisória. Escolha uma só sua para continuar." : "Mínimo de 8 caracteres, com letras e números."}
         </p>

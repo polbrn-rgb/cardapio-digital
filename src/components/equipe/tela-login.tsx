@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useHidratado } from "../ui/use-hidratado";
 import { botaoEntrada, campoEntrada as campo, linkDiscreto, telaEntrada } from "./estilo-equipe";
+import { Marca } from "@/components/ui/marca";
 
 interface Props {
   onEntrar: (email: string, senha: string) => Promise<string | null>;
@@ -26,7 +27,8 @@ export function TelaLogin({ onEntrar }: Props) {
   return (
     <main className={telaEntrada}>
       <div className="flex flex-col gap-2">
-        <h1 className="text-[30px] leading-tight font-extrabold tracking-tight">Área da equipe</h1>
+        <Marca />
+        <h1 className="font-titulo text-[30px] leading-tight font-bold tracking-wide uppercase">Área da equipe</h1>
         <p className="text-texto-suave">Cozinha, garçons e administração.</p>
       </div>
       <form onSubmit={enviar} className="flex flex-col gap-3">

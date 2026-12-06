@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useHidratado } from "../ui/use-hidratado";
 import { botaoEntrada, campoEntrada, linkDiscreto, telaEntrada } from "./estilo-equipe";
+import { Marca } from "@/components/ui/marca";
 
 interface Props {
   expirado: boolean;
@@ -26,7 +27,8 @@ export function TelaEsqueci({ expirado, onEnviar }: Props) {
   return (
     <main className={telaEntrada}>
       <div className="flex flex-col gap-2">
-        <h1 className="text-[30px] leading-tight font-extrabold tracking-tight">Esqueci minha senha</h1>
+        <Marca />
+        <h1 className="font-titulo text-[30px] leading-tight font-bold tracking-wide uppercase">Esqueci minha senha</h1>
         {expirado && <p role="alert" className="font-semibold text-destaque">Esse link expirou ou já foi usado. Peça outro.</p>}
       </div>
       {enviado ? (

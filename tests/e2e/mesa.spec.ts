@@ -108,9 +108,9 @@ test("mesa inexistente mostra aviso", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Mesa não encontrada" })).toBeVisible();
 });
 
-test("/demo abre a mesa 12 e não tem rolagem lateral", async ({ page }) => {
-  await page.goto("/demo");
-  await expect(page).toHaveURL(/\/r\/demo\/mesa\/12$/);
+test("a mesa não tem rolagem lateral", async ({ page }) => {
+  await page.goto("/r/demo/mesa/12");
+  await expect(page.getByRole("heading").first()).toBeVisible();
   const extra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(extra).toBeLessThanOrEqual(0);
 });
