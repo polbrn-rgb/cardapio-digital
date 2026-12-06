@@ -11,6 +11,7 @@ export const es: Textos = {
   aguarde: "Espera un momento e inténtalo de nuevo.",
   saudacao: (mesa, nome) => `Mesa ${mesa} · Hola, ${nome}`,
   chamarGarcom: "Llamar al camarero",
+  garcomCurto: "Camarero",
   manchete: { fresco: ["Pide directo", "desde tu mesa."], bistro: ["Hola, {nome}.", "¿Qué va a ser hoy?"], noite: ["Carta de", "la noche"] },
   buscaExemplo: "Hamburguesa, jugo, postre…",
   buscar: "Buscar en la carta",

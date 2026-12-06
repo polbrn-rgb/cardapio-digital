@@ -23,6 +23,11 @@ describe("CabecalhoMesa", () => {
     await userEvent.click(screen.getByRole("button", { name: "Chamar garçom" }));
     expect(onChamarGarcom).toHaveBeenCalledOnce();
   });
+
+  it("deixa claro, com texto visível, que o sino chama o garçom", () => {
+    render(<CabecalhoMesa {...props} />);
+    expect(screen.getByRole("button", { name: "Chamar garçom" })).toHaveTextContent("Garçom");
+  });
 });
 
 describe("CabecalhoMesa com logo", () => {
