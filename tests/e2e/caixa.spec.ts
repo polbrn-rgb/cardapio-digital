@@ -9,6 +9,8 @@ async function entrarNoCaixa(page: Page) {
   await page.getByLabel("Senha").fill("demo1234");
   await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page.getByRole("heading", { name: "Caixa" })).toBeVisible();
+  const largura = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(largura).toBeLessThanOrEqual(page.viewportSize()!.width); // sem rolagem lateral no celular
 }
 
 async function clientePede(browser: Browser, mesa: number, nome: string, produto: string) {
