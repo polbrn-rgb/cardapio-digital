@@ -371,31 +371,24 @@
       position: relative;
     }
 
+    .phone-screen { height: 520px; min-height: 0; }
+
     .phone-top {
       background: var(--ink);
       color: var(--cream);
-      padding: 14px 16px 12px;
+      padding: 12px 16px 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-family: var(--font-mono);
-      font-size: 0.68rem;
+      font-size: 0.66rem;
+      flex-shrink: 0;
     }
 
-    .live-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--mustard);
-    }
-
+    .live-pill { display: inline-flex; align-items: center; gap: 6px; color: var(--mustard); }
     .live-pill::before {
-      content: "";
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--mustard);
-      animation: pulse 1.8s infinite;
+      content: ""; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--mustard); animation: pulse 1.8s infinite;
     }
 
     @keyframes pulse {
@@ -404,197 +397,118 @@
     }
 
     .phone-toast {
-      position: absolute;
-      top: 46px;
-      left: 12px;
-      right: 12px;
-      background: var(--sage);
-      color: var(--cream);
-      font-family: var(--font-mono);
-      font-size: 0.66rem;
-      padding: 8px 10px;
-      border-radius: 6px;
-      text-align: center;
-      opacity: 0;
-      transform: translateY(-8px);
-      pointer-events: none;
-      transition: all 0.28s ease;
-      z-index: 5;
+      position: absolute; top: 44px; left: 12px; right: 12px;
+      background: var(--sage); color: var(--cream);
+      font-family: var(--font-mono); font-size: 0.66rem;
+      padding: 8px 10px; border-radius: 6px; text-align: center;
+      opacity: 0; transform: translateY(-8px); pointer-events: none;
+      transition: all 0.28s ease; z-index: 20;
+    }
+    .phone-toast.show { opacity: 1; transform: translateY(0); }
+
+    .pv { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .phone-screen [hidden] { display: none !important; }
+    .pv-bar .pv-primary span { white-space: nowrap; }
+
+    /* Tela do nome */
+    .pv-name { padding: 26px 18px 18px; gap: 10px; text-align: center; }
+    .pv-logo {
+      width: 58px; height: 58px; margin: 0 auto 4px; border-radius: 50%;
+      background: var(--mustard); border: 1.5px solid var(--ink);
+      display: grid; place-items: center;
+      font-family: var(--font-display); font-size: 1.3rem;
+    }
+    .pv-name h4 { font-family: var(--font-display); font-size: 1.35rem; text-transform: uppercase; line-height: 1; }
+    .pv-name p { font-size: 0.78rem; color: var(--ink-soft); line-height: 1.4; }
+    .pv-input {
+      width: 100%; border: 1.5px solid var(--line); background: #fff; border-radius: 12px;
+      padding: 11px 12px; font: inherit; font-size: 16px; color: var(--ink);
+    }
+    .pv-input:focus { outline: none; border-color: var(--ink); }
+    .pv-erro { font-size: 0.7rem; color: var(--terracotta); min-height: 1em; }
+    .pv-primary {
+      width: 100%; border: none; border-radius: 14px; background: var(--ink); color: var(--cream);
+      font: inherit; font-weight: 700; font-size: 0.86rem; padding: 13px 14px; cursor: pointer;
+      display: flex; justify-content: space-between; gap: 8px; align-items: center;
+    }
+    .pv-primary.center { justify-content: center; }
+    .pv-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .pv-secondary {
+      width: 100%; border: none; border-radius: 14px; background: var(--paper); color: var(--ink);
+      font: inherit; font-weight: 600; font-size: 0.82rem; padding: 11px; cursor: pointer;
     }
 
-    .phone-toast.show {
-      opacity: 1;
-      transform: translateY(0);
+    /* Cardápio do cliente */
+    .pv-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 6px; }
+    .pv-head span { font-size: 0.74rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pv-pill {
+      flex-shrink: 0; border: 1px solid var(--ink); background: var(--cream); border-radius: 999px;
+      font: inherit; font-size: 0.68rem; font-weight: 700; padding: 5px 10px; cursor: pointer;
     }
-
-    .phone-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      border-bottom: 1px solid var(--line);
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      text-transform: uppercase;
+    .pv-pill:hover { background: var(--mustard); }
+    .pv-search { margin: 0 12px 8px; width: calc(100% - 24px); padding: 8px 11px; border-radius: 10px; font-size: 16px; }
+    .pv-chips { display: flex; gap: 6px; overflow-x: auto; padding: 0 12px 8px; scrollbar-width: none; flex-shrink: 0; }
+    .pv-chips::-webkit-scrollbar { display: none; }
+    .pv-chip {
+      flex-shrink: 0; border: 1px solid var(--line); background: transparent; border-radius: 999px;
+      font: inherit; font-size: 0.68rem; padding: 5px 10px; cursor: pointer; color: var(--ink-soft);
     }
-
-    .phone-tab {
-      background: transparent;
-      border: none;
-      padding: 11px 8px;
-      cursor: pointer;
-      color: var(--ink-soft);
-      font-family: inherit;
-      font-size: inherit;
-      transition: background 0.2s, color 0.2s;
-    }
-
-    .phone-tab.active {
-      background: var(--paper);
-      color: var(--ink);
-      font-weight: 600;
-      box-shadow: inset 0 -2px 0 var(--ink);
-    }
-
-    .phone-body {
-      padding: 14px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .menu-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 9px 0;
-      border-bottom: 1px dashed var(--line);
-    }
-
-    .menu-row:last-of-type {
-      border-bottom: none;
-    }
-
-    .menu-name {
-      font-weight: 700;
-      font-size: 0.84rem;
-      line-height: 1.25;
-    }
-
-    .menu-price {
-      font-family: var(--font-mono);
-      font-size: 0.73rem;
-      color: var(--taupe-dark);
-    }
-
+    .pv-chip.active { background: var(--ink); border-color: var(--ink); color: var(--cream); font-weight: 600; }
+    .pv-list { flex: 1; min-height: 0; overflow-y: auto; padding: 0 12px 8px; scrollbar-width: thin; }
+    .pv-cat { font-family: var(--font-mono); font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--taupe-dark); padding: 8px 0 2px; }
+    .menu-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+    .menu-open { flex: 1; min-width: 0; text-align: left; background: none; border: none; font: inherit; color: inherit; cursor: pointer; }
+    .menu-name { font-weight: 700; font-size: 0.8rem; line-height: 1.25; }
+    .menu-desc { font-size: 0.64rem; color: var(--ink-soft); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+    .menu-price { font-family: var(--font-mono); font-size: 0.7rem; color: var(--taupe-dark); }
     .add-btn {
-      background: var(--mustard);
-      border: 1px solid var(--ink);
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 1rem;
-      line-height: 1;
+      flex-shrink: 0; background: var(--mustard); border: 1px solid var(--ink); width: 30px; height: 30px;
+      border-radius: 50%; font-weight: 700; cursor: pointer; font-size: 1rem; line-height: 1;
       transition: transform 0.15s ease, background 0.2s;
     }
+    .add-btn:hover { transform: scale(1.1); background: var(--mustard-hover); }
+    .pv-vazio { text-align: center; color: var(--ink-soft); font-size: 0.76rem; padding: 22px 0; }
 
-    .add-btn:hover {
-      transform: scale(1.12);
-      background: var(--mustard-hover);
-    }
+    .pv-bar { display: flex; gap: 8px; padding: 8px 10px 10px; border-top: 1px solid var(--line); background: var(--cream); flex-shrink: 0; }
+    .pv-bar .pv-secondary { width: auto; padding: 11px 13px; }
+    .pv-bar .pv-primary { flex: 1; padding: 11px 12px; font-size: 0.76rem; }
+    .pv-qtd { background: var(--mustard); color: var(--ink); border-radius: 999px; min-width: 20px; padding: 1px 6px; font-size: 0.68rem; }
 
-    .bill-switch {
-      display: flex;
-      background: var(--paper);
-      padding: 3px;
-      border-radius: 999px;
-      font-family: var(--font-mono);
-      font-size: 0.65rem;
-      margin-bottom: 4px;
+    /* Folha (bottom sheet) do celular */
+    .pv-backdrop { position: absolute; inset: 0; background: rgba(25, 24, 22, 0.42); opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 10; }
+    .pv-backdrop.show { opacity: 1; pointer-events: auto; }
+    .pv-sheet {
+      position: absolute; left: 0; right: 0; bottom: 0; max-height: 86%; z-index: 11;
+      background: var(--cream); border-radius: 20px 20px 0 0; padding: 8px 14px 14px;
+      display: flex; flex-direction: column; transform: translateY(105%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
-
-    .bill-switch button {
-      flex: 1;
-      border: none;
-      background: transparent;
-      padding: 6px;
-      border-radius: 999px;
-      cursor: pointer;
-      font-family: inherit;
-      font-size: inherit;
-      color: var(--ink-soft);
-      transition: all 0.2s;
-    }
-
-    .bill-switch button.active {
-      background: var(--ink);
-      color: var(--cream);
-    }
-
-    .order-item {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.77rem;
-      padding: 6px 0;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .order-owner {
-      font-family: var(--font-mono);
-      font-size: 0.62rem;
-      color: var(--taupe-dark);
-      display: block;
-    }
-
-    .order-total {
-      margin-top: auto;
-      padding-top: 10px;
-      border-top: 1.5px solid var(--ink);
-      display: flex;
-      justify-content: space-between;
-      font-family: var(--font-mono);
-      font-weight: 600;
-      font-size: 0.8rem;
-    }
-
-    .phone-footer {
-      padding: 10px 12px;
-      border-top: 1px solid var(--line);
-      background: var(--paper);
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .waiter-btn {
-      border: 1px solid var(--ink);
-      background: var(--cream);
-      color: var(--ink);
-      font-family: var(--font-mono);
-      font-size: 0.64rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      padding: 9px 6px;
-      cursor: pointer;
-      transition: all 0.25s ease;
-    }
-
-    .waiter-btn.bill-btn {
-      background: var(--ink);
-      color: var(--cream);
-    }
-
-    .waiter-btn:hover {
-      background: var(--mustard);
-      color: var(--ink);
-    }
-
-    .waiter-btn.called {
-      background: var(--terracotta);
-      color: var(--cream);
-      border-color: var(--terracotta);
-    }
+    .pv-sheet.show { transform: translateY(0); }
+    .pv-sheet::before { content: ""; width: 36px; height: 4px; border-radius: 4px; background: var(--line); margin: 0 auto 8px; }
+    .pv-sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .pv-sheet-head strong { font-size: 0.95rem; }
+    .pv-x { border: none; background: var(--paper); width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 1rem; }
+    .pv-sheet-body { overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; font-size: 0.78rem; }
+    .pv-sheet-body p { color: var(--ink-soft); }
+    .pv-group-title { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.76rem; }
+    .pv-group-title small { font-family: var(--font-mono); font-size: 0.6rem; font-weight: 400; color: var(--taupe-dark); }
+    .pv-opt { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+    .pv-opt input { accent-color: var(--ink); width: 16px; height: 16px; }
+    .pv-opt span { flex: 1; }
+    .pv-opt.off { opacity: 0.45; text-decoration: line-through; cursor: not-allowed; }
+    .pv-obs { font-size: 16px; padding: 8px 10px; border-radius: 10px; resize: none; }
+    .pv-line { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+    .pv-line small { display: block; font-size: 0.66rem; color: var(--ink-soft); }
+    .pv-line em { display: block; font-size: 0.66rem; color: var(--ink-soft); }
+    .pv-counter { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .pv-counter button { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--ink); background: var(--cream); cursor: pointer; font-weight: 700; }
+    .pv-tabs { display: flex; gap: 3px; background: var(--paper); border-radius: 14px; padding: 3px; }
+    .pv-tabs button { flex: 1; border: none; background: transparent; border-radius: 11px; padding: 8px; font: inherit; font-weight: 700; font-size: 0.72rem; cursor: pointer; color: var(--ink); }
+    .pv-tabs button.active { background: var(--ink); color: var(--cream); }
+    .pv-aviso { background: var(--paper); border-radius: 10px; padding: 8px 10px; font-size: 0.7rem; }
+    .pv-person { display: flex; justify-content: space-between; font-weight: 800; padding-top: 4px; }
+    .pv-sum { display: flex; justify-content: space-between; font-size: 0.74rem; }
+    .pv-sum.total { font-weight: 800; font-size: 0.9rem; }
 
     /* Etiquetas flutuantes em taupe */
     .callout {
@@ -688,7 +602,7 @@
       margin-bottom: -2px;
     }
 
-    /* SEÇÃO 2: SINCRONIA EM TEMPO REAL (MESA -> COZINHA -> CAIXA) */
+    /* SEÇÃO 2: SINCRONIA EM TEMPO REAL (CLIENTE -> COZINHA -> GARÇOM) */
     .sync-section {
       background: var(--cream);
       padding: 88px 28px 98px;
@@ -1287,7 +1201,7 @@
     }
 
     .faq-item.open .faq-a {
-      max-height: 220px;
+      max-height: 420px;
       padding-bottom: 22px;
     }
 
@@ -1348,6 +1262,69 @@
       transform: translateY(0);
     }
 
+    /* Simulador: cartões da cozinha e do garçom, iguais ao app */
+    .sync-hint { margin-top: 16px; font-family: var(--font-mono); font-size: 0.72rem; color: var(--taupe-dark); }
+    .sync-col { min-width: 0; }
+    .alert-band { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; scrollbar-width: none; }
+    .alert-band:empty { display: none; }
+    .alert-pill {
+      flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px;
+      background: var(--ink); color: var(--cream); border-radius: 999px;
+      padding: 3px 3px 3px 11px; font-size: 0.74rem;
+    }
+    .alert-pill b { font-weight: 700; }
+    .alert-pill span { opacity: 0.8; }
+    .pill-btn {
+      border: none; background: var(--cream); color: var(--ink); border-radius: 999px;
+      font: inherit; font-size: 0.68rem; font-weight: 700; padding: 6px 10px; cursor: pointer;
+    }
+    .order-card {
+      background: var(--cream); border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+      display: flex; flex-direction: column; gap: 8px; 
+      box-shadow: 0 6px 18px rgba(25, 24, 22, 0.06);
+    }
+    .order-card.waiting { border: 2px solid var(--terracotta); }
+    .order-card header { display: flex; align-items: center; gap: 8px; position: static; background: none; border: none; backdrop-filter: none; z-index: auto; }
+    .order-card h4 { font-family: var(--font-display); font-size: 1.15rem; text-transform: uppercase; }
+    .order-card header span:not(.time-chip) { flex: 1; min-width: 0; font-size: 0.78rem; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .time-chip { border-radius: 999px; padding: 2px 8px; font-family: var(--font-mono); font-size: 0.66rem; font-weight: 600; background: var(--paper); }
+    .time-chip.atencao { background: #FDE7C7; color: #7A3E00; }
+    .time-chip.atrasado { background: #FBD5D0; color: #8A1C0F; }
+    .order-card ul { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+    .order-card li b { font-size: 0.92rem; display: block; }
+    .order-card li small { display: block; font-size: 0.76rem; color: var(--ink-soft); }
+    .obs-tag { display: inline-block; margin-top: 2px; background: #FFF3C4; color: #5C4400; border-radius: 5px; padding: 1px 7px; font-size: 0.76rem; font-weight: 600; }
+    .waiting-note { font-size: 0.76rem; font-weight: 600; color: var(--terracotta); }
+    .card-btn {
+      border: none; border-radius: 9px; background: var(--ink); color: var(--cream); font: inherit;
+      font-weight: 700; font-size: 0.82rem; padding: 10px 14px; cursor: pointer; transition: background 0.2s;
+    }
+    .card-btn:hover { background: var(--taupe-dark); }
+    .card-btn.accent { background: var(--terracotta); }
+    .card-btn.accent:hover { background: #A94C20; }
+    .waiter-sec { display: flex; flex-direction: column; gap: 8px; }
+    .waiter-sec h5 { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--taupe-dark); }
+    .waiter-sec h5 i { font-style: normal; background: var(--paper); border-radius: 999px; padding: 0 7px; color: var(--ink); }
+    .waiter-sec .empty { font-size: 0.78rem; color: var(--ink-soft); }
+    .waiter-card { display: flex; align-items: center; gap: 10px; background: var(--cream); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+    .waiter-card.waiting { border: 2px solid var(--terracotta); }
+    .waiter-card div { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 0.76rem; color: var(--ink-soft); }
+    .waiter-card div b { font-family: var(--font-display); font-size: 1.1rem; text-transform: uppercase; color: var(--ink); font-weight: 600; }
+    .waiter-card .motivo { color: var(--terracotta); font-weight: 700; }
+    .table-row { width: 100%; text-align: left; cursor: pointer; font: inherit; }
+    .table-row:hover { border-color: var(--ink); }
+    .table-detail { background: var(--paper); border-radius: 12px; padding: 10px 12px; font-size: 0.78rem; display: flex; flex-direction: column; gap: 4px; }
+    .table-detail .pv-person { font-size: 0.82rem; }
+    .buzz { animation: buzz 0.45s ease 2; }
+    @keyframes buzz { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+    .feed-entry { font-size: 0.8rem; animation: none; }
+    .is-new { animation: fadeSlide 0.35s ease !important; }
+
+    /* Conta da Mesa 07: pessoa, subtotal, serviço e total */
+    .receipt-person { display: flex; justify-content: space-between; font-weight: 800; padding-top: 10px; font-size: 0.92rem; }
+    .receipt-sums { margin-top: 14px; display: flex; flex-direction: column; gap: 4px; font-family: var(--font-mono); font-size: 0.8rem; }
+    .receipt-sums div { display: flex; justify-content: space-between; }
+
     /* Responsividade */
     @media (max-width: 1080px) {
       .hero {
@@ -1389,8 +1366,8 @@
   <!-- Barra superior contínua -->
   <div class="top-ticker" aria-hidden="true">
     <div class="ticker-track">
-      <span>Teste grátis no seu restaurante <i class="ticker-dot"></i> Apenas R$ 79,90 por mês <i class="ticker-dot"></i> Pedido vai direto para a cozinha e o caixa <i class="ticker-dot"></i> Sem taxa sobre vendas <i class="ticker-dot"></i> Zero Espera <i class="ticker-dot"></i></span>
-      <span>Teste grátis no seu restaurante <i class="ticker-dot"></i> Apenas R$ 79,90 por mês <i class="ticker-dot"></i> Pedido vai direto para a cozinha e o caixa <i class="ticker-dot"></i> Sem taxa sobre vendas <i class="ticker-dot"></i> Zero Espera <i class="ticker-dot"></i></span>
+      <span>Teste grátis no seu restaurante <i class="ticker-dot"></i> Apenas R$ 79,90 por mês <i class="ticker-dot"></i> Pedido vai direto para a cozinha e o garçom <i class="ticker-dot"></i> Sem taxa sobre vendas <i class="ticker-dot"></i> Zero Espera <i class="ticker-dot"></i></span>
+      <span>Teste grátis no seu restaurante <i class="ticker-dot"></i> Apenas R$ 79,90 por mês <i class="ticker-dot"></i> Pedido vai direto para a cozinha e o garçom <i class="ticker-dot"></i> Sem taxa sobre vendas <i class="ticker-dot"></i> Zero Espera <i class="ticker-dot"></i></span>
     </div>
   </div>
 
@@ -1398,7 +1375,7 @@
   <header>
     <div class="nav-wrap">
       <nav class="nav-links left">
-        <a href="#sincronia">Cozinha &amp; Caixa</a>
+        <a href="#sincronia">Cozinha &amp; Garçom</a>
         <a href="#mesa-viva">Mesa Viva</a>
         <a href="#planos">Preço</a>
       </nav>
@@ -1457,11 +1434,11 @@
       <span class="hero-eyebrow">Para qualquer restaurante que quer agilidade</span>
       <h1>O cliente pede no celular.<br>Cozinha e garçom recebem na hora.</h1>
       <p class="hero-sub">
-        Cada pessoa da mesa vê o cardápio, envia o pedido direto para a tela da cozinha e acompanha a comanda individual ou da mesa toda. Na hora de fechar, chama o garçom em um toque.
+        Cada pessoa da mesa lê o QR Code, escolhe no cardápio e envia o pedido direto para a tela da cozinha. Acompanha a conta individual ou da mesa toda e chama o garçom em um toque.
       </p>
       <div class="hero-actions">
         <a href="#contato" class="btn-primary">Começar Teste Grátis →</a>
-        <a href="#sincronia" class="btn-ghost">Testar Cozinha &amp; Caixa</a>
+        <a href="#sincronia" class="btn-ghost">Ver Cozinha &amp; Garçom ao vivo</a>
       </div>
       <p class="hero-note">
         <strong>R$ 79,90/mês</strong> após o período grátis • Sem comissão sobre pedidos • Sem taxa de pagamento
@@ -1473,86 +1450,70 @@
       <div class="organic-blob"></div>
 
       <div class="callout left c-1 is-active" data-action="menu">
-        <strong>Direto pra Cozinha</strong>
-        <span>Clicou em pedir, o preparo aparece na tela da cozinha e no caixa.</span>
+        <strong>Cardápio com carrinho</strong>
+        <span>Busca, categorias, adicionais, sabores e observação. O cliente revisa e envia.</span>
       </div>
 
       <div class="callout left c-2" data-action="individual">
-        <strong>Pedido Individual</strong>
-        <span>Cada celular vê exatamente o que consumiu, sem bagunça.</span>
+        <strong>Meus itens</strong>
+        <span>Cada celular vê o que consumiu, com taxa de serviço e total.</span>
       </div>
 
       <div class="callout right c-3" data-action="mesa">
-        <strong>Visão da Mesa Toda</strong>
-        <span>Resumo transparente em tempo real para quem divide a mesa.</span>
+        <strong>Mesa toda</strong>
+        <span>A conta da mesa separada por pessoa, em tempo real.</span>
       </div>
 
-      <div class="callout right c-4" data-action="bill">
-        <strong>Conta com o Garçom</strong>
-        <span>Sem pagamento no app: o cliente chama o garçom e paga no seu caixa.</span>
+      <div class="callout right c-4" data-action="garcom">
+        <strong>Chamar garçom</strong>
+        <span>Com confirmação, para não chamar por toque sem querer.</span>
       </div>
 
       <div class="phone-frame" id="phoneFrame">
-        <div class="phone-screen">
+        <div class="phone-screen" id="phoneScreen">
           <div class="phone-top">
-            <span>MESA 04</span>
-            <span class="live-pill">ZERO ESPERA</span>
+            <span>MESA 4</span>
+            <span class="live-pill">AO VIVO</span>
           </div>
 
-          <div class="phone-toast" id="phoneToast">Enviado para Cozinha &amp; Caixa ✓</div>
+          <div class="phone-toast" id="phoneToast" role="status" aria-live="polite"></div>
 
-          <div class="phone-tabs">
-            <button class="phone-tab active" id="tabMenu">Cardápio</button>
-            <button class="phone-tab" id="tabOrder">Comanda (<span id="orderCount">2</span>)</button>
-          </div>
+          <!-- 1. Boas-vindas: nome do cliente -->
+          <form class="pv pv-name" id="viewName" novalidate>
+            <div class="pv-logo" aria-hidden="true">SR</div>
+            <h4>Seu Restaurante</h4>
+            <strong>Mesa 4</strong>
+            <p>Como podemos te chamar? Seu nome aparece no pedido e na conta.</p>
+            <input class="pv-input" id="nameInput" value="Ana" maxlength="40" aria-label="Seu nome" placeholder="Seu nome" autocomplete="off">
+            <small class="pv-erro" id="nameError"></small>
+            <button class="pv-primary center" type="submit">Ver cardápio</button>
+          </form>
 
-          <!-- Tela Cardápio -->
-          <div class="phone-body" id="viewMenu">
-            <div class="menu-row">
-              <div>
-                <div class="menu-name">Parmegiana da Casa</div>
-                <div class="menu-price">R$ 44,00</div>
-              </div>
-              <button class="add-btn" data-item="Parmegiana da Casa" data-price="44">+</button>
+          <!-- 2. Cardápio -->
+          <div class="pv" id="viewMenu" hidden>
+            <div class="pv-head">
+              <span id="phoneGreeting">Mesa 4 · Olá, Ana</span>
+              <button class="pv-pill" id="waiterBtn" type="button">🔔 Garçom</button>
             </div>
-
-            <div class="menu-row">
-              <div>
-                <div class="menu-name">Porção de Fritas Rústicas</div>
-                <div class="menu-price">R$ 26,00</div>
-              </div>
-              <button class="add-btn" data-item="Fritas Rústicas" data-price="26">+</button>
-            </div>
-
-            <div class="menu-row">
-              <div>
-                <div class="menu-name">Suco Natural de Laranja</div>
-                <div class="menu-price">R$ 12,00</div>
-              </div>
-              <button class="add-btn" data-item="Suco de Laranja" data-price="12">+</button>
-            </div>
-
-            <div style="margin-top:auto; font-family:var(--font-mono); font-size:0.66rem; color:var(--taupe-dark);">
-              Toque em <strong>+</strong> para simular o envio para a cozinha.
+            <input class="pv-input pv-search" id="searchInput" type="search" placeholder="Hambúrguer, suco, sobremesa…" aria-label="Buscar no cardápio">
+            <div class="pv-chips" id="phoneChips" aria-label="Categorias"></div>
+            <div class="pv-list" id="phoneMenu"></div>
+            <div class="pv-bar">
+              <button class="pv-secondary" id="contaBtn" type="button">Conta</button>
+              <button class="pv-primary" id="cartBtn" type="button" hidden>
+                <span class="pv-qtd" id="cartQty">0</span><span>Ver pedido</span><span id="cartTotal">R$ 0,00</span>
+              </button>
             </div>
           </div>
 
-          <!-- Tela Comanda -->
-          <div class="phone-body" id="viewOrder" style="display:none;">
-            <div class="bill-switch">
-              <button class="active" id="btnMyBill">Meu Pedido</button>
-              <button id="btnTableBill">Mesa Toda</button>
+          <!-- Folhas (bottom sheets): produto, pedido, conta e garçom -->
+          <div class="pv-backdrop" id="sheetBackdrop"></div>
+          <div class="pv-sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+            <div class="pv-sheet-head">
+              <strong id="sheetTitle"></strong>
+              <button class="pv-x" id="sheetClose" type="button" aria-label="Fechar">×</button>
             </div>
-            <div id="phoneOrderList"></div>
-            <div class="order-total">
-              <span id="phoneTotalLabel">SEU TOTAL</span>
-              <span id="phoneTotalValue">R$ 56,00</span>
-            </div>
-          </div>
-
-          <div class="phone-footer">
-            <button class="waiter-btn" id="waiterBtn">Chamar Garçom</button>
-            <button class="waiter-btn bill-btn" id="billBtn">Pedir a Conta</button>
+            <div class="pv-sheet-body" id="sheetBody"></div>
           </div>
         </div>
       </div>
@@ -1567,7 +1528,7 @@
     </div>
   </div>
 
-  <!-- SEÇÃO 2: SIMULADOR AO VIVO MESA -> COZINHA -> CAIXA -->
+  <!-- SEÇÃO 2: SIMULADOR AO VIVO CLIENTE -> COZINHA -> GARÇOM -->
   <section class="sync-section" id="sincronia">
     <div class="container">
       <div class="sync-head reveal">
@@ -1575,27 +1536,28 @@
           <span class="section-tag">Operação conectada em tempo real</span>
           <h2 class="section-title">Um toque na mesa.<br>Cozinha e garçom avisados na hora.</h2>
           <p class="section-lead">
-            Teste a simulação abaixo: envie um prato ou peça a conta como se fosse um cliente na Mesa 04 e veja como a cozinha e o caixa trabalham sem papelzinho perdido.
+            Esta é a Mesa 4 — a mesma do celular lá em cima. Faça pedidos como o Lucas (ou pelo celular da Ana) e veja a cozinha e o garçom recebendo tudo, igual ao sistema de verdade.
           </p>
         </div>
 
         <div class="sync-controls">
-          <button class="sim-btn" id="simDish">+ Pedir Picanha na Chapa</button>
-          <button class="sim-btn" id="simDrink">+ Pedir Chopp Gelado</button>
-          <button class="sim-btn accent" id="simBill">Pedir a Conta (Garçom)</button>
+          <button class="sim-btn" id="simDish">+ Lucas pede Cheddar &amp; bacon</button>
+          <button class="sim-btn" id="simDrink">+ Lucas pede Limonada suíça</button>
+          <button class="sim-btn" id="simWaiter">Lucas chama o garçom</button>
+          <button class="sim-btn accent" id="simBill">Lucas pede a conta</button>
         </div>
       </div>
 
       <div class="sync-stream reveal">
-        <!-- Coluna 1: Salão / Celular -->
+        <!-- Coluna 1: Celular do cliente -->
         <div class="sync-col">
           <div class="sync-col-head">
-            <h3>1. Celular na Mesa</h3>
-            <span class="status-chip">Mesa 04</span>
+            <h3>1. Celular do Cliente</h3>
+            <span class="status-chip" id="tableBadge">Mesa 4</span>
           </div>
           <div class="stream-list" id="colTable"></div>
-          <p style="margin-top:16px; font-family:var(--font-mono); font-size:0.72rem; color:var(--taupe-dark);">
-            O cliente pede pelo próprio celular, sem instalar aplicativo e sem precisar cadastrar cartão.
+          <p class="sync-hint">
+            O cliente lê o QR Code, diz o nome e pede pelo próprio celular — sem instalar aplicativo e sem cadastrar cartão.
           </p>
         </div>
 
@@ -1603,28 +1565,25 @@
         <div class="sync-col">
           <div class="sync-col-head">
             <h3>2. Tela da Cozinha</h3>
-            <span class="status-chip" id="kitchenBadge">Ao vivo</span>
+            <span class="status-chip" id="kitchenBadge">Som ligado</span>
           </div>
+          <div class="alert-band" id="kitchenAlerts" aria-label="Chamados das mesas"></div>
           <div class="stream-list" id="colKitchen"></div>
-          <p style="margin-top:16px; font-family:var(--font-mono); font-size:0.72rem; color:var(--taupe-dark);">
-            Clique em <strong>Pronto</strong> nos itens acima para simular o aviso da cozinha para o garçom retirar.
+          <p class="sync-hint">
+            Pedido novo toca um alerta, mostra há quanto tempo espera (fica laranja aos 15 min e vermelho aos 25) e sai da tela no <strong>Pronto</strong>.
           </p>
         </div>
 
-        <!-- Coluna 3: Tela do Caixa -->
+        <!-- Coluna 3: Celular do Garçom -->
         <div class="sync-col">
           <div class="sync-col-head">
-            <h3>3. Tela do Caixa</h3>
-            <span class="status-chip" id="cashierBadge">Mesa aberta</span>
+            <h3>3. Celular do Garçom</h3>
+            <span class="status-chip" id="waiterBadge">Ao vivo</span>
           </div>
-          <div class="stream-list" id="colCashier"></div>
-          <div class="cashier-summary">
-            <span>TOTAL MESA 04</span>
-            <strong id="cashierTotal">R$ 0,00</strong>
-          </div>
-          <div class="cashier-alert-bar" id="cashierAlert">
-            Aguardando solicitação de conta pelo cliente...
-          </div>
+          <div class="stream-list" id="colWaiter"></div>
+          <p class="sync-hint">
+            O garçom recebe chamados com vibração, confirma mesas novas e vê a conta de cada mesa separada por pessoa. Toque em uma mesa aberta.
+          </p>
         </div>
       </div>
     </div>
@@ -1657,11 +1616,11 @@
         <span class="section-tag">Individual ou coletivo</span>
         <h2 class="section-title">Cada um pede no seu celular.<br>Ninguém se perde na conta.</h2>
         <p class="section-lead">
-          Cada pessoa da mesa acessa o QR Code e vê o próprio consumo separado ou o resumo completo da mesa. Quando decidirem fechar, basta tocar em <strong>Pedir a Conta</strong> para o garçom levar a maquininha.
+          Cada pessoa lê o QR Code da mesa e pede pelo próprio celular. Em <strong>Meus itens</strong> vê só o que pediu; em <strong>Mesa toda</strong>, a conta separada por pessoa, com taxa de serviço. Quando decidirem fechar, um toque em <strong>Pedir a conta</strong> avisa o garçom.
         </p>
 
         <div class="guest-pills" id="guestPills">
-          <button class="guest-pill active" data-guest="all">Mesa 07 Completa</button>
+          <button class="guest-pill active" data-guest="all">Mesa toda</button>
           <button class="guest-pill" data-guest="ana">Celular da Ana</button>
           <button class="guest-pill" data-guest="lucas">Celular do Lucas</button>
           <button class="guest-pill" data-guest="carla">Celular da Carla</button>
@@ -1671,15 +1630,16 @@
       <div class="reveal">
         <div class="receipt-sheet">
           <div class="receipt-head">
-            <strong id="receiptTitle">MESA 07 • VISÃO GERAL</strong>
+            <strong id="receiptTitle">MESA 7 • MESA TODA</strong>
             <span id="receiptSubtitle">3 celulares conectados</span>
           </div>
           <div class="receipt-lines" id="receiptLines"></div>
+          <div class="receipt-sums" id="receiptSums"></div>
           <div class="receipt-footer">
-            <span id="receiptFooterLabel">TOTAL DA MESA</span>
+            <span id="receiptFooterLabel">TOTAL</span>
             <strong id="receiptTotal">R$ 240,00</strong>
           </div>
-          <button class="receipt-bill-cta" id="receiptBillBtn">Solicitar conta ao garçom →</button>
+          <button class="receipt-bill-cta" id="receiptBillBtn">Pedir a conta →</button>
         </div>
       </div>
     </div>
@@ -1708,32 +1668,44 @@
 
       <div class="included-list reveal">
         <div class="included-row">
-          <strong>Cardápio digital via QR Code</strong>
+          <strong>Cardápio por QR Code com fotos, busca e categorias</strong>
           <span>Incluso</span>
         </div>
         <div class="included-row">
-          <strong>Pedidos direto para a Tela da Cozinha</strong>
+          <strong>Adicionais, combos, sabores e observações</strong>
           <span>Incluso</span>
         </div>
         <div class="included-row">
-          <strong>Tela do Caixa sincronizada em tempo real</strong>
+          <strong>Tela da Cozinha com alerta sonoro e tempo de espera</strong>
           <span>Incluso</span>
         </div>
         <div class="included-row">
-          <strong>Comanda individual e visão da mesa toda</strong>
+          <strong>Painel do Garçom no celular, com vibração</strong>
           <span>Incluso</span>
         </div>
         <div class="included-row">
-          <strong>Botões de Chamar Garçom e Pedir a Conta</strong>
+          <strong>Confirmação do 1º pedido de cada mesa</strong>
+          <span>Incluso</span>
+        </div>
+        <div class="included-row">
+          <strong>Conta por pessoa e da mesa toda, com taxa de serviço</strong>
+          <span>Incluso</span>
+        </div>
+        <div class="included-row">
+          <strong>3 layouts, logo, cores e idiomas (PT/EN/ES)</strong>
+          <span>Incluso</span>
+        </div>
+        <div class="included-row">
+          <strong>QR Codes das mesas prontos para imprimir</strong>
+          <span>Incluso</span>
+        </div>
+        <div class="included-row">
+          <strong>Acesso da equipe por área (cozinha e garçom)</strong>
           <span>Incluso</span>
         </div>
         <div class="included-row">
           <strong>0% de taxa ou comissão sobre seus pedidos</strong>
           <span>Sempre</span>
-        </div>
-        <div class="included-row">
-          <strong>Suporte próximo para colocar no ar rápido</strong>
-          <span>Incluso</span>
         </div>
       </div>
     </div>
@@ -1757,17 +1729,27 @@
             <span class="faq-plus">+</span>
           </button>
           <div class="faq-a">
-            Não. O cliente acompanha o pedido individual e o valor da mesa toda pelo celular e, quando quiser pagar, toca em "Pedir a Conta". O garçom e o caixa recebem o alerta na hora para fechar normalmente na sua maquininha ou balcão — assim você não paga nenhuma taxa extra por transação.
+            Não. O cliente acompanha o pedido individual e o valor da mesa toda pelo celular e, quando quiser pagar, toca em "Pedir a Conta". O garçom recebe o aviso no celular (e a cozinha vê na faixa de chamados) para fechar normalmente na sua maquininha ou balcão — assim você não paga nenhuma taxa extra por transação.
           </div>
         </div>
 
         <div class="faq-item">
           <button class="faq-q">
-            <span>Preciso comprar equipamento caro para a cozinha e o caixa?</span>
+            <span>Preciso comprar equipamento para a cozinha e o garçom?</span>
             <span class="faq-plus">+</span>
           </button>
           <div class="faq-a">
-            Não. Tanto a tela da cozinha quanto a tela do caixa funcionam pelo navegador em qualquer computador, tablet ou celular que você já tenha no restaurante.
+            Não. A tela da cozinha e o painel do garçom funcionam pelo navegador em qualquer computador, tablet ou celular que você já tenha — e dá para instalar como app (Zero Espera) na tela inicial.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q">
+            <span>E se alguém ler o QR Code de fora do restaurante?</span>
+            <span class="faq-plus">+</span>
+          </button>
+          <div class="faq-a">
+            O primeiro pedido de cada mesa fica aguardando até a cozinha ou o garçom tocar em "Confirmar mesa". Depois disso, os próximos pedidos da mesma conta entram direto. Assim ninguém faz pedido falso de casa.
           </div>
         </div>
 
@@ -1800,7 +1782,7 @@
       <span class="section-tag" style="margin-bottom:14px;">Coloque para rodar sem risco</span>
       <h2>Teste o Zero Espera no seu restaurante.</h2>
       <p>
-        Me chame no WhatsApp para liberar seu acesso de teste grátis. Eu te ajudo a subir seu cardápio e deixar a cozinha, o caixa e as mesas rodando rapidinho.
+        Me chame no WhatsApp para liberar seu acesso de teste grátis. Eu te ajudo a subir seu cardápio e deixar a cozinha, o garçom e as mesas rodando rapidinho.
       </p>
       <!-- Substitua 5511999999999 pelo seu número de WhatsApp com DDD -->
       <a href="https://wa.me/5511971390063?text=Ol%C3%A1!%20Quero%20ativar%20o%20teste%20gr%C3%A1tis%20do%20Zero%20Espera%20no%20meu%20restaurante." target="_blank" class="btn-primary">
@@ -1833,141 +1815,436 @@
         </div>
       </div>
 
-      <span>Cardápio Digital • Tela da Cozinha • Tela do Caixa • R$ 79,90/mês</span>
+      <span>Cardápio Digital • Tela da Cozinha • Painel do Garçom • R$ 79,90/mês</span>
       <a href="/equipe/entrar">Área do restaurante: entrar</a>
       <span>© 2026 Zero Espera</span>
     </div>
   </footer>
 
   <script>
-    function formatBRL(val) {
-      return "R$ " + val.toFixed(2).replace(".", ",");
+    /* Preços em centavos, como no app. */
+    const fmt = (c) => "R$ " + (c / 100).toFixed(2).replace(".", ",");
+    const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    const $ = (id) => document.getElementById(id);
+    const SERVICO = 10;
+    const rotuloExtra = (a) => (a.sabor ? `Sabor: ${a.nome}` : `+ ${a.nome}`);
+    const precoUnit = (i) => i.preco + i.extras.reduce((s, a) => s + a.preco, 0);
+    const subtotalItem = (i) => precoUnit(i) * i.qtd;
+
+    function tempoDecorrido(iso) {
+      const min = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+      if (min < 1) return "agora";
+      if (min < 60) return `${min} min`;
+      return `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")}`;
+    }
+    function urgencia(iso) {
+      const min = (Date.now() - new Date(iso).getTime()) / 60000;
+      return min >= 25 ? "atrasado" : min >= 15 ? "atencao" : "";
+    }
+    const novo = (iso) => (Date.now() - new Date(iso).getTime() < 1500 ? " is-new" : "");
+    const minAtras = (m) => new Date(Date.now() - m * 60000).toISOString();
+
+    /* Cardápio do restaurante de demonstração do projeto */
+    const CARDAPIO = [
+      { cat: "Lanches", itens: [
+        { id: "smash", nome: "Smash duplo da casa", desc: "Dois smash de 90 g, cheddar, cebola caramelizada e molho da casa.", preco: 3490,
+          adicionais: [{ id: "bacon", nome: "Bacon", preco: 500 }, { id: "cheddar", nome: "Cheddar extra", preco: 400 }] },
+        { id: "frango", nome: "Frango crocante", desc: "Sobrecoxa empanada, salada de repolho e maionese de ervas.", preco: 2990,
+          adicionais: [{ id: "queijo", nome: "Queijo prato", preco: 400 }] },
+        { id: "cheddarbacon", nome: "Cheddar & bacon", desc: "Blend de 160 g, cheddar cremoso e bacon crocante.", preco: 3690,
+          adicionais: [{ id: "baconx", nome: "Bacon extra", preco: 500 }] }
+      ] },
+      { cat: "Porções", itens: [
+        { id: "batata", nome: "Batata rústica", desc: "Com alecrim e páprica. Serve 2 pessoas.", preco: 2490 },
+        { id: "onion", nome: "Onion rings", desc: "Anéis de cebola empanados com molho barbecue.", preco: 2290 }
+      ] },
+      { cat: "Bebidas", itens: [
+        { id: "suco", nome: "Suco natural", desc: "500 ml. Escolha até 2 sabores.", preco: 1190, maxSabores: 2,
+          sabores: [{ id: "laranja", nome: "Laranja", preco: 0 }, { id: "morango", nome: "Morango", preco: 200 },
+                    { id: "abacaxi", nome: "Abacaxi com hortelã", preco: 0 }, { id: "maracuja", nome: "Maracujá", preco: 0, esgotado: true }] },
+        { id: "limonada", nome: "Limonada suíça", desc: "400 ml.", preco: 1290 }
+      ] },
+      { cat: "Doces", itens: [
+        { id: "brownie", nome: "Brownie com sorvete", desc: "Brownie de chocolate meio amargo e sorvete de creme.", preco: 1890 }
+      ] }
+    ];
+    const PRODUTOS = CARDAPIO.flatMap((c) => c.itens);
+    const produto = (id) => PRODUTOS.find((p) => p.id === id);
+    const item = (id, extras = [], obs = "", qtd = 1) => {
+      const p = produto(id);
+      return { produtoId: id, nome: p.nome, preco: p.preco, qtd, extras, obs };
+    };
+
+    /* =======================================================
+       ESTADO COMPARTILHADO: o celular da Ana (hero), o Lucas,
+       a cozinha e o garçom enxergam a mesma Mesa 4.
+    ======================================================= */
+    let seq = 1;
+    const estado = {
+      mesas: { 4: { confirmada: false }, 9: { confirmada: true } },
+      pedidos: [
+        { id: seq++, mesa: 9, cliente: "Pedro", criadoEm: minAtras(17), status: "realizado", pronto: false,
+          itens: [item("batata"), item("limonada", [], "Sem gelo")] },
+        { id: seq++, mesa: 4, cliente: "Lucas", criadoEm: minAtras(2), status: "aguardando", pronto: false,
+          itens: [item("smash", [{ nome: "Bacon", preco: 500 }], "Sem cebola"), item("suco", [{ nome: "Laranja", preco: 0, sabor: true }])] }
+      ],
+      alertas: [],
+      feed: [
+        { titulo: "Lucas enviou 2 itens", sub: "Primeiro pedido da mesa: aguardando confirmação", em: minAtras(2) },
+        { titulo: "Lucas entrou na Mesa 4", sub: "Leu o QR Code e digitou o nome", em: minAtras(3) }
+      ]
+    };
+
+    function registrar(titulo, sub) {
+      estado.feed.unshift({ titulo, sub, em: new Date().toISOString() });
+      estado.feed = estado.feed.slice(0, 5);
+    }
+
+    function enviarPedido(mesa, cliente, itens) {
+      const status = estado.mesas[mesa].confirmada ? "realizado" : "aguardando";
+      estado.pedidos.push({ id: seq++, mesa, cliente, itens, criadoEm: new Date().toISOString(), status, pronto: false });
+      const qtd = itens.reduce((s, i) => s + i.qtd, 0);
+      registrar(`${cliente} enviou ${qtd} ${qtd === 1 ? "item" : "itens"}`,
+        status === "realizado" ? "Foi direto para a cozinha" : "Primeiro pedido da mesa: aguardando confirmação");
+      sinalizar("kitchenBadge", "🔔 Pedido novo", "Som ligado");
+      atualizarTudo();
+      return status;
+    }
+
+    function confirmarMesa(mesa, quem) {
+      estado.mesas[mesa].confirmada = true;
+      estado.pedidos.forEach((p) => { if (p.mesa === mesa) p.status = "realizado"; });
+      if (mesa === 4) registrar("Mesa confirmada", `${quem} confirmou: os próximos pedidos entram direto`);
+      atualizarTudo();
+    }
+
+    function alertar(mesa, tipo, cliente) {
+      estado.alertas.push({ id: seq++, mesa, tipo, cliente, criadoEm: new Date().toISOString() });
+      registrar(tipo === "conta" ? `${cliente} pediu a conta` : `${cliente} chamou o garçom`, "Garçom avisado no celular e na faixa da cozinha");
+      sinalizar("waiterBadge", "📳 Vibrando", "Ao vivo");
+      const col = $("colWaiter");
+      col.classList.remove("buzz"); void col.offsetWidth; col.classList.add("buzz");
+      atualizarTudo();
+    }
+
+    function fecharMesa(mesa) {
+      estado.pedidos = estado.pedidos.filter((p) => p.mesa !== mesa);
+      estado.alertas = estado.alertas.filter((a) => a.mesa !== mesa);
+      estado.mesas[mesa].confirmada = false;
+      if (mesa === 4) registrar("Mesa fechada pelo garçom", "O próximo pedido abre uma conta nova");
+      mesaAberta = null;
+      atualizarTudo();
+    }
+
+    function contaDaMesa(mesa, soCliente) {
+      const pessoas = [];
+      estado.pedidos.filter((p) => p.mesa === mesa && (!soCliente || p.cliente === soCliente)).forEach((p) => {
+        let pessoa = pessoas.find((x) => x.nome === p.cliente);
+        if (!pessoa) pessoas.push(pessoa = { nome: p.cliente, itens: [], total: 0 });
+        p.itens.forEach((i) => { pessoa.itens.push(i); pessoa.total += subtotalItem(i); });
+      });
+      const subtotal = pessoas.reduce((s, p) => s + p.total, 0);
+      const taxa = Math.round(subtotal * SERVICO / 100);
+      return { pessoas, subtotal, taxa, total: subtotal + taxa };
+    }
+
+    const timers = {};
+    function sinalizar(id, texto, volta) {
+      const el = $(id);
+      el.textContent = texto;
+      el.classList.add("alert");
+      clearTimeout(timers[id]);
+      timers[id] = setTimeout(() => { el.textContent = volta; el.classList.remove("alert"); }, 2600);
     }
 
     /* =======================================================
-       1. CELULAR INTERATIVO NO HERO + ETIQUETAS
+       1. CELULAR DO CLIENTE (HERO)
     ======================================================= */
-    const myItems = [
-      { name: "Parmegiana da Casa", price: 44, owner: "Você" },
-      { name: "Suco de Laranja", price: 12, owner: "Você" }
-    ];
+    let cliente = null;
+    let carrinho = [];
+    let folha = null; // { tipo: "produto" | "carrinho" | "conta" | "garcom", ... }
+    let abaConta = "meus";
 
-    const friendsItems = [
-      { name: "Contra-filé c/ Fritas", price: 48, owner: "João" },
-      { name: "Chopp Pilsen 400ml", price: 15, owner: "João" },
-      { name: "Fritas Rústicas", price: 26, owner: "Compartilhado" }
-    ];
-
-    let billScope = "individual";
-    const tabMenu = document.getElementById("tabMenu");
-    const tabOrder = document.getElementById("tabOrder");
-    const viewMenu = document.getElementById("viewMenu");
-    const viewOrder = document.getElementById("viewOrder");
-    const orderCount = document.getElementById("orderCount");
-    const phoneOrderList = document.getElementById("phoneOrderList");
-    const phoneTotalLabel = document.getElementById("phoneTotalLabel");
-    const phoneTotalValue = document.getElementById("phoneTotalValue");
-    const btnMyBill = document.getElementById("btnMyBill");
-    const btnTableBill = document.getElementById("btnTableBill");
-    const waiterBtn = document.getElementById("waiterBtn");
-    const billBtn = document.getElementById("billBtn");
-    const phoneToast = document.getElementById("phoneToast");
-    const callouts = document.querySelectorAll(".callout");
-
+    const phoneToast = $("phoneToast");
     let toastTimer;
-    function showPhoneToast(msg) {
+    function avisar(msg) {
       phoneToast.textContent = msg;
       phoneToast.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => phoneToast.classList.remove("show"), 2200);
+      toastTimer = setTimeout(() => phoneToast.classList.remove("show"), 2400);
     }
 
-    function renderPhoneOrder() {
-      const list = billScope === "individual" ? myItems : [...myItems, ...friendsItems];
-      phoneOrderList.innerHTML = list.map(item => `
-        <div class="order-item">
+    function erroNome(nome) {
+      if (!nome) return "Digite seu nome.";
+      if (nome.length < 2) return "Use pelo menos 2 letras.";
+      if (nome.length > 40) return "Use no máximo 40 caracteres.";
+      return "";
+    }
+
+    function entrar(nome) {
+      cliente = nome;
+      $("phoneGreeting").textContent = `Mesa 4 · Olá, ${nome}`;
+      $("viewName").hidden = true;
+      $("viewMenu").hidden = false;
+      registrar(`${nome} entrou na Mesa 4`, "Leu o QR Code e digitou o nome");
+      renderSync();
+    }
+
+    $("viewName").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nome = $("nameInput").value.trim();
+      const erro = erroNome(nome);
+      $("nameError").textContent = erro;
+      if (!erro) entrar(nome);
+    });
+
+    const semAcento = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+    function linhaProduto(p) {
+      return `
+        <div class="menu-row">
+          <button class="menu-open" type="button" data-abrir="${p.id}" aria-label="Ver ${esc(p.nome)}">
+            <div class="menu-name">${esc(p.nome)}</div>
+            <div class="menu-desc">${esc(p.desc)}</div>
+            <div class="menu-price">${fmt(p.preco)}</div>
+          </button>
+          <button class="add-btn" type="button" data-add="${p.id}" aria-label="Adicionar ${esc(p.nome)}">+</button>
+        </div>`;
+    }
+
+    function renderCardapio() {
+      const busca = semAcento($("searchInput").value.trim());
+      const lista = $("phoneMenu");
+      $("phoneChips").hidden = !!busca;
+      if (busca) {
+        const achados = PRODUTOS.filter((p) => semAcento(p.nome + " " + p.desc).includes(busca));
+        lista.innerHTML = `<div class="pv-cat">Resultados · ${achados.length === 1 ? "1 opção" : achados.length + " opções"}</div>` +
+          (achados.length ? achados.map(linhaProduto).join("") : `<p class="pv-vazio">Nada encontrado.</p>`);
+        return;
+      }
+      lista.innerHTML = CARDAPIO.map((c, i) =>
+        `<div class="pv-cat" id="cat-${i}">${c.cat}</div>${c.itens.map(linhaProduto).join("")}`).join("");
+    }
+
+    $("phoneChips").innerHTML = CARDAPIO.map((c, i) =>
+      `<button class="pv-chip${i === 0 ? " active" : ""}" type="button" data-cat="${i}">${c.cat}</button>`).join("");
+    $("phoneChips").addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-cat]");
+      if (!chip) return;
+      document.querySelectorAll(".pv-chip").forEach((c) => c.classList.toggle("active", c === chip));
+      const alvo = $("cat-" + chip.dataset.cat);
+      $("phoneMenu").scrollTo({ top: alvo.offsetTop - $("phoneMenu").offsetTop, behavior: "smooth" });
+    });
+    $("searchInput").addEventListener("input", renderCardapio);
+
+    const chaveItem = (i) => i.produtoId + "|" + i.extras.map((a) => a.nome).join(",") + "|" + i.obs;
+    function adicionarAoCarrinho(novo) {
+      const igual = carrinho.find((i) => chaveItem(i) === chaveItem(novo));
+      if (igual) igual.qtd += novo.qtd; else carrinho.push(novo);
+      fecharFolha();
+      avisar(`${novo.nome} no pedido`);
+      renderBarra();
+    }
+
+    function renderBarra() {
+      const qtd = carrinho.reduce((s, i) => s + i.qtd, 0);
+      $("cartBtn").hidden = qtd === 0;
+      $("cartQty").textContent = qtd;
+      $("cartTotal").textContent = fmt(carrinho.reduce((s, i) => s + subtotalItem(i), 0));
+    }
+
+    $("phoneMenu").addEventListener("click", (e) => {
+      const add = e.target.closest("[data-add]");
+      const abrir = e.target.closest("[data-abrir]");
+      if (add) {
+        const p = produto(add.dataset.add);
+        if (p.adicionais || p.sabores) abrirFolha({ tipo: "produto", p, escolhidos: [] });
+        else adicionarAoCarrinho(item(p.id));
+      } else if (abrir) {
+        abrirFolha({ tipo: "produto", p: produto(abrir.dataset.abrir), escolhidos: [] });
+      }
+    });
+
+    /* Folhas (bottom sheets) */
+    const sheet = $("sheet");
+    const backdrop = $("sheetBackdrop");
+    function abrirFolha(f) {
+      folha = f;
+      renderFolha();
+      sheet.classList.add("show");
+      backdrop.classList.add("show");
+    }
+    function fecharFolha() {
+      folha = null;
+      sheet.classList.remove("show");
+      backdrop.classList.remove("show");
+    }
+    backdrop.addEventListener("click", fecharFolha);
+    $("sheetClose").addEventListener("click", fecharFolha);
+
+    function linhaConta(i, acao = "") {
+      return `
+        <div class="pv-line">
           <div>
-            <strong>${item.name}</strong>
-            <span class="order-owner">${item.owner}</span>
+            <strong>${acao ? "" : i.qtd + "× "}${esc(i.nome)}</strong>
+            ${i.extras.map((a) => `<small>${esc(rotuloExtra(a))}</small>`).join("")}
+            ${i.obs ? `<em>${esc(i.obs)}</em>` : ""}
+            <small><b>${fmt(subtotalItem(i))}</b></small>
           </div>
-          <span>${formatBRL(item.price)}</span>
-        </div>
-      `).join("");
-
-      const total = list.reduce((acc, i) => acc + i.price, 0);
-      phoneTotalLabel.textContent = billScope === "individual" ? "SEU TOTAL" : "TOTAL DA MESA 04";
-      phoneTotalValue.textContent = formatBRL(total);
-      orderCount.textContent = myItems.length;
+          ${acao}
+        </div>`;
     }
 
-    function openMenuTab() {
-      tabMenu.classList.add("active");
-      tabOrder.classList.remove("active");
-      viewMenu.style.display = "flex";
-      viewOrder.style.display = "none";
+    function precoEscolha(f) {
+      const p = f.p;
+      const extras = (p.adicionais || []).filter((a) => f.escolhidos.includes(a.id));
+      const sabores = (p.sabores || []).filter((s) => f.escolhidos.includes(s.id));
+      // Com vários sabores, cobra o mais caro.
+      const maisCaro = sabores.length ? Math.max(...sabores.map((s) => s.preco)) : 0;
+      return { extras, sabores, unit: p.preco + extras.reduce((s, a) => s + a.preco, 0) + maisCaro, maisCaro };
     }
 
-    function openOrderTab(scope) {
-      tabOrder.classList.add("active");
-      tabMenu.classList.remove("active");
-      viewMenu.style.display = "none";
-      viewOrder.style.display = "flex";
-      if (scope) billScope = scope;
-      btnMyBill.classList.toggle("active", billScope === "individual");
-      btnTableBill.classList.toggle("active", billScope === "table");
-      renderPhoneOrder();
+    function renderFolha() {
+      if (!folha) return;
+      const corpo = $("sheetBody");
+      if (folha.tipo === "produto") {
+        const p = folha.p;
+        const { sabores, unit } = precoEscolha(folha);
+        const falta = p.sabores && sabores.length === 0;
+        $("sheetTitle").textContent = p.nome;
+        corpo.innerHTML = `
+          <p>${esc(p.desc)}</p>
+          ${p.sabores ? `<div class="pv-group-title">Sabor <small>Escolha até ${p.maxSabores}</small></div>
+            ${p.sabores.map((s) => {
+              const marcado = folha.escolhidos.includes(s.id);
+              const cheio = !marcado && sabores.length >= p.maxSabores;
+              return `<label class="pv-opt${s.esgotado ? " off" : ""}">
+                <input type="checkbox" data-opt="${s.id}" ${marcado ? "checked" : ""} ${s.esgotado || cheio ? "disabled" : ""}>
+                <span>${s.nome}${s.esgotado ? " · Esgotado" : ""}</span>${s.preco ? `<small>+ ${fmt(s.preco)}</small>` : ""}</label>`;
+            }).join("")}` : ""}
+          ${p.adicionais ? `<div class="pv-group-title">Adicionais</div>
+            ${p.adicionais.map((a) => `<label class="pv-opt">
+              <input type="checkbox" data-opt="${a.id}" ${folha.escolhidos.includes(a.id) ? "checked" : ""}>
+              <span>${a.nome}</span><small>+ ${fmt(a.preco)}</small></label>`).join("")}` : ""}
+          <div class="pv-group-title">Observação</div>
+          <textarea class="pv-input pv-obs" id="obsInput" rows="2" maxlength="140" placeholder="Ex.: tirar ou trocar algum item">${esc(folha.obs || "")}</textarea>
+          <button class="pv-primary" type="button" id="addConfirm" ${falta ? "disabled" : ""}>
+            <span>${falta ? "Escolha: Sabor" : "Adicionar"}</span><span>${fmt(unit)}</span>
+          </button>`;
+        return;
+      }
+      if (folha.tipo === "carrinho") {
+        $("sheetTitle").textContent = "Seu pedido";
+        if (!carrinho.length) { corpo.innerHTML = `<p class="pv-vazio">Seu carrinho está vazio.</p>`; return; }
+        corpo.innerHTML = carrinho.map((i, n) => linhaConta(i, `
+          <div class="pv-counter">
+            <button type="button" data-qtd="${n}" data-d="-1" aria-label="Diminuir ${esc(i.nome)}">−</button>
+            <span>${i.qtd}</span>
+            <button type="button" data-qtd="${n}" data-d="1" aria-label="Aumentar ${esc(i.nome)}">+</button>
+          </div>`)).join("") + `
+          <button class="pv-primary" type="button" id="sendOrder">
+            <span>Enviar pedido</span><span>${fmt(carrinho.reduce((s, i) => s + subtotalItem(i), 0))}</span>
+          </button>`;
+        return;
+      }
+      if (folha.tipo === "conta") {
+        $("sheetTitle").textContent = "Conta da mesa";
+        const conta = contaDaMesa(4, abaConta === "meus" ? cliente : null);
+        const temItens = estado.pedidos.some((p) => p.mesa === 4);
+        corpo.innerHTML = `
+          ${!estado.mesas[4].confirmada && temItens ? `<div class="pv-aviso">Primeiro pedido aguardando confirmação do garçom.</div>` : ""}
+          <div class="pv-tabs">
+            <button type="button" data-aba="meus" class="${abaConta === "meus" ? "active" : ""}" aria-pressed="${abaConta === "meus"}">Meus itens</button>
+            <button type="button" data-aba="mesa" class="${abaConta === "mesa" ? "active" : ""}" aria-pressed="${abaConta === "mesa"}">Mesa toda</button>
+          </div>
+          ${conta.pessoas.length ? "" : `<p class="pv-vazio">Nenhum pedido ainda.</p>`}
+          ${conta.pessoas.map((p) => `
+            ${abaConta === "mesa" ? `<div class="pv-person"><span>${esc(p.nome)}</span><span>${fmt(p.total)}</span></div>` : ""}
+            ${p.itens.map((i) => linhaConta(i)).join("")}`).join("")}
+          <div class="pv-sum"><span>Subtotal</span><span>${fmt(conta.subtotal)}</span></div>
+          <div class="pv-sum"><span>Serviço (${SERVICO}%)</span><span>${fmt(conta.taxa)}</span></div>
+          <div class="pv-sum total"><span>Total</span><span>${fmt(conta.total)}</span></div>
+          <button class="pv-primary center" type="button" id="askBill">Pedir a conta</button>`;
+        return;
+      }
+      if (folha.tipo === "garcom") {
+        $("sheetTitle").textContent = "Chamar o garçom?";
+        corpo.innerHTML = `
+          <p>Alguém da equipe vai até a mesa 4.</p>
+          <button class="pv-primary center" type="button" id="callWaiter">Sim, chamar</button>
+          <button class="pv-secondary" type="button" data-fechar>Cancelar</button>`;
+      }
     }
 
-    tabMenu.addEventListener("click", openMenuTab);
-    tabOrder.addEventListener("click", () => openOrderTab(billScope));
-    btnMyBill.addEventListener("click", () => openOrderTab("individual"));
-    btnTableBill.addEventListener("click", () => openOrderTab("table"));
-
-    document.querySelectorAll(".add-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        myItems.push({ name: btn.dataset.item, price: Number(btn.dataset.price), owner: "Você" });
-        orderCount.textContent = myItems.length;
-        btn.textContent = "✓";
-        showPhoneToast("Enviado p/ Cozinha & Caixa ✓");
-        setTimeout(() => btn.textContent = "+", 650);
-      });
+    $("sheetBody").addEventListener("change", (e) => {
+      const opt = e.target.closest("[data-opt]");
+      if (!opt || folha?.tipo !== "produto") return;
+      folha.obs = $("obsInput").value;
+      const id = opt.dataset.opt;
+      folha.escolhidos = opt.checked ? [...folha.escolhidos, id] : folha.escolhidos.filter((x) => x !== id);
+      renderFolha();
     });
 
-    waiterBtn.addEventListener("click", () => {
-      waiterBtn.classList.add("called");
-      waiterBtn.textContent = "Garçom avisado ✓";
-      showPhoneToast("Garçom chamado na Mesa 04");
-      setTimeout(() => {
-        waiterBtn.classList.remove("called");
-        waiterBtn.textContent = "Chamar Garçom";
-      }, 2600);
+    $("sheetBody").addEventListener("click", (e) => {
+      const alvo = e.target.closest("button");
+      if (!alvo) return;
+      if (alvo.id === "addConfirm") {
+        const { extras, sabores, maisCaro } = precoEscolha(folha);
+        const lista = [
+          ...sabores.map((s, n) => ({ nome: s.nome, sabor: true, preco: n === 0 ? maisCaro : 0 })),
+          ...extras.map((a) => ({ nome: a.nome, preco: a.preco }))
+        ];
+        adicionarAoCarrinho(item(folha.p.id, lista, $("obsInput").value.trim()));
+      } else if (alvo.dataset.qtd !== undefined) {
+        const i = carrinho[alvo.dataset.qtd];
+        i.qtd += Number(alvo.dataset.d);
+        if (i.qtd <= 0) carrinho.splice(alvo.dataset.qtd, 1);
+        renderBarra(); renderFolha();
+      } else if (alvo.id === "sendOrder") {
+        const itens = carrinho;
+        carrinho = [];
+        renderBarra();
+        fecharFolha();
+        const status = enviarPedido(4, cliente, itens);
+        avisar(status === "realizado" ? "Pedido enviado para a cozinha!" : "Pedido enviado! O garçom vai confirmar.");
+      } else if (alvo.dataset.aba) {
+        abaConta = alvo.dataset.aba;
+        renderFolha();
+      } else if (alvo.id === "askBill") {
+        fecharFolha();
+        alertar(4, "conta", cliente);
+        avisar("Conta solicitada! Já vamos até você.");
+      } else if (alvo.id === "callWaiter") {
+        fecharFolha();
+        alertar(4, "garcom", cliente);
+        avisar("Garçom chamado! Já vamos até você.");
+      } else if (alvo.hasAttribute("data-fechar")) {
+        fecharFolha();
+      }
     });
 
-    billBtn.addEventListener("click", () => {
-      billBtn.classList.add("called");
-      billBtn.textContent = "Conta pedida ✓";
-      showPhoneToast("Caixa avisado • Garçom levando a conta");
-      setTimeout(() => {
-        billBtn.classList.remove("called");
-        billBtn.textContent = "Pedir a Conta";
-      }, 2800);
-    });
+    $("cartBtn").addEventListener("click", () => abrirFolha({ tipo: "carrinho" }));
+    $("contaBtn").addEventListener("click", () => abrirFolha({ tipo: "conta" }));
+    $("waiterBtn").addEventListener("click", () => abrirFolha({ tipo: "garcom" }));
 
-    callouts.forEach(tag => {
+    /* Etiquetas ao redor do celular */
+    const callouts = document.querySelectorAll(".callout");
+    callouts.forEach((tag) => {
       tag.addEventListener("click", () => {
-        callouts.forEach(c => c.classList.remove("is-active"));
+        callouts.forEach((c) => c.classList.remove("is-active"));
         tag.classList.add("is-active");
+        if (!cliente) entrar(erroNome($("nameInput").value.trim()) ? "Ana" : $("nameInput").value.trim());
         const act = tag.dataset.action;
-        if (act === "menu") openMenuTab();
-        if (act === "individual") openOrderTab("individual");
-        if (act === "mesa") openOrderTab("table");
-        if (act === "bill") billBtn.click();
+        if (act === "menu") fecharFolha();
+        if (act === "individual") { abaConta = "meus"; abrirFolha({ tipo: "conta" }); }
+        if (act === "mesa") { abaConta = "mesa"; abrirFolha({ tipo: "conta" }); }
+        if (act === "garcom") abrirFolha({ tipo: "garcom" });
       });
     });
 
-    /* Parallax sutil no Hero */
-    const heroStage = document.getElementById("heroStage");
-    const phoneFrame = document.getElementById("phoneFrame");
+    /* Parallax sutil no Hero (só no computador) */
+    const heroStage = $("heroStage");
+    const phoneFrame = $("phoneFrame");
     heroStage.addEventListener("mousemove", (e) => {
       if (window.innerWidth < 900) return;
       const rect = heroStage.getBoundingClientRect();
@@ -1975,183 +2252,176 @@
       const y = (e.clientY - rect.top) / rect.height - 0.5;
       phoneFrame.style.transform = `translate(${x * 10}px, ${y * 10}px)`;
     });
-    heroStage.addEventListener("mouseleave", () => {
-      phoneFrame.style.transform = "translate(0, 0)";
-    });
+    heroStage.addEventListener("mouseleave", () => { phoneFrame.style.transform = "translate(0, 0)"; });
+
+    renderCardapio();
 
     /* =======================================================
-       2. SIMULADOR AO VIVO: MESA -> COZINHA -> CAIXA
+       2. SIMULADOR: CLIENTE -> COZINHA -> GARÇOM
     ======================================================= */
-    let syncOrders = [
-      { id: 1, name: "Filé à Parmegiana", guest: "Ana", price: 46, ready: false, note: "Sem cebola" },
-      { id: 2, name: "Refrigerante Lata", guest: "Lucas", price: 8, ready: true, note: "Com gelo e limão" }
-    ];
-    let nextId = 3;
-
-    const colTable = document.getElementById("colTable");
-    const colKitchen = document.getElementById("colKitchen");
-    const colCashier = document.getElementById("colCashier");
-    const cashierTotal = document.getElementById("cashierTotal");
-    const cashierBadge = document.getElementById("cashierBadge");
-    const cashierAlert = document.getElementById("cashierAlert");
+    let mesaAberta = null;
+    let confirmandoFechar = false;
 
     function renderSync() {
-      colTable.innerHTML = syncOrders.map(o => `
-        <div class="stream-entry">
-          <div>
-            <strong>${o.name}</strong>
-            <small>Celular de ${o.guest} • ${o.note}</small>
-          </div>
-          <span>${formatBRL(o.price)}</span>
-        </div>
-      `).join("");
+      $("colTable").innerHTML = estado.feed.map((f) => `
+        <div class="stream-entry feed-entry${novo(f.em)}">
+          <div><strong>${esc(f.titulo)}</strong><small>${esc(f.sub)}</small></div>
+          <small>${tempoDecorrido(f.em)}</small>
+        </div>`).join("");
 
-      colKitchen.innerHTML = syncOrders.map(o => `
-        <div class="stream-entry kitchen ${o.ready ? 'ready' : ''}">
-          <div>
-            <strong>Mesa 04 • ${o.name}</strong>
-            <small>${o.ready ? 'Pronto para servir ✓' : 'Na fila de preparo • ' + o.note}</small>
-          </div>
-          <button class="ready-toggle" onclick="toggleReady(${o.id})">${o.ready ? 'Servido' : 'Pronto'}</button>
-        </div>
-      `).join("");
+      // Cozinha: chamados na faixa do topo + pedidos (1º da mesa primeiro, depois do mais antigo)
+      $("kitchenAlerts").innerHTML = estado.alertas.map((a) => `
+        <div class="alert-pill${novo(a.criadoEm)}">
+          ${a.tipo === "conta" ? "🧾" : "🔔"} <b>Mesa ${a.mesa}</b>
+          <span>${a.tipo === "conta" ? "Conta" : "Garçom"} · ${tempoDecorrido(a.criadoEm)}</span>
+          <button class="pill-btn" type="button" data-atender="${a.id}">Atendido</button>
+        </div>`).join("");
 
-      colCashier.innerHTML = syncOrders.map(o => `
-        <div class="stream-entry">
-          <div>
-            <strong>${o.name}</strong>
-            <small>Lançado • ${o.guest}</small>
-          </div>
-          <span>${formatBRL(o.price)}</span>
-        </div>
-      `).join("");
+      const fila = estado.pedidos.filter((p) => !p.pronto)
+        .sort((a, b) => (a.status === "aguardando" ? 0 : 1) - (b.status === "aguardando" ? 0 : 1) || a.criadoEm.localeCompare(b.criadoEm));
+      $("colKitchen").innerHTML = fila.length ? fila.map((p) => `
+        <article class="order-card${p.status === "aguardando" ? " waiting" : ""}${novo(p.criadoEm)}" aria-label="Pedido da mesa ${p.mesa}">
+          <header>
+            <h4>Mesa ${p.mesa}</h4>
+            <span>${esc(p.cliente)}</span>
+            <span class="time-chip ${urgencia(p.criadoEm)}">${tempoDecorrido(p.criadoEm)}</span>
+          </header>
+          <ul>${p.itens.map((i) => `<li><b>${i.qtd}× ${esc(i.nome)}</b>
+            ${i.extras.map((a) => `<small>${esc(rotuloExtra(a))}</small>`).join("")}
+            ${i.obs ? `<span class="obs-tag">${esc(i.obs)}</span>` : ""}</li>`).join("")}</ul>
+          ${p.status === "aguardando"
+            ? `<p class="waiting-note">1º pedido da mesa: confirme que há alguém nela.</p>
+               <button class="card-btn accent" type="button" data-confirmar="${p.mesa}" data-quem="A cozinha">Confirmar mesa</button>`
+            : `<button class="card-btn" type="button" data-pronto="${p.id}">Pronto</button>`}
+        </article>`).join("") : `<p class="sync-hint" style="margin-top:0">Nenhum pedido no momento.</p>`;
 
-      const sum = syncOrders.reduce((acc, o) => acc + o.price, 0);
-      cashierTotal.textContent = formatBRL(sum);
+      // Garçom: chamados, mesas para confirmar e mesas abertas
+      const pendentes = Object.keys(estado.mesas).map(Number).filter((m) => !estado.mesas[m].confirmada && estado.pedidos.some((p) => p.mesa === m));
+      const abertas = Object.keys(estado.mesas).map(Number).filter((m) => estado.pedidos.some((p) => p.mesa === m));
+      const secao = (titulo, n, vazio, html) =>
+        `<section class="waiter-sec"><h5>${titulo} <i>${n}</i></h5>${n ? html : `<p class="empty">${vazio}</p>`}</section>`;
+
+      $("colWaiter").innerHTML =
+        secao("Chamados", estado.alertas.length, "Nenhuma mesa chamando.", estado.alertas.map((a) => `
+          <article class="waiter-card${novo(a.criadoEm)}">
+            <div><b>Mesa ${a.mesa}</b><span class="motivo">${a.tipo === "conta" ? "Pediu a conta" : "Chamou o garçom"}</span>
+              <span>${esc(a.cliente)} · ${tempoDecorrido(a.criadoEm)}</span></div>
+            <button class="card-btn" type="button" data-atender="${a.id}">Atendido</button>
+          </article>`).join("")) +
+        secao("Para confirmar", pendentes.length, "Nenhuma mesa nova esperando.", pendentes.map((m) => {
+          const ps = estado.pedidos.filter((p) => p.mesa === m);
+          const nomes = [...new Set(ps.map((p) => p.cliente))].join(", ");
+          const itens = ps.reduce((s, p) => s + p.itens.reduce((t, i) => t + i.qtd, 0), 0);
+          return `<article class="waiter-card waiting">
+            <div><b>Mesa ${m}</b><span>${esc(nomes)} · ${itens} itens</span></div>
+            <button class="card-btn accent" type="button" data-confirmar="${m}" data-quem="O garçom">Confirmar mesa</button>
+          </article>`;
+        }).join("")) +
+        secao("Mesas abertas", abertas.length, "Nenhuma mesa aberta.", abertas.map((m) => {
+          const conta = contaDaMesa(m);
+          const pediuConta = estado.alertas.some((a) => a.mesa === m && a.tipo === "conta");
+          const n = conta.pessoas.length;
+          return `<button type="button" class="waiter-card table-row" data-mesa="${m}" aria-expanded="${mesaAberta === m}">
+              <div><b>Mesa ${m}</b><span>${n} ${n === 1 ? "pessoa" : "pessoas"} · ${fmt(conta.subtotal)}</span>
+                ${pediuConta ? `<span class="motivo">Pediu a conta</span>` : ""}
+                ${!estado.mesas[m].confirmada ? `<span><strong>Aguardando confirmação</strong></span>` : ""}</div>
+              <span aria-hidden="true">${mesaAberta === m ? "⌄" : "›"}</span>
+            </button>
+            ${mesaAberta === m ? `<div class="table-detail">
+              ${conta.pessoas.map((p) => `<div class="pv-person"><span>${esc(p.nome)}</span><span>${fmt(p.total)}</span></div>
+                ${p.itens.map((i) => `<div class="pv-sum"><span>${i.qtd}× ${esc(i.nome)}</span><span>${fmt(subtotalItem(i))}</span></div>`).join("")}`).join("")}
+              <div class="pv-sum" style="margin-top:6px"><span>Serviço (${SERVICO}%)</span><span>${fmt(conta.taxa)}</span></div>
+              <div class="pv-sum total"><span>Total</span><span>${fmt(conta.total)}</span></div>
+              <button class="card-btn" type="button" data-fechar-mesa="${m}">${confirmandoFechar ? "Toque de novo para fechar" : "Fechar mesa"}</button>
+            </div>` : ""}`;
+        }).join(""));
     }
 
-    window.toggleReady = function(id) {
-      const target = syncOrders.find(o => o.id === id);
-      if (target) {
-        target.ready = !target.ready;
+    function atualizarTudo() {
+      renderSync();
+      if (folha && folha.tipo === "conta") renderFolha();
+    }
+
+    document.querySelector(".sync-stream").addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.atender) {
+        estado.alertas = estado.alertas.filter((a) => a.id !== Number(b.dataset.atender));
+        atualizarTudo();
+      } else if (b.dataset.confirmar) {
+        confirmarMesa(Number(b.dataset.confirmar), b.dataset.quem);
+      } else if (b.dataset.pronto) {
+        estado.pedidos.find((p) => p.id === Number(b.dataset.pronto)).pronto = true;
+        atualizarTudo();
+      } else if (b.dataset.mesa) {
+        const m = Number(b.dataset.mesa);
+        mesaAberta = mesaAberta === m ? null : m;
+        confirmandoFechar = false;
         renderSync();
+      } else if (b.dataset.fecharMesa) {
+        if (!confirmandoFechar) { confirmandoFechar = true; renderSync(); return; }
+        confirmandoFechar = false;
+        fecharMesa(Number(b.dataset.fecharMesa));
       }
-    };
-
-    document.getElementById("simDish").addEventListener("click", () => {
-      syncOrders.unshift({
-        id: nextId++,
-        name: "Picanha na Chapa",
-        guest: "Lucas",
-        price: 78,
-        ready: false,
-        note: "Ao ponto"
-      });
-      if (syncOrders.length > 5) syncOrders.pop();
-      renderSync();
     });
 
-    document.getElementById("simDrink").addEventListener("click", () => {
-      syncOrders.unshift({
-        id: nextId++,
-        name: "Chopp Gelado 400ml",
-        guest: "Ana",
-        price: 16,
-        ready: false,
-        note: "Bem gelado"
-      });
-      if (syncOrders.length > 5) syncOrders.pop();
-      renderSync();
-    });
-
-    document.getElementById("simBill").addEventListener("click", () => {
-      cashierBadge.textContent = "Pediu a conta!";
-      cashierBadge.classList.add("alert");
-      cashierAlert.textContent = "🔔 Mesa 04 solicitou a conta! Enviar garçom com a maquininha.";
-      cashierAlert.classList.add("bill-requested");
-      setTimeout(() => {
-        cashierBadge.textContent = "Mesa aberta";
-        cashierBadge.classList.remove("alert");
-        cashierAlert.textContent = "Aguardando solicitação de conta pelo cliente...";
-        cashierAlert.classList.remove("bill-requested");
-      }, 4500);
-    });
+    $("simDish").addEventListener("click", () => enviarPedido(4, "Lucas", [item("cheddarbacon", [], "Ponto da carne: bem passado")]));
+    $("simDrink").addEventListener("click", () => enviarPedido(4, "Lucas", [item("limonada")]));
+    $("simWaiter").addEventListener("click", () => alertar(4, "garcom", "Lucas"));
+    $("simBill").addEventListener("click", () => alertar(4, "conta", "Lucas"));
 
     renderSync();
+    setInterval(renderSync, 20000); // atualiza o tempo de espera ("agora", "1 min"…)
 
     /* =======================================================
        3. TROCA: PARA O RESTAURANTE vs PARA O CLIENTE
     ======================================================= */
     const benefitsData = {
       restaurante: [
-        {
-          num: "01",
-          title: "Garçons livres para tarefas que geram valor",
-          text: "Em vez de ficar preso anotando pedidos básicos, sua equipe foca em entrega rápida, hospitalidade, reposição e giro de salão."
-        },
-        {
-          num: "02",
-          title: "Cozinha e garçom sempre em sintonia",
-          text: "Cada pedido entra instantaneamente na tela da cozinha com as observações corretas e já soma automaticamente na tela do caixa."
-        },
-        {
-          num: "03",
-          title: "100% do seu faturamento fica com você",
-          text: "Como o pagamento continua com o seu garçom ou caixa, você não paga porcentagem por pedido nem taxas extras de gateway."
-        },
-        {
-          num: "04",
-          title: "Fechamento de conta sem fila nem estresse",
-          text: "Quando o cliente chama para pagar, o total individual e o total da mesa já estão conferidos na tela."
-        }
+        { num: "01", title: "Pedido certo, direto na tela da cozinha",
+          text: "Cada pedido chega em tempo real com mesa, nome do cliente, adicionais, sabores e observações em destaque. Pedido novo toca um alerta e o tempo de espera muda de cor quando atrasa." },
+        { num: "02", title: "QR Code seguro: o 1º pedido é confirmado",
+          text: "O primeiro pedido de cada mesa só entra depois que a cozinha ou o garçom confirma que há alguém nela. Depois disso, os pedidos seguintes vão direto." },
+        { num: "03", title: "Garçom livre para atender melhor",
+          text: "Em vez de anotar pedidos, ele recebe no celular os chamados e pedidos de conta, com vibração, e vê a conta de cada mesa separada por pessoa." },
+        { num: "04", title: "Com a cara do seu restaurante",
+          text: "Escolha entre 3 layouts no modo apresentação, coloque sua logo e cores, ligue ou desligue taxa de serviço, adicionais, combos, observações e idiomas." },
+        { num: "05", title: "100% do faturamento fica com você",
+          text: "O pagamento continua na sua maquininha ou balcão: sem porcentagem por pedido e sem taxa de pagamento no app." }
       ],
       cliente: [
-        {
-          num: "01",
-          title: "Sem esperar o cardápio chegar na mesa",
-          text: "Sentou, apontou a câmera para o QR Code, escolheu e pediu em segundos — sem precisar baixar aplicativo."
-        },
-        {
-          num: "02",
-          title: "Comanda individual no próprio celular",
-          text: "Quer acompanhar só o que você pediu? Seu consumo fica separado e sempre atualizado na palma da mão."
-        },
-        {
-          num: "03",
-          title: "Transparência total para mesas em grupo",
-          text: "Dividindo porções com amigos ou família? Com um toque todos enxergam tudo o que a mesa pediu."
-        },
-        {
-          num: "04",
-          title: "Chama o garçom e pede a conta em 1 toque",
-          text: "Sem precisar levantar o braço no salão lotado: precisou de atendimento ou quis fechar a conta, é só tocar na tela."
-        }
+        { num: "01", title: "Sem esperar o cardápio chegar",
+          text: "Aponta a câmera para o QR Code da mesa, diz o nome e já está no cardápio — sem baixar aplicativo e sem cadastro." },
+        { num: "02", title: "Cardápio fácil de navegar",
+          text: "Categorias, busca, fotos e detalhes de cada prato. Dá para escolher adicionais, sabores e combos e escrever uma observação." },
+        { num: "03", title: "Revisa o pedido antes de enviar",
+          text: "Os itens ficam no carrinho até o cliente tocar em Enviar pedido. Em português, inglês ou espanhol." },
+        { num: "04", title: "Conta clara: meus itens ou mesa toda",
+          text: "Cada celular vê o próprio consumo ou a mesa toda separada por pessoa, com subtotal, taxa de serviço e total." },
+        { num: "05", title: "Chama o garçom e pede a conta em 1 toque",
+          text: "Sem levantar o braço no salão lotado. Chamar o garçom pede confirmação, para não chamar por engano." }
       ]
     };
 
-    const benefitsList = document.getElementById("benefitsList");
+    const benefitsList = $("benefitsList");
     const toggleButtons = document.querySelectorAll(".perspective-toggle button");
 
     function renderBenefits(mode) {
       benefitsList.style.opacity = "0";
       setTimeout(() => {
-        benefitsList.innerHTML = benefitsData[mode].map(item => `
+        benefitsList.innerHTML = benefitsData[mode].map((b) => `
           <div class="editorial-item">
-            <span class="item-num">${item.num}</span>
-            <div>
-              <h3>${item.title}</h3>
-              <p>${item.text}</p>
-            </div>
-          </div>
-        `).join("");
+            <span class="item-num">${b.num}</span>
+            <div><h3>${b.title}</h3><p>${b.text}</p></div>
+          </div>`).join("");
         benefitsList.style.transition = "opacity 0.35s ease";
         benefitsList.style.opacity = "1";
       }, 150);
     }
 
-    toggleButtons.forEach(btn => {
+    toggleButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
-        toggleButtons.forEach(b => b.classList.remove("active"));
+        toggleButtons.forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         renderBenefits(btn.dataset.mode);
       });
@@ -2159,76 +2429,70 @@
     renderBenefits("restaurante");
 
     /* =======================================================
-       4. MESA 07 COMPARTILHADA
+       4. MESA 7: CADA CELULAR VÊ SUA CONTA (E A MESA TODA)
     ======================================================= */
     const tableOrders = [
-      { guest: "ana", label: "Ana", item: "Risoto de Cogumelos", price: 58 },
-      { guest: "ana", label: "Ana", item: "Taça de Vinho Branco", price: 29 },
-      { guest: "lucas", label: "Lucas", item: "Ancho na Brasa c/ Fritas", price: 74 },
-      { guest: "lucas", label: "Lucas", item: "Chopp IPA 500ml", price: 21 },
-      { guest: "carla", label: "Carla", item: "Burrata c/ Focaccia", price: 49 },
-      { guest: "carla", label: "Carla", item: "Água c/ Gás e Limão", price: 9 }
+      { guest: "ana", label: "Ana", item: "Smash duplo da casa", extra: "+ Bacon", price: 3990 },
+      { guest: "ana", label: "Ana", item: "Suco natural", extra: "Sabor: Morango", price: 1390 },
+      { guest: "lucas", label: "Lucas", item: "Cheddar & bacon", extra: "", price: 3690 },
+      { guest: "lucas", label: "Lucas", item: "Batata rústica", extra: "", price: 2490 },
+      { guest: "carla", label: "Carla", item: "Frango crocante", extra: "+ Queijo prato", price: 3390 },
+      { guest: "carla", label: "Carla", item: "Brownie com sorvete", extra: "", price: 1890 }
     ];
 
-    const receiptTitle = document.getElementById("receiptTitle");
-    const receiptSubtitle = document.getElementById("receiptSubtitle");
-    const receiptLines = document.getElementById("receiptLines");
-    const receiptFooterLabel = document.getElementById("receiptFooterLabel");
-    const receiptTotal = document.getElementById("receiptTotal");
     const guestPills = document.querySelectorAll(".guest-pill");
-    const receiptBillBtn = document.getElementById("receiptBillBtn");
+    const receiptBillBtn = $("receiptBillBtn");
 
     function renderReceipt(filter) {
-      const filtered = filter === "all" ? tableOrders : tableOrders.filter(o => o.guest === filter);
-      const names = {
-        all: "MESA 07 • VISÃO GERAL",
-        ana: "PEDIDO INDIVIDUAL • ANA",
-        lucas: "PEDIDO INDIVIDUAL • LUCAS",
-        carla: "PEDIDO INDIVIDUAL • CARLA"
-      };
-      receiptTitle.textContent = names[filter];
-      receiptSubtitle.textContent = filter === "all" ? "3 celulares conectados" : "Sincronizado com a Mesa 07";
-      receiptFooterLabel.textContent = filter === "all" ? "TOTAL DA MESA" : "SUBTOTAL INDIVIDUAL";
+      const filtered = filter === "all" ? tableOrders : tableOrders.filter((o) => o.guest === filter);
+      const pessoa = filtered[0]?.label;
+      $("receiptTitle").textContent = filter === "all" ? "MESA 7 • MESA TODA" : `CELULAR DE ${pessoa.toUpperCase()} • MEUS ITENS`;
+      $("receiptSubtitle").textContent = filter === "all" ? "3 celulares conectados" : "Sincronizado com a Mesa 7";
+      $("receiptFooterLabel").textContent = "TOTAL";
 
-      receiptLines.innerHTML = filtered.map(o => `
+      const linha = (o) => `
         <div class="receipt-line">
-          <div>
-            <strong>${o.item}</strong>
-            <small>Pedido pelo celular de ${o.label}</small>
-          </div>
-          <span>${formatBRL(o.price)}</span>
-        </div>
-      `).join("");
+          <div><strong>1× ${o.item}</strong>${o.extra ? `<small>${o.extra}</small>` : ""}</div>
+          <span>${fmt(o.price)}</span>
+        </div>`;
+      const nomes = [...new Set(filtered.map((o) => o.label))];
+      $("receiptLines").innerHTML = filter === "all"
+        ? nomes.map((n) => {
+            const dele = filtered.filter((o) => o.label === n);
+            return `<div class="receipt-person"><span>${n}</span><span>${fmt(dele.reduce((s, o) => s + o.price, 0))}</span></div>${dele.map(linha).join("")}`;
+          }).join("")
+        : filtered.map(linha).join("");
 
-      const sum = filtered.reduce((acc, o) => acc + o.price, 0);
-      receiptTotal.textContent = formatBRL(sum);
+      const subtotal = filtered.reduce((s, o) => s + o.price, 0);
+      const taxa = Math.round(subtotal * SERVICO / 100);
+      $("receiptSums").innerHTML = `<div><span>Subtotal</span><span>${fmt(subtotal)}</span></div>
+        <div><span>Serviço (${SERVICO}%)</span><span>${fmt(taxa)}</span></div>`;
+      $("receiptTotal").textContent = fmt(subtotal + taxa);
     }
 
-    guestPills.forEach(pill => {
+    guestPills.forEach((pill) => {
       pill.addEventListener("click", () => {
-        guestPills.forEach(p => p.classList.remove("active"));
+        guestPills.forEach((p) => p.classList.remove("active"));
         pill.classList.add("active");
         renderReceipt(pill.dataset.guest);
       });
     });
 
     receiptBillBtn.addEventListener("click", () => {
-      receiptBillBtn.textContent = "✓ Garçom e Caixa avisados • Levando a conta!";
-      setTimeout(() => {
-        receiptBillBtn.textContent = "Solicitar conta ao garçom →";
-      }, 3000);
+      receiptBillBtn.textContent = "✓ Conta solicitada! Já vamos até você.";
+      setTimeout(() => { receiptBillBtn.textContent = "Pedir a conta →"; }, 3000);
     });
     renderReceipt("all");
 
     /* =======================================================
        5. FAQ SANFONA
     ======================================================= */
-    document.querySelectorAll(".faq-q").forEach(btn => {
+    document.querySelectorAll(".faq-q").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const item = btn.parentElement;
-        const isOpen = item.classList.contains("open");
-        document.querySelectorAll(".faq-item").forEach(i => i.classList.remove("open"));
-        if (!isOpen) item.classList.add("open");
+        const faqItem = btn.parentElement;
+        const isOpen = faqItem.classList.contains("open");
+        document.querySelectorAll(".faq-item").forEach((i) => i.classList.remove("open"));
+        if (!isOpen) faqItem.classList.add("open");
       });
     });
 
@@ -2236,15 +2500,15 @@
        6. REVELAÇÃO SUAVE AO ROLAR
     ======================================================= */
     const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
+      entries.forEach((entry) => {
         if (entry.isIntersecting) {
           entry.target.classList.add("visible");
           observer.unobserve(entry.target);
         }
       });
     }, { threshold: 0.12 });
-
-    document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
   </script>
+
 </body>
 </html>
