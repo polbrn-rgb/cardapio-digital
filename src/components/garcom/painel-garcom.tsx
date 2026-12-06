@@ -7,12 +7,13 @@ import type { ContaMesa, MesaAberta, Painel } from "@/lib/repositorio/tipos";
 import { atenderAlerta, atualizarPainel, confirmarMesa, fecharMesa, listarMesas, verContaDaMesa } from "@/app/r/[slug]/acoes-equipe";
 import { sairDaEquipe } from "@/app/equipe/acoes";
 import { useAoVivo } from "../cozinha/use-ao-vivo";
+import { CarregandoLista } from "../ui/carregando-lista";
 import { Folha } from "../ui/folha";
 import { CartaoChamado, CartaoConfirmar, LinhaMesa } from "./cartoes";
 import { ContaGarcom } from "./conta-garcom";
 
 interface Dados { painel: Painel; mesas: MesaAberta[] }
-type ContaAberta = { tabId: string; mesa: number; conta: ContaMesa } | null;
+type ContaAberta = { tabId: string; mesa: number; conta: ContaMesa | null } | null;
 
 function Secao({ titulo, total, vazio, children }: { titulo: string; total: number; vazio: string; children: ReactNode }) {
   return (
@@ -49,8 +50,10 @@ export function PainelGarcom({ slug, inicial }: { slug: string; inicial: Dados }
   const executar = (acao: Promise<unknown>) => acao.then(atualizar);
   const fecharFolha = useCallback(() => setAberta(null), []);
   async function abrirConta(m: MesaAberta) {
+    setAberta({ tabId: m.tabId, mesa: m.mesa, conta: null });
     const r = await verContaDaMesa(m.tabId);
-    if (r.ok) setAberta({ tabId: m.tabId, mesa: m.mesa, conta: r.dados });
+    // só preenche se a mesma mesa ainda estiver aberta na gaveta
+    setAberta((atual) => (atual?.tabId === m.tabId && r.ok ? { ...atual, conta: r.dados } : atual));
   }
   const pendentes = pendentesPorMesa(dados.painel.pedidos);
 
@@ -75,7 +78,8 @@ export function PainelGarcom({ slug, inicial }: { slug: string; inicial: Dados }
         </Secao>
       </main>
       <Folha aberta={aberta !== null} titulo={aberta ? `Conta da mesa ${aberta.mesa}` : ""} onFechar={fecharFolha}>
-        {aberta && <ContaGarcom conta={aberta.conta} onFechar={() => { fecharFolha(); executar(fecharMesa(aberta.tabId)); }} />}
+        {aberta && !aberta.conta && <CarregandoLista rotulo="Carregando conta" />}
+        {aberta?.conta && <ContaGarcom conta={aberta.conta} onFechar={() => { fecharFolha(); executar(fecharMesa(aberta.tabId)); }} />}
       </Folha>
     </div>
   );

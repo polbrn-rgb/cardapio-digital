@@ -7,6 +7,7 @@ import type { Cardapio, ContaMesa } from "@/lib/repositorio/tipos";
 import { buscarConta, criarAlerta, enviarPedido, entrarNaMesa } from "@/app/r/[slug]/mesa/[n]/acoes";
 import { Aviso } from "../ui/aviso";
 import { BarraPedido } from "../ui/barra-pedido";
+import { CarregandoLista } from "../ui/carregando-lista";
 import { Folha } from "../ui/folha";
 import { CardapioMesa } from "./cardapio-mesa";
 import { FolhaCarrinho } from "./folha-carrinho";
@@ -15,7 +16,7 @@ import { FolhaProduto } from "./folha-produto";
 import { TelaNome } from "./tela-nome";
 import { chaveNome, useDispositivo } from "./use-dispositivo";
 
-type Gaveta = { tipo: "produto"; produto: Produto } | { tipo: "carrinho" } | { tipo: "conta"; conta: ContaMesa } | null;
+type Gaveta = { tipo: "produto"; produto: Produto } | { tipo: "carrinho" } | { tipo: "conta"; conta: ContaMesa | null } | null;
 
 const paraItem = (p: Produto): ItemCarrinho => ({ produtoId: p.id, nome: p.nome, precoCentavos: p.precoCentavos, qtd: 1, adicionais: [] });
 
@@ -70,9 +71,13 @@ export function AppMesa({ cardapio }: { cardapio: Cardapio }) {
   }
 
   async function abrirConta() {
+    setGaveta({ tipo: "conta", conta: null });
     const r = await buscarConta(acesso!);
-    if (r.ok) setGaveta({ tipo: "conta", conta: r.dados });
-    else avisar(r.erro);
+    if (!r.ok) {
+      setGaveta(null);
+      return avisar(r.erro);
+    }
+    setGaveta((atual) => (atual?.tipo === "conta" ? { tipo: "conta", conta: r.dados } : atual));
   }
 
   async function alertar(tipo: "garcom" | "conta") {
@@ -97,7 +102,8 @@ export function AppMesa({ cardapio }: { cardapio: Cardapio }) {
           onAlterarQtd={(chave, qtd) => setCarrinho((c) => alterarQuantidade(c, chave, qtd))} />
       </Folha>
       <Folha aberta={gaveta?.tipo === "conta"} titulo="Conta da mesa" onFechar={fechar}>
-        {gaveta?.tipo === "conta" && <FolhaConta conta={gaveta.conta} onPedirConta={() => { fechar(); alertar("conta"); }} />}
+        {gaveta?.tipo === "conta" && !gaveta.conta && <CarregandoLista rotulo="Carregando conta" />}
+        {gaveta?.tipo === "conta" && gaveta.conta && <FolhaConta conta={gaveta.conta} onPedirConta={() => { fechar(); alertar("conta"); }} />}
       </Folha>
     </>
   );
