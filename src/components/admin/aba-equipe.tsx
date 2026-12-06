@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { adicionarMembro, removerMembro } from "@/app/r/[slug]/admin/acoes";
+import { adicionarMembro, novaSenhaMembro, removerMembro } from "@/app/r/[slug]/admin/acoes";
 import { AREAS_EQUIPE, NOME_AREA, type AreaEquipe } from "@/domain/acesso";
 import type { MembroEquipe } from "@/lib/repositorio/tipos-admin";
 import { BotaoConfirmar } from "../ui/botao-confirmar";
-import { botaoPrincipal, campo, cartao, rotulo } from "./estilo";
+import { CartaoSenha } from "../equipe/cartao-senha";
+import { botaoPrincipal, campo, rotulo } from "./estilo";
 import type { PropsAba } from "./tipos";
 
 const alternar = (areas: AreaEquipe[], area: AreaEquipe) => (areas.includes(area) ? areas.filter((a) => a !== area) : [...areas, area]);
@@ -26,7 +27,7 @@ function Areas({ marcadas, onMudar, nome }: { marcadas: AreaEquipe[]; onMudar: (
 export function AbaEquipe({ slug, dados, aplicar, avisar }: PropsAba) {
   const [email, setEmail] = useState("");
   const [areas, setAreas] = useState<AreaEquipe[]>(["garcom"]);
-  const [senha, setSenha] = useState<{ email: string; senha: string } | null>(null);
+  const [senha, setSenha] = useState<{ email: string; senha: string; nova?: boolean } | null>(null);
 
   async function adicionar(e: React.FormEvent) {
     e.preventDefault();
@@ -35,6 +36,12 @@ export function AbaEquipe({ slug, dados, aplicar, avisar }: PropsAba) {
     await aplicar(Promise.resolve({ ok: true, dados: r.dados.dados }), "Acesso liberado.");
     setSenha(r.dados.senhaProvisoria ? { email: email.trim().toLowerCase(), senha: r.dados.senhaProvisoria } : null);
     setEmail("");
+  }
+
+  async function gerarSenha(m: MembroEquipe) {
+    const r = await novaSenhaMembro(slug, m.userId);
+    if (!r.ok) return avisar(r.erro);
+    setSenha({ ...r.dados, nova: true });
   }
 
   async function mudarAreas(m: MembroEquipe, novas: AreaEquipe[]) {
@@ -54,6 +61,10 @@ export function AbaEquipe({ slug, dados, aplicar, avisar }: PropsAba) {
                 {m.papel === "admin" && <span className="text-sm text-texto-suave">Administrador · acesso a tudo</span>}
               </span>
               {m.papel !== "admin" && (
+                <BotaoConfirmar rotulo="Nova senha" confirmar="Gerar senha" onConfirmar={() => gerarSenha(m)}
+                  className="h-11 rounded-controle px-3 text-sm font-semibold text-texto-suave" />
+              )}
+              {m.papel !== "admin" && (
                 <BotaoConfirmar rotulo="Remover" confirmar="Confirmar" onConfirmar={() => aplicar(removerMembro(slug, m.userId), "Acesso removido.")}
                   className="h-11 rounded-controle px-3 text-sm font-semibold text-texto-suave" />
               )}
@@ -62,13 +73,7 @@ export function AbaEquipe({ slug, dados, aplicar, avisar }: PropsAba) {
           </li>
         ))}
       </ul>
-      {senha && (
-        <div role="status" className={`${cartao} flex flex-col gap-1 ring-2 ring-destaque`}>
-          <p className="font-bold">Conta criada para {senha.email}</p>
-          <p className="text-sm text-texto-suave">Passe esta senha provisória só para essa pessoa (ela não aparece de novo):</p>
-          <p className="font-mono text-2xl font-bold tracking-wider select-all">{senha.senha}</p>
-        </div>
-      )}
+      {senha && <CartaoSenha {...senha} />}
       <form onSubmit={adicionar} className="flex flex-col gap-3">
         <h2 className="text-lg font-extrabold">Dar acesso</h2>
         <label className={rotulo}>E-mail

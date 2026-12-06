@@ -4,7 +4,7 @@ import { z } from "zod";
 import { hojeNoBrasil, novoVencimento } from "@/domain/assinatura";
 import { slugValido } from "@/domain/slug";
 import { repositorioPlataforma } from "@/lib/auth/sessao";
-import { garantirUsuario } from "@/lib/auth/usuarios";
+import { garantirUsuario, novaSenhaProvisoria } from "@/lib/auth/usuarios";
 import { executar } from "@/lib/resultado";
 
 const slug = z.string().refine(slugValido, "Endereço inválido: use só letras minúsculas, números e hífen.");
@@ -50,5 +50,17 @@ export async function definirBloqueio(endereco: string, bloqueado: boolean) {
     if (!atual) throw new Error("Restaurante não encontrado.");
     await repo.atualizarAssinatura(s, { ...atual.assinatura, bloqueado: z.boolean().parse(bloqueado) });
     return repo.restaurantes();
+  });
+}
+
+/** Senha provisória nova para o admin de um restaurante (mostrada uma vez ao dono). */
+export async function novaSenhaAdmin(endereco: string) {
+  return executar(async () => {
+    const s = slug.parse(endereco);
+    const repo = await exigirDono(); // antes de usar a chave secreta
+    const email = (await repo.restaurantes()).find((r) => r.slug === s)?.adminEmail;
+    if (!email) throw new Error("Esse restaurante não tem administrador.");
+    const { id } = await garantirUsuario(email);
+    return { email, senha: await novaSenhaProvisoria(id, { soDeUmRestaurante: false }) };
   });
 }

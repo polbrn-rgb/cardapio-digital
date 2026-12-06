@@ -76,6 +76,9 @@ test("equipe: dá acesso com senha provisória e remove", async ({ page }, info)
   await areas.getByText("Cozinha").click();
   await expect(areas.getByRole("checkbox", { name: "Cozinha" })).not.toBeChecked();
   await expect(page.getByText("Acesso atualizado.")).toBeVisible();
+  await linha.getByRole("button", { name: "Nova senha" }).click();
+  await linha.getByRole("button", { name: "Gerar senha" }).click();
+  await expect(page.getByText(`Senha nova para ${email}`)).toBeVisible();
   await linha.getByRole("button", { name: "Remover" }).click();
   await linha.getByRole("button", { name: "Confirmar" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: email })).toHaveCount(0);

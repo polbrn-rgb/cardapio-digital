@@ -77,3 +77,35 @@ export async function repositorioPlataforma(): Promise<RepositorioPlataforma> {
   }
   return criarPlataformaSupabase(await clienteServidor());
 }
+
+/** Troca a senha de quem está logado e tira a marca de senha provisória. Devolve o erro, ou null. */
+export async function trocarSenha(nova: string): Promise<string | null> {
+  if (!usaSupabase) return (await usuarioAtual()) ? null : "Faça login."; // demo: a senha fixa não muda
+  const { error } = await (await clienteServidor()).auth.updateUser({ password: nova, data: { trocar_senha: false } });
+  if (!error) return null;
+  return error.code === "same_password" ? "Escolha uma senha diferente da atual." : "Não foi possível trocar a senha. Entre de novo e tente outra vez.";
+}
+
+/** Quem entrou com senha provisória precisa escolher a própria. */
+export async function precisaTrocarSenha(): Promise<boolean> {
+  if (!usaSupabase) return false;
+  const { data } = await (await clienteServidor()).auth.getUser();
+  return data.user?.user_metadata?.trocar_senha === true;
+}
+
+/** Manda o e-mail com o link de nova senha. Não diz se o e-mail existe. */
+export async function pedirNovaSenha(email: string): Promise<void> {
+  if (!usaSupabase) return;
+  await (await clienteServidor()).auth.resetPasswordForEmail(email);
+}
+
+/** Link do e-mail de recuperação: entra com o token para a pessoa escolher a senha nova. */
+export async function confirmarRecuperacao(tokenHash: string): Promise<boolean> {
+  if (!usaSupabase) {
+    if (tokenHash !== "demo") return false;
+    (await cookies()).set(COOKIE_DEMO, "1", { httpOnly: true, sameSite: "lax", path: "/" });
+    return true;
+  }
+  const { error } = await (await clienteServidor()).auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
+  return !error;
+}

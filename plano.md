@@ -79,6 +79,7 @@ Produto **comercial** (vendido a restaurantes): o visual precisa ser profissiona
 - ✅ **Fase 7. Temas:** 3 layouts e o modo apresentação.
 - ✅ **Fase 8. PWA + polimento:** instalação, idiomas, acessibilidade e performance (Lighthouse ≥ 90).
 - ✅ **Fase 9. Venda por assinatura:** login único com escolha de área, um admin por restaurante, áreas por pessoa e painel do dono (restaurantes, mensalidade e bloqueio).
+- ⏳ **Fase 10. Pronto para vender:** ✅ senhas (trocar, criar a própria no 1º login, esqueci minha senha, senha nova gerada pelo admin ou pelo dono) · ⬜ combos · ⬜ separar cozinha e garçom também no banco.
 
 ### Observações da Fase 8
 - Idiomas: botões, avisos e textos do app mudam (PT/EN/ES). Nomes e descrições dos pratos ficam como o restaurante escreveu.
@@ -91,6 +92,12 @@ Produto **comercial** (vendido a restaurantes): o visual precisa ser profissiona
 - **Dono da plataforma:** fica na tabela `donos` (preenchida à mão no SQL Editor). Ele cria restaurantes junto com o admin, registra pagamentos (+1 mês) e bloqueia ou desbloqueia.
 - **Mensalidade** (`src/domain/assinatura.ts`): o admin vê aviso nos 5 dias antes do vencimento e nos 5 dias de atraso. Depois disso, ou quando o dono bloqueia, o cardápio sai do ar para os clientes e as telas da equipe ficam suspensas. Restaurante sem data de vencimento é cortesia.
 - **Ainda manual:** a cobrança em si (Pix ou cartão). O dono registra o pagamento no painel. A cobrança automática (Asaas, Mercado Pago ou Stripe) fica para uma próxima fase.
+
+### Fase 10: senhas
+- **1º login:** quem recebeu senha provisória cai em `/equipe/senha` e escolhe a própria senha (mínimo de 8 caracteres, com letras e números).
+- **Trocar senha:** pelo link "Trocar senha" na tela de escolha de área.
+- **Esqueci minha senha** (`/equipe/esqueci`): o Supabase manda um link que passa por `/auth/confirmar` e leva a criar a senha nova. ⚠️ O e-mail padrão do Supabase só entrega para a própria equipe do projeto (cerca de 2 por hora). Para os clientes receberem, é preciso configurar um SMTP próprio (ex.: Resend).
+- **Senha nova gerada:** o admin gera para alguém da equipe dele, e o dono gera para o admin de um restaurante. Por segurança, o admin não gera senha para quem também tem acesso em outro restaurante.
 
 ## 7. Hospedagem
 - **Desenvolvimento e demonstrações:** Vercel Hobby (grátis).

@@ -9,7 +9,7 @@ const bar = { slug: "bar", nome: "Bar do Zé", adminEmail: "ze@x.com", assinatur
 describe("CartaoRestaurante", () => {
   it("mostra a situação da mensalidade e pede confirmação antes de registrar pagamento", async () => {
     const onPagar = vi.fn();
-    render(<CartaoRestaurante restaurante={bar} hoje="2026-12-10" onPagar={onPagar} onBloquear={vi.fn()} />);
+    render(<CartaoRestaurante restaurante={bar} hoje="2026-12-10" onPagar={onPagar} onBloquear={vi.fn()} onNovaSenha={vi.fn()} />);
     expect(screen.getByText("Atrasada há 2 dias")).toBeInTheDocument();
     expect(screen.getByText("Pago até 08/12/2026")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "+1 mês pago" }));
@@ -20,7 +20,7 @@ describe("CartaoRestaurante", () => {
 
   it("bloqueado mostra Desbloquear", async () => {
     const onBloquear = vi.fn();
-    render(<CartaoRestaurante restaurante={{ ...bar, assinatura: { pagoAte: null, bloqueado: true } }} hoje="2026-12-10" onPagar={vi.fn()} onBloquear={onBloquear} />);
+    render(<CartaoRestaurante restaurante={{ ...bar, assinatura: { pagoAte: null, bloqueado: true } }} hoje="2026-12-10" onPagar={vi.fn()} onBloquear={onBloquear} onNovaSenha={vi.fn()} />);
     expect(screen.getByText("Bloqueada")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Desbloquear" }));
     await userEvent.click(screen.getByRole("button", { name: "Confirmar" }));
