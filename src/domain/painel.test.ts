@@ -33,3 +33,17 @@ describe("idsNovos", () => {
   });
   it("nada novo", () => expect(idsNovos(["a"], [{ id: "a" }])).toEqual([]));
 });
+
+describe("pendentesPorMesa", () => {
+  it("agrupa os pedidos aguardando confirmação por mesa", async () => {
+    const { pendentesPorMesa } = await import("./painel");
+    const pedido = (id: string, tabId: string, mesa: number, cliente: string, status: "realizado" | "aguardando_confirmacao", qtd: number) =>
+      ({ id, tabId, mesa, cliente, status, criadoEm: ha(1), itens: [{ nome: "X", qtd, adicionais: [] }] });
+    expect(pendentesPorMesa([
+      pedido("1", "t1", 4, "Ana", "aguardando_confirmacao", 2),
+      pedido("2", "t1", 4, "Bruno", "aguardando_confirmacao", 1),
+      pedido("3", "t2", 9, "Caio", "realizado", 1),
+      pedido("4", "t1", 4, "Ana", "aguardando_confirmacao", 1),
+    ])).toEqual([{ tabId: "t1", mesa: 4, clientes: ["Ana", "Bruno"], itens: 4 }]);
+  });
+});

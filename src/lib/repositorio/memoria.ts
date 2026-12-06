@@ -2,7 +2,7 @@ import { validarNomeCliente } from "@/domain/cliente";
 import { statusInicialPedido } from "@/domain/pedido";
 import type { ItemConta } from "@/domain/tipos";
 import { categoriasDemo, produtosDemo } from "./dados-demo";
-import { criarEstado, MESAS_DEMO, SLUG_DEMO, TAXA_DEMO, type Estado, type Pessoa } from "./estado-memoria";
+import { contaCompleta, criarEstado, MESAS_DEMO, SLUG_DEMO, type Estado, type Pessoa } from "./estado-memoria";
 import { criarEquipeMemoria } from "./memoria-equipe";
 import type { Acesso, ItemPedido, Repositorio, RepositorioEquipe } from "./tipos";
 
@@ -42,7 +42,7 @@ function criarClienteMemoria(estado: Estado): Repositorio {
       const nome = validarNomeCliente(nomeInformado);
       if (!nome.ok) throw new Error(nome.erro);
       if (!mesaValida(slug, mesa)) throw new Error("Mesa não encontrada.");
-      const conta = estado.contas.get(mesa) ?? { id: estado.novoId("t"), mesa, confirmada: false, pessoas: new Map() };
+      const conta = estado.contas.get(mesa) ?? { id: estado.novoId("t"), mesa, confirmada: false, abertaEm: new Date().toISOString(), pessoas: new Map() };
       estado.contas.set(mesa, conta);
       const guestId = conta.pessoas.get(dispositivo)?.guestId ?? estado.novoId("g");
       conta.pessoas.set(dispositivo, { guestId, nome: nome.nome });
@@ -59,8 +59,7 @@ function criarClienteMemoria(estado: Estado): Repositorio {
 
     async verConta(acesso) {
       const { conta, pessoa } = pessoaDaMesa(acesso);
-      const itens = estado.pedidos.filter((p) => p.conta === conta).flatMap((p) => p.itens.map((i) => ({ ...i, status: p.status })));
-      return { confirmada: conta.confirmada, meuGuestId: pessoa.guestId, taxaServico: TAXA_DEMO, itens };
+      return { ...contaCompleta(estado, conta), meuGuestId: pessoa.guestId };
     },
 
     async criarAlerta(acesso, tipo) {

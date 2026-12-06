@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { idsNovos, ordenarPedidos } from "@/domain/painel";
 import type { Painel } from "@/lib/repositorio/tipos";
-import { atenderAlerta, atualizarPainel, concluirPedido, confirmarMesa } from "@/app/r/[slug]/cozinha/acoes";
+import { atenderAlerta, atualizarPainel, concluirPedido, confirmarMesa } from "@/app/r/[slug]/acoes-equipe";
 import { sairDaEquipe } from "@/app/equipe/acoes";
 import { CartaoPedido } from "./cartao-pedido";
 import { FaixaAlertas } from "./faixa-alertas";
@@ -43,15 +44,18 @@ export function PainelCozinha({ slug, inicial }: { slug: string; inicial: Painel
   return (
     <div className="flex min-h-dvh flex-col bg-superficie">
       <header className="sticky top-0 z-10 bg-fundo/95 backdrop-blur">
-        <div className="flex items-center gap-3 px-4 py-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
           <h1 className="text-xl font-extrabold tracking-tight">Cozinha</h1>
           <span className="rounded-full bg-superficie px-2.5 py-1 text-sm font-bold tabular-nums">{pedidos.length} pedidos</span>
           <span className="flex-1" />
-          <button type="button" onClick={ligarSom} aria-pressed={som}
-            className={`h-10 rounded-controle px-3 text-sm font-bold ${som ? "bg-superficie" : "bg-destaque text-sobre-destaque"}`}>
-            {som ? "Som ligado" : "Ativar som"}
-          </button>
-          <button type="button" onClick={() => sairDaEquipe()} className="h-10 rounded-controle px-3 text-sm font-semibold text-texto-suave">Sair</button>
+          <div className="flex items-center gap-1">
+            <button type="button" onClick={ligarSom} aria-pressed={som}
+              className={`h-10 rounded-controle px-3 text-sm font-bold ${som ? "bg-superficie" : "bg-destaque text-sobre-destaque"}`}>
+              {som ? "Som ligado" : "Ativar som"}
+            </button>
+            <Link href={`/r/${slug}/garcom`} className="flex h-10 items-center rounded-controle px-3 text-sm font-semibold">Garçom</Link>
+            <button type="button" onClick={() => sairDaEquipe()} className="h-10 rounded-controle px-3 text-sm font-semibold text-texto-suave">Sair</button>
+          </div>
         </div>
         <FaixaAlertas alertas={painel.alertas} agora={agora} onAtender={(id) => executar(atenderAlerta(id))} />
       </header>

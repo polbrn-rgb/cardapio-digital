@@ -30,3 +30,17 @@ export function idsNovos(anteriores: string[], atuais: { id: string }[]): string
   const vistos = new Set(anteriores);
   return atuais.map((p) => p.id).filter((id) => !vistos.has(id));
 }
+
+interface PedidoResumo { tabId: string; mesa: number; cliente: string; status: StatusPedido; itens: { qtd: number }[] }
+
+/** Mesas com 1º pedido aguardando confirmação (para o garçom confirmar de uma vez). */
+export function pendentesPorMesa(pedidos: PedidoResumo[]) {
+  const mesas = new Map<string, { tabId: string; mesa: number; clientes: string[]; itens: number }>();
+  for (const p of pedidos.filter((x) => x.status === "aguardando_confirmacao")) {
+    const m = mesas.get(p.tabId) ?? { tabId: p.tabId, mesa: p.mesa, clientes: [], itens: 0 };
+    if (!m.clientes.includes(p.cliente)) m.clientes.push(p.cliente);
+    m.itens += p.itens.reduce((s, i) => s + i.qtd, 0);
+    mesas.set(p.tabId, m);
+  }
+  return [...mesas.values()];
+}

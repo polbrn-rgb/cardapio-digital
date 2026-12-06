@@ -79,6 +79,16 @@ export interface RestauranteDaEquipe {
   papel: "admin" | "cozinha" | "garcom";
 }
 
+export interface MesaAberta {
+  tabId: string;
+  mesa: number;
+  confirmada: boolean;
+  abertaEm: string;
+  pessoas: number;
+  subtotalCentavos: number;
+  pediuConta: boolean;
+}
+
 /** O que a equipe logada (cozinha, garçom, admin) pode fazer. */
 export interface RepositorioEquipe {
   meusRestaurantes(): Promise<RestauranteDaEquipe[]>;
@@ -86,4 +96,7 @@ export interface RepositorioEquipe {
   confirmarMesa(tabId: string): Promise<void>;
   atenderAlerta(alertaId: string): Promise<void>;
   concluirPedido(pedidoId: string): Promise<void>;
+  mesasAbertas(slug: string): Promise<MesaAberta[]>;
+  contaDaMesa(tabId: string): Promise<ContaMesa>;
+  fecharMesa(tabId: string): Promise<void>;
 }

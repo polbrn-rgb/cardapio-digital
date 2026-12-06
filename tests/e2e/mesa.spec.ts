@@ -1,7 +1,7 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 
-/** Mesa exclusiva por teste e por aparelho, para os testes não dividirem a mesma conta. */
-const mesaDo = (info: TestInfo, n: number) => (info.project.name === "android" ? 0 : 15) + n;
+/** Mesas 1-20 são dos testes do cliente: exclusiva por teste e por aparelho. */
+const mesaDo = (info: TestInfo, n: number) => (info.project.name === "android" ? 0 : 10) + n;
 
 async function entrar(page: Page, mesa: number, nome: string) {
   await page.goto(`/r/demo/mesa/${mesa}`);

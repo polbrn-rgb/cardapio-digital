@@ -1,0 +1,82 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { idsNovos, pendentesPorMesa } from "@/domain/painel";
+import type { ContaMesa, MesaAberta, Painel } from "@/lib/repositorio/tipos";
+import { atenderAlerta, atualizarPainel, confirmarMesa, fecharMesa, listarMesas, verContaDaMesa } from "@/app/r/[slug]/acoes-equipe";
+import { sairDaEquipe } from "@/app/equipe/acoes";
+import { useAoVivo } from "../cozinha/use-ao-vivo";
+import { Folha } from "../ui/folha";
+import { CartaoChamado, CartaoConfirmar, LinhaMesa } from "./cartoes";
+import { ContaGarcom } from "./conta-garcom";
+
+interface Dados { painel: Painel; mesas: MesaAberta[] }
+type ContaAberta = { tabId: string; mesa: number; conta: ContaMesa } | null;
+
+function Secao({ titulo, total, vazio, children }: { titulo: string; total: number; vazio: string; children: ReactNode }) {
+  return (
+    <section aria-label={titulo} className="flex flex-col gap-3">
+      <h2 className="flex items-center gap-2 text-lg font-extrabold">
+        {titulo}<span className="rounded-full bg-fundo px-2 text-sm tabular-nums">{total}</span>
+      </h2>
+      {total === 0 ? <p className="text-sm text-texto-suave">{vazio}</p> : children}
+    </section>
+  );
+}
+
+export function PainelGarcom({ slug, inicial }: { slug: string; inicial: Dados }) {
+  const [dados, setDados] = useState(inicial);
+  const [agora, setAgora] = useState(() => new Date());
+  const [aberta, setAberta] = useState<ContaAberta>(null);
+  const vistos = useRef(inicial.painel.alertas.map((a) => a.id));
+
+  const atualizar = useCallback(async () => {
+    const [p, m] = await Promise.all([atualizarPainel(slug), listarMesas(slug)]);
+    if (!p.ok || !m.ok) return;
+    if (idsNovos(vistos.current, p.dados.alertas).length) navigator.vibrate?.([200, 100, 200]);
+    vistos.current = p.dados.alertas.map((a) => a.id);
+    setDados({ painel: p.dados, mesas: m.dados });
+    setAgora(new Date());
+  }, [slug]);
+
+  useAoVivo(atualizar);
+  useEffect(() => {
+    const relogio = setInterval(() => setAgora(new Date()), 30_000);
+    return () => clearInterval(relogio);
+  }, []);
+
+  const executar = (acao: Promise<unknown>) => acao.then(atualizar);
+  const fecharFolha = useCallback(() => setAberta(null), []);
+  async function abrirConta(m: MesaAberta) {
+    const r = await verContaDaMesa(m.tabId);
+    if (r.ok) setAberta({ tabId: m.tabId, mesa: m.mesa, conta: r.dados });
+  }
+  const pendentes = pendentesPorMesa(dados.painel.pedidos);
+
+  return (
+    <div className="min-h-dvh bg-superficie">
+      <header className="sticky top-0 z-10 flex items-center gap-2 bg-fundo/95 px-4 py-3 backdrop-blur">
+        <h1 className="flex-1 text-xl font-extrabold tracking-tight">Garçom</h1>
+        <Link href={`/r/${slug}/cozinha`} className="flex h-10 items-center rounded-controle px-3 text-sm font-semibold">Cozinha</Link>
+        <button type="button" onClick={() => sairDaEquipe()} className="h-10 rounded-controle px-3 text-sm font-semibold text-texto-suave">Sair</button>
+      </header>
+      <main inert={aberta !== null} className="mx-auto flex max-w-xl flex-col gap-7 px-4 pt-4 pb-10">
+        <Secao titulo="Chamados" total={dados.painel.alertas.length} vazio="Nenhuma mesa chamando.">
+          {dados.painel.alertas.map((a) => (
+            <CartaoChamado key={a.id} alerta={a} agora={agora} onAtender={() => executar(atenderAlerta(a.id))} />
+          ))}
+        </Secao>
+        <Secao titulo="Para confirmar" total={pendentes.length} vazio="Nenhuma mesa nova esperando.">
+          {pendentes.map((p) => <CartaoConfirmar key={p.tabId} pendente={p} onConfirmar={() => executar(confirmarMesa(p.tabId))} />)}
+        </Secao>
+        <Secao titulo="Mesas abertas" total={dados.mesas.length} vazio="Nenhuma mesa aberta.">
+          {dados.mesas.map((m) => <LinhaMesa key={m.tabId} mesa={m} onAbrir={() => abrirConta(m)} />)}
+        </Secao>
+      </main>
+      <Folha aberta={aberta !== null} titulo={aberta ? `Conta da mesa ${aberta.mesa}` : ""} onFechar={fecharFolha}>
+        {aberta && <ContaGarcom conta={aberta.conta} onFechar={() => { fecharFolha(); executar(fecharMesa(aberta.tabId)); }} />}
+      </Folha>
+    </div>
+  );
+}

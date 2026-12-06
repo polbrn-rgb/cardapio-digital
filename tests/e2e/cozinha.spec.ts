@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page, type TestInfo } from "@playwright/test";
 
-/** Mesas 21-30 são da cozinha (as outras são usadas pelos testes do cliente). */
+/** Mesas 21-30 são dos testes da cozinha. */
 const mesaDo = (info: TestInfo, n: number) => (info.project.name === "android" ? 20 : 25) + n;
 
 async function entrarNaCozinha(page: Page) {
@@ -68,6 +68,13 @@ test("chamado de garçom aparece na faixa e sai ao atender", async ({ page, brow
   await expect(atender).toBeVisible({ timeout: 10_000 });
   await atender.click();
   await expect(atender).toBeHidden();
+});
+
+test("a tela da cozinha cabe no celular", async ({ page }) => {
+  await entrarNaCozinha(page);
+  const extra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(extra).toBeLessThanOrEqual(0);
+  await expect(page.getByRole("button", { name: "Sair" })).toBeInViewport();
 });
 
 test("sair volta para o login", async ({ page }) => {

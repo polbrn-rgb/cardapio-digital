@@ -1,6 +1,6 @@
 import type { StatusPedido } from "@/domain/pedido";
 import type { Adicional, Produto } from "@/domain/tipos";
-import type { ContaMesa, Painel, TipoAlerta } from "./tipos";
+import type { ContaMesa, MesaAberta, Painel, TipoAlerta } from "./tipos";
 
 interface LinhaAdicional { id: string; nome: string; preco_centavos: number }
 
@@ -10,7 +10,7 @@ export interface LinhaProduto {
 }
 
 interface RespostaConta {
-  confirmada: boolean; meu_guest_id: string; taxa_servico: number;
+  confirmada: boolean; meu_guest_id: string | null; taxa_servico: number;
   itens: {
     guest_id: string; nome_cliente: string; produto_id: string | null; nome: string; preco_unit_centavos: number;
     qtd: number; adicionais: LinhaAdicional[]; obs: string | null; status: StatusPedido;
@@ -29,7 +29,7 @@ export function mapearProduto(l: LinhaProduto): Produto {
 
 export function mapearConta(r: RespostaConta): ContaMesa {
   return {
-    confirmada: r.confirmada, meuGuestId: r.meu_guest_id, taxaServico: Number(r.taxa_servico),
+    confirmada: r.confirmada, meuGuestId: r.meu_guest_id ?? "", taxaServico: Number(r.taxa_servico),
     itens: r.itens.map((i) => ({
       guestId: i.guest_id, nomeCliente: i.nome_cliente, produtoId: i.produto_id ?? "", nome: i.nome,
       precoCentavos: i.preco_unit_centavos, qtd: i.qtd, adicionais: i.adicionais.map(mapearAdicional),
@@ -54,4 +54,15 @@ export function mapearPainel(r: RespostaPainel): Painel {
     })),
     alertas: r.alertas.map((a) => ({ id: a.id, mesa: a.mesa, cliente: a.cliente ?? undefined, tipo: a.tipo, criadoEm: a.criado_em })),
   };
+}
+
+interface LinhaMesa {
+  tab_id: string; mesa: number; confirmada: boolean; aberta_em: string; pessoas: number; subtotal_centavos: number; pediu_conta: boolean;
+}
+
+export function mapearMesas(linhas: LinhaMesa[]): MesaAberta[] {
+  return linhas.map((m) => ({
+    tabId: m.tab_id, mesa: m.mesa, confirmada: m.confirmada, abertaEm: m.aberta_em,
+    pessoas: Number(m.pessoas), subtotalCentavos: Number(m.subtotal_centavos), pediuConta: m.pediu_conta,
+  }));
 }

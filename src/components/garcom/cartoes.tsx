@@ -1,0 +1,47 @@
+import { formatarMoeda } from "@/domain/moeda";
+import { tempoDecorrido } from "@/domain/painel";
+import type { AlertaPainel, MesaAberta } from "@/lib/repositorio/tipos";
+
+const cartao = "flex items-center gap-3 rounded-card bg-fundo p-4 shadow-[0_8px_24px_rgba(0,0,0,0.06)]";
+const motivo = { garcom: "Chamou o garçom", conta: "Pediu a conta" } as const;
+
+export function CartaoChamado({ alerta, agora, onAtender }: { alerta: AlertaPainel; agora: Date; onAtender: () => void }) {
+  return (
+    <article aria-label={`Chamado da mesa ${alerta.mesa}`} className={cartao}>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="text-xl font-extrabold">Mesa {alerta.mesa}</span>
+        <span className="font-semibold text-destaque">{motivo[alerta.tipo]}</span>
+        <span className="truncate text-sm text-texto-suave">{[alerta.cliente, tempoDecorrido(alerta.criadoEm, agora)].filter(Boolean).join(" · ")}</span>
+      </div>
+      <button type="button" onClick={onAtender} className="h-12 rounded-controle bg-escuro px-5 font-bold text-sobre-escuro">Atendido</button>
+    </article>
+  );
+}
+
+interface Pendente { tabId: string; mesa: number; clientes: string[]; itens: number }
+
+export function CartaoConfirmar({ pendente, onConfirmar }: { pendente: Pendente; onConfirmar: () => void }) {
+  return (
+    <article aria-label={`Confirmar mesa ${pendente.mesa}`} className={`${cartao} ring-2 ring-destaque`}>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="text-xl font-extrabold">Mesa {pendente.mesa}</span>
+        <span className="truncate text-sm text-texto-suave">{pendente.clientes.join(", ")} · {pendente.itens} itens</span>
+      </div>
+      <button type="button" onClick={onConfirmar} className="h-12 rounded-controle bg-destaque px-4 font-bold text-sobre-destaque">Confirmar mesa</button>
+    </article>
+  );
+}
+
+export function LinhaMesa({ mesa, onAbrir }: { mesa: MesaAberta; onAbrir: () => void }) {
+  return (
+    <button type="button" onClick={onAbrir} className="flex min-h-16 w-full items-center gap-3 rounded-card bg-fundo px-4 py-3 text-left">
+      <span className="text-lg font-extrabold">Mesa {mesa.mesa}</span>
+      <span className="flex min-w-0 flex-1 flex-col text-sm text-texto-suave">
+        <span>{mesa.pessoas} {mesa.pessoas === 1 ? "pessoa" : "pessoas"} · {formatarMoeda(mesa.subtotalCentavos)}</span>
+        {mesa.pediuConta && <span className="font-bold text-destaque">Pediu a conta</span>}
+        {!mesa.confirmada && <span className="font-semibold">Aguardando confirmação</span>}
+      </span>
+      <span aria-hidden="true" className="text-2xl text-texto-suave">›</span>
+    </button>
+  );
+}

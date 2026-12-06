@@ -1,9 +1,9 @@
 import type { StatusPedido } from "@/domain/pedido";
 import type { ItemConta } from "@/domain/tipos";
-import type { TipoAlerta } from "./tipos";
+import type { ContaMesa, TipoAlerta } from "./tipos";
 
 export interface Pessoa { guestId: string; nome: string }
-export interface Conta { id: string; mesa: number; confirmada: boolean; pessoas: Map<string, Pessoa> }
+export interface Conta { id: string; mesa: number; confirmada: boolean; abertaEm: string; pessoas: Map<string, Pessoa> }
 export interface PedidoMem { id: string; conta: Conta; pessoa: Pessoa; status: StatusPedido; criadoEm: string; itens: ItemConta[]; concluido: boolean }
 export interface AlertaMem { id: string; conta: Conta; pessoa: Pessoa; tipo: TipoAlerta; criadoEm: string; atendido: boolean }
 
@@ -21,5 +21,10 @@ export function criarEstado(): Estado {
 }
 
 export const SLUG_DEMO = "demo";
-export const MESAS_DEMO = 30;
+export const MESAS_DEMO = 60; // na memória, mais mesas para os testes E2E não se cruzarem
 export const TAXA_DEMO = 10;
+
+export function contaCompleta(estado: Estado, conta: Conta): ContaMesa {
+  const itens = estado.pedidos.filter((p) => p.conta === conta).flatMap((p) => p.itens.map((i) => ({ ...i, status: p.status })));
+  return { confirmada: conta.confirmada, meuGuestId: "", taxaServico: TAXA_DEMO, itens };
+}

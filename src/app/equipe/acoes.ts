@@ -16,7 +16,7 @@ export async function entrarEquipe(email: string, senha: string, volta: string |
     await sair();
     return "Sua conta ainda não está ligada a nenhum restaurante.";
   }
-  redirect(destinoSeguro(volta) ?? `/r/${primeiro.slug}/cozinha`);
+  redirect(destinoSeguro(volta) ?? `/r/${primeiro.slug}/${primeiro.papel === "garcom" ? "garcom" : "cozinha"}`);
 }
 
 export async function sairDaEquipe() {

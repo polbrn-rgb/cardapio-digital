@@ -1,8 +1,14 @@
-import { SLUG_DEMO, type Estado } from "./estado-memoria";
+import { subtotalItem } from "@/domain/item";
+import { contaCompleta, SLUG_DEMO, type Estado } from "./estado-memoria";
 import type { RepositorioEquipe } from "./tipos";
 
 /** Lado da equipe da versão em memória. Segue as regras de supabase/migrations/0004. */
 export function criarEquipeMemoria(estado: Estado): RepositorioEquipe {
+  const contaPorId = (id: string) => {
+    const conta = [...estado.contas.values()].find((c) => c.id === id);
+    if (!conta) throw new Error("Sem permissão.");
+    return conta;
+  };
   return {
     async meusRestaurantes() {
       return [{ slug: SLUG_DEMO, nome: "Seu Restaurante", papel: "admin" }];
@@ -22,8 +28,7 @@ export function criarEquipeMemoria(estado: Estado): RepositorioEquipe {
     },
 
     async confirmarMesa(tabId) {
-      const conta = [...estado.contas.values()].find((c) => c.id === tabId);
-      if (!conta) throw new Error("Sem permissão.");
+      const conta = contaPorId(tabId);
       conta.confirmada = true;
       estado.pedidos.filter((p) => p.conta === conta && p.status === "aguardando_confirmacao").forEach((p) => (p.status = "realizado"));
     },
@@ -34,6 +39,25 @@ export function criarEquipeMemoria(estado: Estado): RepositorioEquipe {
 
     async concluirPedido(id) {
       estado.pedidos.filter((p) => p.id === id).forEach((p) => (p.concluido = true));
+    },
+
+    async mesasAbertas(slug) {
+      if (slug !== SLUG_DEMO) throw new Error("Sem permissão.");
+      return [...estado.contas.values()].sort((a, b) => a.mesa - b.mesa).map((c) => ({
+        tabId: c.id, mesa: c.mesa, confirmada: c.confirmada, abertaEm: c.abertaEm, pessoas: c.pessoas.size,
+        subtotalCentavos: contaCompleta(estado, c).itens.reduce((s, i) => s + subtotalItem(i), 0),
+        pediuConta: estado.alertas.some((a) => a.conta === c && a.tipo === "conta" && !a.atendido),
+      }));
+    },
+
+    async contaDaMesa(tabId) {
+      return contaCompleta(estado, contaPorId(tabId));
+    },
+
+    async fecharMesa(tabId) {
+      const conta = contaPorId(tabId);
+      estado.contas.delete(conta.mesa);
+      estado.alertas.filter((a) => a.conta === conta).forEach((a) => (a.atendido = true));
     },
   };
 }

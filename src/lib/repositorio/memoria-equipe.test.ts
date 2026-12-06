@@ -47,3 +47,23 @@ describe("repositório da equipe em memória (mesmas regras do banco)", () => {
     await expect(equipe.painel("outro")).rejects.toThrow();
   });
 });
+
+describe("garçom (memória)", () => {
+  it("lista mesas abertas com pessoas, subtotal e pedido de conta", async () => {
+    await cliente.criarAlerta(ana, "conta");
+    const [mesa] = await equipe.mesasAbertas("demo");
+    expect(mesa).toMatchObject({ mesa: 3, pessoas: 1, subtotalCentavos: 7980, pediuConta: true, confirmada: false });
+  });
+
+  it("vê a conta da mesa e fecha", async () => {
+    const [mesa] = await equipe.mesasAbertas("demo");
+    const conta = await equipe.contaDaMesa(mesa.tabId);
+    expect(conta.itens[0]).toMatchObject({ nomeCliente: "Ana", qtd: 2 });
+    await equipe.fecharMesa(mesa.tabId);
+    expect(await equipe.mesasAbertas("demo")).toEqual([]);
+    expect((await equipe.painel("demo")).alertas).toEqual([]);
+    await expect(cliente.verConta(ana)).rejects.toThrow();
+    await cliente.abrirMesa(ana, "Ana");
+    expect((await cliente.verConta(ana)).itens).toEqual([]);
+  });
+});

@@ -2,8 +2,8 @@
 
 import { z } from "zod";
 import { repositorioEquipe } from "@/lib/auth/sessao";
-import type { Painel } from "@/lib/repositorio/tipos";
-import type { Resultado } from "../mesa/[n]/acoes";
+import type { ContaMesa, MesaAberta, Painel } from "@/lib/repositorio/tipos";
+import type { Resultado } from "./mesa/[n]/acoes";
 
 const id = z.string().min(1).max(64);
 
@@ -29,4 +29,16 @@ export async function atenderAlerta(alertaId: string) {
 
 export async function concluirPedido(pedidoId: string) {
   return executar(async () => (await repositorioEquipe()).concluirPedido(id.parse(pedidoId)));
+}
+
+export async function listarMesas(slug: string): Promise<Resultado<MesaAberta[]>> {
+  return executar(async () => (await repositorioEquipe()).mesasAbertas(z.string().max(40).parse(slug)));
+}
+
+export async function verContaDaMesa(tabId: string): Promise<Resultado<ContaMesa>> {
+  return executar(async () => (await repositorioEquipe()).contaDaMesa(id.parse(tabId)));
+}
+
+export async function fecharMesa(tabId: string) {
+  return executar(async () => (await repositorioEquipe()).fecharMesa(id.parse(tabId)));
 }
