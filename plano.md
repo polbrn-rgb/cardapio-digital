@@ -80,6 +80,8 @@ Produto **comercial** (vendido a restaurantes): o visual precisa ser profissiona
 - ✅ **Fase 8. PWA + polimento:** instalação, idiomas, acessibilidade e performance (Lighthouse ≥ 90).
 - ✅ **Fase 9. Venda por assinatura:** login único com escolha de área, um admin por restaurante, áreas por pessoa e painel do dono (restaurantes, mensalidade e bloqueio).
 - ✅ **Fase 10. Pronto para vender:** senhas (trocar, criar a própria no 1º login, esqueci minha senha, senha nova gerada pelo admin ou pelo dono), combos e separação entre cozinha e garçom também no banco. Falta só configurar um SMTP próprio no Supabase para o e-mail de "esqueci minha senha" chegar aos clientes.
+- ✅ **Marca Zero Espera:** app da equipe, site de vendas em `/` e fim das demos (detalhes no fim deste arquivo).
+- ⬜ **Fase 11. Caixa:** tela de cobrança das mesas com impressão em impressora térmica (detalhes abaixo).
 
 ### Observações da Fase 8
 - Idiomas: botões, avisos e textos do app mudam (PT/EN/ES). Nomes e descrições dos pratos ficam como o restaurante escreveu.
@@ -105,6 +107,29 @@ Produto **comercial** (vendido a restaurantes): o visual precisa ser profissiona
 - **Combo** (`src/domain/combo.ts`): é um produto com adicionais que têm **grupo** (ex.: "Bebida"). O cliente escolhe **exatamente 1** opção de cada grupo, e cada opção pode ter preço extra (ex.: Limonada +R$ 2). Adicionais sem grupo continuam opcionais. A cozinha e a conta mostram "Bebida: Limonada".
 - **Admin:** no editor do produto, cada adicional tem o campo "Grupo do combo (opcional)".
 - **Áreas no banco** (`0011`): só quem tem cozinha conclui pedidos; só quem tem garçom vê as mesas abertas, a conta e fecha a mesa. O admin entra em tudo. A equipe não altera pedidos, contas e alertas direto nas tabelas, só pelas funções.
+
+### Fase 11: caixa (a fazer)
+- **Endereço:** `/r/[slug]/caixa`. É uma nova área (`caixa`) que o admin libera por e-mail, como cozinha e garçom. Pensada para o computador ou tablet do balcão, mas tem que funcionar no celular.
+- **Cobrança das mesas:**
+  - lista das mesas abertas com o total;
+  - conta detalhada por pessoa e pela mesa toda, com taxa de serviço;
+  - pagamento dividido entre pessoas e entre formas (dinheiro com troco, Pix, débito, crédito);
+  - desconto e cancelamento de item, com motivo (só admin ou caixa);
+  - fecha a mesa quando tudo estiver pago.
+- **Fechamento do caixa do dia:** total por forma de pagamento, mesas atendidas e ticket médio.
+- **Banco:**
+  - tabela `pagamentos` (mesa/conta, forma, valor, troco, quem recebeu, quando);
+  - função `registrar_pagamento`, checando a área `caixa`.
+  - Regras em `src/domain/caixa.ts`: divisão, troco, quanto falta pagar.
+- **Impressão (impressoras térmicas de 58 e 80 mm, padrão ESC/POS: Epson, Elgin, Bematech, Daruma, Tanca e outras):**
+  1. **Pelo navegador (`window.print`)**, com uma página de cupom formatada para 58/80 mm. Funciona com qualquer impressora que tenha driver instalado no computador. É o caminho mais compatível e entra primeiro.
+  2. **ESC/POS direto, sem caixa de diálogo:**
+     - USB/serial via Web Serial ou WebUSB (Chrome no computador e no Android);
+     - Bluetooth para as impressoras portáteis (Web Bluetooth).
+     - Também corta o papel e abre a gaveta de dinheiro.
+  3. **Impressora de rede (IP, porta 9100):** o navegador não fala direto com ela. Precisa de um pequeno programa no computador do restaurante (ponte local). Fica para depois, se algum cliente pedir.
+  - Comanda da cozinha impressa também pode usar o mesmo código.
+  - ⚠️ O cupom é **não fiscal** ("conferência de conta"). Nota fiscal (NFC-e) exige integração com um emissor fiscal autorizado. É outra fase, se for necessária.
 
 ## 7. Hospedagem
 - **Desenvolvimento e demonstrações:** Vercel Hobby (grátis).
