@@ -18,5 +18,7 @@ describe("manifesto do app instalado", () => {
 
   it("tem ícones comuns e adaptáveis (maskable)", () => {
     expect(manifestoDaEquipe().icons.map((i) => i.purpose)).toEqual(["any", "any", "maskable"]);
+    // Nome novo a cada troca de ícone: o celular não reaproveita a imagem antiga do cache.
+    expect(manifestoDaEquipe().icons.every((i) => i.src.startsWith("/zero-espera-"))).toBe(true);
   });
 });
