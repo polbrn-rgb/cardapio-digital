@@ -42,4 +42,21 @@ describe("FolhaProduto sem observações", () => {
     render(<FolhaProduto produto={smash} onAdicionar={vi.fn()} observacoes={false} />);
     expect(screen.queryByLabelText("Observação")).toBeNull();
   });
+
+  it("combo: exige uma opção por grupo antes de adicionar e manda as escolhas no item", async () => {
+    const combo: Produto = { ...smash, adicionais: [
+      { id: "suco", nome: "Suco", precoCentavos: 0, grupo: "Bebida" },
+      { id: "limonada", nome: "Limonada", precoCentavos: 200, grupo: "Bebida" },
+      { id: "bacon", nome: "Bacon", precoCentavos: 500 },
+    ] };
+    const onAdicionar = vi.fn();
+    render(<FolhaProduto produto={combo} onAdicionar={onAdicionar} />);
+    const botao = screen.getByRole("button", { name: /Escolha: Bebida/ });
+    expect(botao).toBeDisabled();
+    await userEvent.click(screen.getByRole("radio", { name: /Suco/ }));
+    await userEvent.click(screen.getByRole("radio", { name: /Limonada/ })); // troca: só 1 por grupo
+    expect(screen.getByRole("button", { name: /adicionar/i })).toHaveTextContent(/36,90/);
+    await userEvent.click(screen.getByRole("button", { name: /adicionar/i }));
+    expect(onAdicionar.mock.calls[0][0].adicionais).toEqual([{ id: "limonada", nome: "Limonada", precoCentavos: 200, grupo: "Bebida" }]);
+  });
 });

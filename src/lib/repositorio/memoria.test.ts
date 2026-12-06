@@ -47,4 +47,13 @@ describe("repositório em memória (mesmas regras do banco)", () => {
   it("recusa nome inválido", async () => {
     await expect(repo.abrirMesa(ana, "A")).rejects.toThrow();
   });
+
+  it("combo: recusa pedido sem uma escolha por grupo (mesma regra do banco)", async () => {
+    const bia = { slug: "demo", mesa: 9, dispositivo: "cel-bia-00001" };
+    await repo.abrirMesa(bia, "Bia");
+    await expect(repo.fazerPedido(bia, [{ produtoId: "11", qtd: 1, adicionais: ["11-batata"] }])).rejects.toThrow("Escolha uma opção em cada grupo");
+    await expect(repo.fazerPedido(bia, [{ produtoId: "11", qtd: 1, adicionais: ["11-batata", "11-suco", "11-limonada"] }])).rejects.toThrow("Escolha uma opção");
+    await repo.fazerPedido(bia, [{ produtoId: "11", qtd: 1, adicionais: ["11-onion", "11-limonada"] }]);
+    expect((await repo.verConta(bia)).itens[0].adicionais.map((a) => a.grupo)).toEqual(["Acompanhamento", "Bebida"]);
+  });
 });

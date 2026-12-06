@@ -16,12 +16,13 @@ function validarProduto(estado: Estado, p: ProdutoEditado) {
   exigir(estado.loja.categorias.some((c) => c.id === p.categoriaId), "Categoria inválida.");
   exigir(p.adicionais.length <= 20, "No máximo 20 adicionais.");
   p.adicionais.forEach((a) => exigir(tamanho(a.nome, 1, 40) && entre(a.precoCentavos, 0, 1_000_000), "Adicional inválido."));
+  p.adicionais.forEach((a) => exigir((a.grupo ?? "").trim().length <= 30, "Nome do grupo muito longo (até 30 letras)."));
 }
 
 function montarProduto(estado: Estado, id: string, p: ProdutoEditado, antigo?: Produto): Produto {
   const adicionais = p.adicionais.map((a) => ({
     id: a.id && antigo?.adicionais?.some((x) => x.id === a.id) ? a.id : estado.novoId("ad"),
-    nome: a.nome.trim(), precoCentavos: a.precoCentavos,
+    nome: a.nome.trim(), precoCentavos: a.precoCentavos, ...(a.grupo?.trim() && { grupo: a.grupo.trim() }),
   }));
   return {
     id, categoriaId: p.categoriaId, nome: p.nome.trim(), descricao: p.descricao?.trim().slice(0, 300) || undefined,

@@ -10,7 +10,7 @@ export interface RascunhoProduto {
   preco: string;
   fotoUrl?: string;
   ativo: boolean;
-  adicionais: { id?: string; nome: string; preco: string }[];
+  adicionais: { id?: string; nome: string; preco: string; grupo?: string }[];
 }
 
 export function rascunhoDe(produto: Produto | undefined, categoriaId: string): RascunhoProduto {
@@ -18,7 +18,7 @@ export function rascunhoDe(produto: Produto | undefined, categoriaId: string): R
   return {
     id: produto.id, categoriaId: produto.categoriaId, nome: produto.nome, descricao: produto.descricao ?? "",
     preco: precoParaCampo(produto.precoCentavos), fotoUrl: produto.fotoUrl, ativo: produto.ativo,
-    adicionais: (produto.adicionais ?? []).map((a) => ({ id: a.id, nome: a.nome, preco: precoParaCampo(a.precoCentavos) })),
+    adicionais: (produto.adicionais ?? []).map((a) => ({ id: a.id, nome: a.nome, preco: precoParaCampo(a.precoCentavos), ...(a.grupo && { grupo: a.grupo }) })),
   };
 }
 
@@ -33,7 +33,7 @@ export function validarRascunho(r: RascunhoProduto): Validado {
   for (const a of r.adicionais.filter((x) => x.nome.trim())) {
     const preco = lerPreco(a.preco || "0");
     if (preco === null) return { ok: false, erro: `Preço inválido no adicional ${a.nome.trim()}.` };
-    adicionais.push({ ...(a.id && { id: a.id }), nome: a.nome.trim(), precoCentavos: preco });
+    adicionais.push({ ...(a.id && { id: a.id }), nome: a.nome.trim(), precoCentavos: preco, ...(a.grupo?.trim() && { grupo: a.grupo.trim() }) });
   }
   return { ok: true, produto: {
     ...(r.id && { id: r.id }), categoriaId: r.categoriaId, nome, descricao: r.descricao.trim() || undefined,

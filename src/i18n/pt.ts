@@ -25,6 +25,8 @@ export const pt = {
   conta: "Conta",
   verPedido: "Ver pedido",
   adicionais: "Adicionais",
+  escolhaUm: "Escolha 1",
+  faltaEscolher: (grupos: string) => `Escolha: ${grupos}`,
   observacao: "Observação",
   exemploObs: "Ex.: sem cebola",
   adicionar: "Adicionar",

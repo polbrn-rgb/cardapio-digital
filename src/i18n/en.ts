@@ -23,6 +23,8 @@ export const en: Textos = {
   conta: "Bill",
   verPedido: "View order",
   adicionais: "Extras",
+  escolhaUm: "Choose 1",
+  faltaEscolher: (grupos: string) => `Choose: ${grupos}`,
   observacao: "Note",
   exemploObs: "E.g.: no onions",
   adicionar: "Add",

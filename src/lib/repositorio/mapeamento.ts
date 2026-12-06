@@ -3,7 +3,7 @@ import type { StatusPedido } from "@/domain/pedido";
 import type { Adicional, Produto } from "@/domain/tipos";
 import type { ContaMesa, MesaAberta, Painel, RestauranteDaEquipe, TipoAlerta } from "./tipos";
 
-interface LinhaAdicional { id: string; nome: string; preco_centavos: number }
+interface LinhaAdicional { id: string; nome: string; preco_centavos: number; grupo?: string | null }
 
 export interface LinhaProduto {
   id: string; category_id: string; nome: string; descricao: string | null;
@@ -18,7 +18,7 @@ interface RespostaConta {
   }[];
 }
 
-const mapearAdicional = (a: LinhaAdicional): Adicional => ({ id: a.id, nome: a.nome, precoCentavos: a.preco_centavos });
+const mapearAdicional = (a: LinhaAdicional): Adicional => ({ id: a.id, nome: a.nome, precoCentavos: a.preco_centavos, ...(a.grupo && { grupo: a.grupo }) });
 
 export function mapearProduto(l: LinhaProduto): Produto {
   return {

@@ -1,4 +1,5 @@
 import { validarNomeCliente } from "@/domain/cliente";
+import { faltaEscolher } from "@/domain/combo";
 import { statusInicialPedido } from "@/domain/pedido";
 import type { ItemConta } from "@/domain/tipos";
 import { contaCompleta, criarEstado, SLUG_DEMO, type Estado, type Pessoa } from "./estado-memoria";
@@ -18,6 +19,7 @@ function montarItem(estado: Estado, item: ItemPedido, pessoa: Pessoa): ItemConta
     if (!a) throw new Error("Adicional inválido.");
     return a;
   });
+  if (faltaEscolher(produto.adicionais ?? [], item.adicionais).length) throw new Error("Escolha uma opção em cada grupo do combo.");
   return {
     guestId: pessoa.guestId, nomeCliente: pessoa.nome, produtoId: produto.id, nome: produto.nome,
     precoCentavos: produto.precoCentavos, qtd: item.qtd, adicionais, obs: item.obs?.trim().slice(0, 140) || undefined,
