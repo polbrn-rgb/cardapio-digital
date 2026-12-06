@@ -36,7 +36,7 @@ export interface Estado {
 }
 
 export const SLUG_DEMO = "demo";
-export const MESAS_DEMO = 70; // na memória, mais mesas para os testes E2E não se cruzarem
+export const MESAS_DEMO = 80; // na memória, mais mesas para os testes E2E não se cruzarem
 export const ID_RESTAURANTE_DEMO = "r-demo";
 export const EU_DEMO = { userId: "u-equipe", email: "equipe@demo.local" };
 

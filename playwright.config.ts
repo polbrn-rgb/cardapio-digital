@@ -10,10 +10,12 @@ export default defineConfig({
   reporter: process.env.CI ? "github" : "list",
   // Restaurante brasileiro: o navegador dos testes fala português (o teste de idiomas troca isso).
   use: { baseURL: `http://localhost:${PORT}`, trace: "off", locale: "pt-BR" },
-  // Mobile primeiro: os fluxos rodam em telas de celular.
+  // Mobile primeiro: os fluxos rodam em telas de celular; o computador tem os testes de layout próprios.
   projects: [
-    { name: "android", use: { ...devices["Pixel 7"] } },
-    { name: "iphone", use: { ...devices["iPhone SE"], browserName: "chromium" } },
+    { name: "android", use: { ...devices["Pixel 7"] }, testIgnore: "**/desktop.spec.ts" },
+    { name: "iphone", use: { ...devices["iPhone SE"], browserName: "chromium" }, testIgnore: "**/desktop.spec.ts" },
+    // Computador do balcão e da cozinha: só os testes de layout de computador (desktop.spec.ts).
+    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1366, height: 768 } }, testMatch: "**/desktop.spec.ts" },
   ],
   webServer: {
     command: `npm run build && npm run start -- -p ${PORT}`,

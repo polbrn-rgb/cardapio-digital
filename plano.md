@@ -141,6 +141,15 @@ Produto **comercial** (vendido a restaurantes): o visual precisa ser profissiona
   - desconto e cancelamento de item, com motivo;
   - impressora de rede (IP, porta 9100), que precisa de um programa ponte no computador do restaurante.
 
+### Telas no computador e no celular
+- **Regra:** as telas da equipe funcionam de 320 px a 1920 px. O ponto de virada para o layout de computador é `lg` (1024 px, `useTelaGrande`).
+- **Caixa:** no computador, a lista de mesas fica à esquerda e a conta, o fechamento e a impressora ficam num painel à direita. No celular, abrem numa gaveta.
+- **Garçom:** três colunas (chamados, confirmações e mesas abertas).
+- **Admin:** abas com tamanho próprio e categorias do cardápio em duas colunas.
+- **Plataforma:** lista de restaurantes e "novo restaurante" lado a lado.
+- **Janelas** (editar produto e outras): centralizadas no computador e subindo de baixo no celular.
+- **Testes:** `tests/e2e/desktop.spec.ts` (projeto `desktop`, 1366×768) confere o layout, a rolagem lateral de 320 a 1920 px e a acessibilidade. Os outros testes rodam nos projetos de celular.
+
 ## 7. Hospedagem
 - **Desenvolvimento e demonstrações:** Vercel Hobby (grátis).
 - **Primeiro restaurante pagante:** Vercel Pro (US$ 20/mês). A alternativa gratuita com uso comercial permitido é a Cloudflare.

@@ -36,30 +36,35 @@ export function PainelAdmin({ slug, inicial }: { slug: string; inicial: DadosAdm
   return (
     <div className="min-h-dvh">
       <header className="sticky top-0 z-10 bg-fundo/95 backdrop-blur">
-        <div className="flex items-center gap-2 px-4 pt-3">
+        <div className="mx-auto flex max-w-5xl items-center gap-2 px-4 pt-3">
           <div className="flex min-w-0 flex-1 flex-col">
             <span className="text-xs font-semibold tracking-wide text-texto-suave uppercase">Administração</span>
             <h1 className="truncate text-xl font-extrabold tracking-tight">{dados.marca.nome}</h1>
           </div>
           <button type="button" onClick={() => sairDaEquipe()} className="h-10 rounded-controle px-2 text-sm font-semibold text-texto-suave">Sair</button>
         </div>
-        <nav role="tablist" aria-label="Seções do admin" className="flex gap-1 px-4 py-2">
+        <nav role="tablist" aria-label="Seções do admin" className="mx-auto flex max-w-5xl gap-1 px-4 py-2">
           {(Object.keys(ABAS) as Aba[]).map((a) => (
             <button key={a} type="button" role="tab" aria-selected={a === aba} onClick={() => setAba(a)}
-              className={`min-h-11 flex-1 rounded-controle px-1 text-sm font-semibold ${a === aba ? "bg-escuro font-bold text-sobre-escuro" : "bg-superficie"}`}>
+              className={`min-h-11 flex-1 rounded-controle px-1 text-sm font-semibold md:flex-none md:px-8 ${a === aba ? "bg-escuro font-bold text-sobre-escuro" : "bg-superficie"}`}>
               {ABAS[a]}
             </button>
           ))}
         </nav>
       </header>
-      <main role="tabpanel" aria-label={ABAS[aba]} className="mx-auto max-w-xl px-4 pt-3 pb-16">
+      <main role="tabpanel" aria-label={ABAS[aba]} className="mx-auto max-w-xl px-4 pt-3 pb-16 lg:max-w-5xl">
         {aba === "cardapio" && <AbaCardapio {...props} />}
-        {aba === "marca" && <AbaMarca {...props} />}
-        {aba === "mesas" && <AbaMesas {...props} />}
-        {aba === "equipe" && <AbaEquipe {...props} />}
+        {aba !== "cardapio" && (
+          <div className="mx-auto max-w-xl">
+            {aba === "marca" && <AbaMarca {...props} />}
+            {aba === "mesas" && <AbaMesas {...props} />}
+            {aba === "equipe" && <AbaEquipe {...props} />}
+          </div>
+        )}
         <nav aria-label="Outras telas" className="mt-10 flex flex-wrap gap-2 border-t border-superficie pt-4 text-sm font-semibold">
           <Link href={`/r/${slug}/cozinha`} className={botaoSecundario + " flex items-center"}>Cozinha</Link>
           <Link href={`/r/${slug}/garcom`} className={botaoSecundario + " flex items-center"}>Garçom</Link>
+          <Link href={`/r/${slug}/caixa`} className={botaoSecundario + " flex items-center"}>Caixa</Link>
           <a href={`/r/${slug}/mesa/1`} target="_blank" rel="noopener" className={botaoSecundario + " flex items-center"}>Ver como cliente</a>
         </nav>
       </main>

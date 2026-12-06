@@ -64,7 +64,7 @@ export function PainelGarcom({ slug, inicial }: { slug: string; inicial: Dados }
         <Link href={`/r/${slug}/cozinha`} className="flex h-10 items-center rounded-controle px-3 text-sm font-semibold">Cozinha</Link>
         <button type="button" onClick={() => sairDaEquipe()} className="h-10 rounded-controle px-3 text-sm font-semibold text-texto-suave">Sair</button>
       </header>
-      <main inert={aberta !== null} className="mx-auto flex max-w-xl flex-col gap-7 px-4 pt-4 pb-10">
+      <main inert={aberta !== null} className="mx-auto flex max-w-xl flex-col gap-7 px-4 pt-4 pb-10 lg:grid lg:max-w-7xl lg:grid-cols-3 lg:items-start lg:gap-8 lg:px-6">
         <Secao titulo="Chamados" total={dados.painel.alertas.length} vazio="Nenhuma mesa chamando.">
           {dados.painel.alertas.map((a) => (
             <CartaoChamado key={a.id} alerta={a} agora={agora} onAtender={() => executar(atenderAlerta(a.id))} />
