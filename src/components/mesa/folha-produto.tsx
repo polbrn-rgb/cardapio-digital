@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { faltaEscolher, separarAdicionais, type GrupoEscolha } from "@/domain/combo";
 import { subtotalItem } from "@/domain/item";
-import { cobrarSabores, faltaSabor, saboresDe } from "@/domain/sabores";
+import { faltaSabor, saboresDe } from "@/domain/sabores";
+import { adicionaisDoItem, faltaSaborCombo, produtoLigado } from "@/domain/sabores-combo";
 import { formatarMoeda } from "@/domain/moeda";
 import { useTextos } from "@/i18n";
 import type { Adicional, ItemCarrinho, Produto } from "@/domain/tipos";
@@ -14,6 +15,8 @@ interface Props {
   produto: Produto;
   onAdicionar: (item: ItemCarrinho) => void;
   observacoes?: boolean;
+  /** Produtos do cardápio: a opção do combo que cita um produto com sabores pede o sabor dele. */
+  produtos?: Produto[];
 }
 
 const opcao = "flex min-h-12 items-center gap-3 rounded-controle bg-superficie px-4";
@@ -35,20 +38,34 @@ function Grupo({ grupo, escolhido, onEscolher }: { grupo: GrupoEscolha; escolhid
   );
 }
 
-/** Conteúdo da gaveta de um produto: escolhas do combo, adicionais, observação e quantidade. */
-export function FolhaProduto({ produto, onAdicionar, observacoes = true }: Props) {
+/** Sabores do produto ligado à opção escolhida do combo, logo abaixo do grupo. */
+function SaboresLigados({ produto, escolhidos, onMudar }: { produto: Produto; escolhidos: string[]; onMudar: (ids: string[]) => void }) {
+  const t = useTextos();
+  const sabores = saboresDe(produto.adicionais);
+  return (
+    <div className="-mt-3 border-l-2 border-destaque pl-3">
+      <EscolhaSabores titulo={`${t.sabor} · ${produto.nome}`} nome={`sabor-${produto.id}`} sabores={sabores} maximo={produto.maxSabores ?? 1}
+        escolhidos={escolhidos.filter((id) => sabores.some((s) => s.id === id))} onMudar={onMudar} />
+    </div>
+  );
+}
+
+/** Conteúdo da gaveta de um produto: escolhas do combo (com sabores), adicionais, observação e quantidade. */
+export function FolhaProduto({ produto, onAdicionar, observacoes = true, produtos = [] }: Props) {
   const t = useTextos();
   const [qtd, setQtd] = useState(1);
   const [marcados, setMarcados] = useState<string[]>([]);
   const [escolhas, setEscolhas] = useState<Record<string, string>>({});
   const [sabores, setSabores] = useState<string[]>([]);
+  const [saboresCombo, setSaboresCombo] = useState<string[]>([]);
   const [obs, setObs] = useState("");
   const todos = produto.adicionais ?? [];
   const { grupos, extras } = separarAdicionais(todos);
-  const ids = [...sabores, ...Object.values(escolhas), ...marcados];
-  const faltam = [...(faltaSabor(produto, ids) ? [t.sabor] : []), ...faltaEscolher(todos, ids)];
+  const ids = [...sabores, ...Object.values(escolhas), ...marcados, ...saboresCombo];
+  const faltam = [...(faltaSabor(produto, ids) ? [t.sabor] : []), ...faltaEscolher(todos, ids),
+    ...faltaSaborCombo(produto, ids, produtos).map((nome) => `${t.sabor} · ${nome}`)];
   const item: ItemCarrinho = {
-    produtoId: produto.id, nome: produto.nome, precoCentavos: produto.precoCentavos, qtd, adicionais: cobrarSabores(todos.filter((a) => ids.includes(a.id))),
+    produtoId: produto.id, nome: produto.nome, precoCentavos: produto.precoCentavos, qtd, adicionais: adicionaisDoItem(produto, ids, produtos),
     ...(obs.trim() && { obs: obs.trim() }),
   };
   const alternar = (id: string) => setMarcados((m) => (m.includes(id) ? m.filter((x) => x !== id) : [...m, id]));
@@ -59,9 +76,16 @@ export function FolhaProduto({ produto, onAdicionar, observacoes = true }: Props
       {!!saboresDe(todos).length && (
         <EscolhaSabores sabores={saboresDe(todos)} maximo={produto.maxSabores ?? 1} escolhidos={sabores} onMudar={setSabores} />
       )}
-      {grupos.map((g) => (
-        <Grupo key={g.nome} grupo={g} escolhido={escolhas[g.nome]} onEscolher={(id) => setEscolhas((e) => ({ ...e, [g.nome]: id }))} />
-      ))}
+      {grupos.map((g) => {
+        const ligado = escolhas[g.nome] ? produtoLigado(produto, escolhas[g.nome], produtos) : undefined;
+        const trocar = (novos: string[]) => setSaboresCombo((s) => [...s.filter((id) => !ligado?.adicionais?.some((a) => a.id === id)), ...novos]);
+        return (
+          <Fragment key={g.nome}>
+            <Grupo grupo={g} escolhido={escolhas[g.nome]} onEscolher={(id) => setEscolhas((e) => ({ ...e, [g.nome]: id }))} />
+            {ligado && <SaboresLigados produto={ligado} escolhidos={saboresCombo} onMudar={trocar} />}
+          </Fragment>
+        );
+      })}
       {!!extras.length && (
         <fieldset className="flex flex-col gap-1">
           <legend className="mb-1 font-bold">{t.adicionais}</legend>

@@ -67,4 +67,16 @@ describe("repositório em memória (mesmas regras do banco)", () => {
     const [item] = (await repo.verConta(leo)).itens;
     expect(item.adicionais.map((a) => [a.nome, a.precoCentavos, a.sabor])).toEqual([["Laranja", 0, true], ["Morango", 200, true]]);
   });
+
+  it("combo: a opção que cita um produto com sabores exige o sabor dele", async () => {
+    const zoe = { slug: "demo", mesa: 9, dispositivo: "cel-zoe-00001" };
+    await repo.abrirMesa(zoe, "Zoe");
+    const combo = (adicionais: string[]) => repo.fazerPedido(zoe, [{ produtoId: "11", qtd: 1, adicionais }]);
+    await expect(combo(["11-onion", "11-natural"])).rejects.toThrow("Escolha o sabor.");
+    await expect(combo(["11-onion", "11-natural", "12-maracuja"])).rejects.toThrow("Escolha o sabor.");
+    await expect(combo(["11-onion", "11-limonada", "12-morango"])).rejects.toThrow("Adicional inválido.");
+    await combo(["11-onion", "11-natural", "12-morango"]);
+    const [item] = (await repo.verConta(zoe)).itens;
+    expect(item.adicionais.map((a) => [a.nome, a.precoCentavos])).toEqual([["Onion rings", 0], ["Suco natural", 0], ["Morango", 200]]);
+  });
 });
