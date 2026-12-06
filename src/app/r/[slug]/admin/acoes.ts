@@ -17,7 +17,7 @@ const produtoValido = z.object({
 });
 const marcaValida = z.object({
   nome: z.string().min(1).max(60), tema: z.enum(["fresco", "bistro", "noite"]), corDestaque: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), logoUrl: urlImagem.optional(),
-  config: z.object({ taxaServico: z.number().min(0).max(30), observacoes: z.boolean() }),
+  config: z.object({ taxaServico: z.number().min(0).max(30), observacoes: z.boolean(), idiomas: z.array(z.enum(["pt", "en", "es"])).max(3) }),
 });
 const TIPOS_FOTO = ["image/webp", "image/jpeg", "image/png"];
 

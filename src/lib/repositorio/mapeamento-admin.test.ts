@@ -4,7 +4,7 @@ import { mapearDadosAdmin, produtoParaBanco } from "./mapeamento-admin";
 describe("mapearDadosAdmin", () => {
   it("converte a resposta de admin_dados", () => {
     const r = {
-      restaurante: { id: "r1", slug: "demo", nome: "Casa", tema: "noite", cor_destaque: null, logo_url: "https://x/logo.webp", config: { taxa_servico: 10, observacoes: false } },
+      restaurante: { id: "r1", slug: "demo", nome: "Casa", tema: "noite", cor_destaque: null, logo_url: "https://x/logo.webp", config: { taxa_servico: 10, observacoes: false, idiomas: ["es"] } },
       categorias: [{ id: "c1", nome: "Lanches" }],
       produtos: [{ id: "p1", category_id: "c1", nome: "Burger", descricao: null, preco_centavos: 3000, foto_url: null, ativo: false,
         adicionais: [{ id: "a1", nome: "Bacon", preco_centavos: 500 }] }],
@@ -13,7 +13,7 @@ describe("mapearDadosAdmin", () => {
     };
     expect(mapearDadosAdmin(r)).toEqual({
       restauranteId: "r1", slug: "demo",
-      marca: { nome: "Casa", tema: "noite", corDestaque: undefined, logoUrl: "https://x/logo.webp", config: { taxaServico: 10, observacoes: false } },
+      marca: { nome: "Casa", tema: "noite", corDestaque: undefined, logoUrl: "https://x/logo.webp", config: { taxaServico: 10, observacoes: false, idiomas: ["pt", "es"] } },
       categorias: [{ id: "c1", nome: "Lanches" }],
       produtos: [{ id: "p1", categoriaId: "c1", nome: "Burger", descricao: undefined, precoCentavos: 3000, fotoUrl: undefined, ativo: false,
         adicionais: [{ id: "a1", nome: "Bacon", precoCentavos: 500 }] }],
@@ -24,7 +24,7 @@ describe("mapearDadosAdmin", () => {
 
   it("usa padrões quando o config está incompleto", () => {
     const r = { restaurante: { id: "r", slug: "s", nome: "n", tema: "x", cor_destaque: "#112233", logo_url: null, config: {} }, categorias: [], produtos: [], mesas: 0, equipe: [] };
-    expect(mapearDadosAdmin(r).marca).toEqual({ nome: "n", tema: "fresco", corDestaque: "#112233", logoUrl: undefined, config: { taxaServico: 0, observacoes: true } });
+    expect(mapearDadosAdmin(r).marca).toEqual({ nome: "n", tema: "fresco", corDestaque: "#112233", logoUrl: undefined, config: { taxaServico: 0, observacoes: true, idiomas: ["pt"] } });
   });
 });
 

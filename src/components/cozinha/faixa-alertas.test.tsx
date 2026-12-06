@@ -28,7 +28,7 @@ describe("FaixaAlertas", () => {
   it("marca como atendido", async () => {
     const onAtender = vi.fn();
     render(<FaixaAlertas alertas={alertas} agora={agora} onAtender={onAtender} />);
-    await userEvent.click(screen.getByRole("button", { name: "Atender mesa 7 (Conta)" }));
+    await userEvent.click(screen.getByRole("button", { name: "Atendido: mesa 7 (Conta)" }));
     expect(onAtender).toHaveBeenCalledWith("a2");
   });
 });

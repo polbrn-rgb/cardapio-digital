@@ -4,8 +4,6 @@ export type TemaId = "fresco" | "bistro" | "noite";
 export interface EstiloCardapio {
   cartao: "grade" | "lista" | "vitrine";
   chips: "pilula" | "sublinhado" | "contorno";
-  /** Manchete do topo; {nome} vira o nome do cliente. A 2ª linha sai na cor de destaque. */
-  manchete: [string, string];
 }
 
 export interface Tema {

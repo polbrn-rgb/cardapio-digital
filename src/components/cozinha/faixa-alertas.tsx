@@ -22,7 +22,7 @@ export function FaixaAlertas({ alertas, agora, onAtender }: Props) {
             <Icone width={16} height={16} />
             <span className="font-bold">Mesa {a.mesa}</span>
             <span className="opacity-80">{rotulo[a.tipo]} · {tempoDecorrido(a.criadoEm, agora)}</span>
-            <button type="button" onClick={() => onAtender(a.id)} aria-label={`Atender mesa ${a.mesa} (${rotulo[a.tipo]})`}
+            <button type="button" onClick={() => onAtender(a.id)} aria-label={`Atendido: mesa ${a.mesa} (${rotulo[a.tipo]})`}
               className="ml-1 h-9 rounded-full bg-sobre-escuro px-3 text-xs font-bold text-escuro">Atendido</button>
           </div>
         );

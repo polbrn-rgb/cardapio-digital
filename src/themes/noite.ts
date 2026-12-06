@@ -4,7 +4,7 @@ export const noite: Tema = {
   id: "noite",
   nome: "Noite",
   descricao: "Escuro e elegante, com fotos grandes. Bom para bares e jantares.",
-  estilo: { cartao: "vitrine", chips: "contorno", manchete: ["Carta da", "noite"] },
+  estilo: { cartao: "vitrine", chips: "contorno" },
   fontes: { corpo: "var(--f-manrope)", titulo: "var(--f-cormorant)" },
   cores: {
     fundo: "#121110",

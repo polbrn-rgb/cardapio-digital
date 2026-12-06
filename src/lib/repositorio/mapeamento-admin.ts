@@ -1,10 +1,11 @@
 import { mapearProduto, type LinhaProduto } from "./mapeamento";
+import { idiomasValidos } from "@/domain/idioma";
 import { temaPorId } from "@/themes";
 import type { DadosAdmin, Papel, ProdutoEditado } from "./tipos-admin";
 
 interface RespostaAdmin {
   restaurante: { id: string; slug: string; nome: string; tema: string; cor_destaque: string | null; logo_url: string | null;
-    config: { taxa_servico?: number; observacoes?: boolean } };
+    config: { taxa_servico?: number; observacoes?: boolean; idiomas?: string[] } };
   categorias: { id: string; nome: string }[];
   produtos: (Omit<LinhaProduto, "addons"> & { adicionais: LinhaProduto["addons"] })[];
   mesas: number;
@@ -17,7 +18,7 @@ export function mapearDadosAdmin(r: RespostaAdmin): DadosAdmin {
     restauranteId: rest.id, slug: rest.slug,
     marca: {
       nome: rest.nome, tema: temaPorId(rest.tema).id, corDestaque: rest.cor_destaque ?? undefined, logoUrl: rest.logo_url ?? undefined,
-      config: { taxaServico: Number(rest.config.taxa_servico ?? 0), observacoes: rest.config.observacoes ?? true },
+      config: { taxaServico: Number(rest.config.taxa_servico ?? 0), observacoes: rest.config.observacoes ?? true, idiomas: idiomasValidos(rest.config.idiomas) },
     },
     categorias: r.categorias,
     produtos: r.produtos.map(({ adicionais, ...p }) => mapearProduto({ ...p, addons: adicionais })),

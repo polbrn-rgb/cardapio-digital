@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { ProvedorIdioma } from "@/i18n";
 import { TelaNome } from "./tela-nome";
 
 describe("TelaNome", () => {
@@ -36,5 +37,14 @@ describe("TelaNome", () => {
   it("só libera o botão quando o app terminou de carregar", () => {
     render(<TelaNome restaurante="R" mesa={1} pronto={false} onEntrar={vi.fn()} />);
     expect(screen.getByRole("button", { name: /carregando/i })).toBeDisabled();
+  });
+});
+
+describe("TelaNome em outro idioma", () => {
+  it("mostra textos e erros no idioma do cliente", async () => {
+    render(<ProvedorIdioma idioma="en"><TelaNome restaurante="R" mesa={4} pronto onEntrar={vi.fn()} /></ProvedorIdioma>);
+    expect(screen.getByText("Table 4")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "See the menu" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Type your name.");
   });
 });

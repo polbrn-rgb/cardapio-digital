@@ -1,4 +1,7 @@
+"use client";
+
 import type { Categoria } from "@/domain/tipos";
+import { useTextos } from "@/i18n";
 import type { EstiloCardapio } from "@/themes/tema";
 
 const ESTILOS = {
@@ -16,8 +19,9 @@ interface Props {
 
 export function ChipsCategorias({ categorias, ativa, onSelecionar, variante = "pilula" }: Props) {
   const e = ESTILOS[variante];
+  const t = useTextos();
   return (
-    <nav aria-label="Categorias" className={`-mx-5 flex overflow-x-auto px-5 [scrollbar-width:none] ${e.nav}`}>
+    <nav aria-label={t.categorias} className={`-mx-5 flex overflow-x-auto px-5 [scrollbar-width:none] ${e.nav}`}>
       {categorias.map((c) => {
         const selecionada = c.id === ativa;
         return (

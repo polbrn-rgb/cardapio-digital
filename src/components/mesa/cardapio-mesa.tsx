@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { filtrarProdutos } from "@/domain/filtro";
 import type { Produto } from "@/domain/tipos";
 import type { Cardapio } from "@/lib/repositorio/tipos";
 import { CabecalhoMesa } from "../ui/cabecalho-mesa";
 import { CampoBusca } from "../ui/campo-busca";
+import { useTextos } from "@/i18n";
 import { temaPorId } from "@/themes";
 import type { EstiloCardapio } from "@/themes/tema";
 import { CardProduto, containerCartoes } from "../ui/card-produto";
@@ -23,31 +24,34 @@ interface Props {
   onAbrirProduto: (p: Produto) => void;
   onAdicionarRapido: (p: Produto) => void;
   onChamarGarcom: () => void;
+  /** Fica no cabeçalho (ex.: seletor de idioma). */
+  extra?: ReactNode;
 }
 
-export function CardapioMesa({ cardapio, cliente, onAbrirProduto, onAdicionarRapido, onChamarGarcom }: Props) {
+export function CardapioMesa({ cardapio, cliente, onAbrirProduto, onAdicionarRapido, onChamarGarcom, extra }: Props) {
+  const t = useTextos();
   const { categorias, produtos, restaurante, mesa } = cardapio;
   const [categoria, setCategoria] = useState(categorias[0]?.id ?? "");
   const [busca, setBusca] = useState("");
   const lista = filtrarProdutos(produtos, { categoriaId: categoria, busca });
-  const { estilo } = temaPorId(restaurante.tema);
-  const [linha1, linha2] = estilo.manchete;
-  const titulo = busca.trim() ? "Resultados" : categorias.find((c) => c.id === categoria)?.nome;
+  const { id, estilo } = temaPorId(restaurante.tema);
+  const [linha1, linha2] = t.manchete[id];
+  const titulo = busca.trim() ? t.resultados : categorias.find((c) => c.id === categoria)?.nome;
 
   return (
     <main className="mx-auto flex w-full max-w-xl flex-col gap-4 px-5 pt-5 pb-32">
-      <CabecalhoMesa restaurante={restaurante.nome} logoUrl={restaurante.logoUrl} mesa={mesa} cliente={cliente} onChamarGarcom={onChamarGarcom} />
+      <CabecalhoMesa restaurante={restaurante.nome} logoUrl={restaurante.logoUrl} mesa={mesa} cliente={cliente} onChamarGarcom={onChamarGarcom} extra={extra} />
       <h1 className={`mt-1 font-titulo leading-tight ${MANCHETE[estilo.cartao]}`}>
         {linha1.replace("{nome}", cliente)}<br /><span className={estilo.cartao === "grade" ? "" : "text-destaque"}>{linha2}</span>
       </h1>
-      <CampoBusca valor={busca} onMudar={setBusca} placeholder="Hambúrguer, suco, sobremesa…" />
+      <CampoBusca valor={busca} onMudar={setBusca} placeholder={t.buscaExemplo} />
       <ChipsCategorias variante={estilo.chips} categorias={categorias} ativa={categoria} onSelecionar={(id) => { setCategoria(id); setBusca(""); }} />
       <section className="mt-2" aria-live="polite">
         <div className="mb-3.5 flex items-baseline justify-between">
           <h2 className="font-titulo text-[21px] font-bold tracking-tight">{titulo}</h2>
-          <span className="text-[13px] text-texto-suave">{lista.length} opções</span>
+          <span className="text-[13px] text-texto-suave">{t.opcoes(lista.length)}</span>
         </div>
-        {lista.length === 0 && <p className="py-10 text-center text-texto-suave">Nada encontrado.</p>}
+        {lista.length === 0 && <p className="py-10 text-center text-texto-suave">{t.nadaEncontrado}</p>}
         <div className={containerCartoes[estilo.cartao]}>
           {lista.map((p) => (
             <CardProduto key={p.id} variante={estilo.cartao} nome={p.nome} descricao={p.descricao} precoCentavos={p.precoCentavos} fotoUrl={p.fotoUrl}

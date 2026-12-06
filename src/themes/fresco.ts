@@ -4,7 +4,7 @@ export const fresco: Tema = {
   id: "fresco",
   nome: "Fresco",
   descricao: "Claro e direto, com fotos em grade. Bom para lanchonetes e cafés.",
-  estilo: { cartao: "grade", chips: "pilula", manchete: ["Peça direto", "da sua mesa."] },
+  estilo: { cartao: "grade", chips: "pilula" },
   fontes: { corpo: "var(--f-jakarta)", titulo: "var(--f-jakarta)" },
   cores: {
     fundo: "#FFFFFF",

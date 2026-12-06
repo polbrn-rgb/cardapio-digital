@@ -1,4 +1,5 @@
 import type { Categoria, Produto, ProdutoEditado } from "@/domain/tipos";
+import type { Idioma } from "@/domain/idioma";
 import type { TemaId } from "@/themes/tema";
 
 export type { AdicionalEditado, ProdutoEditado } from "@/domain/tipos";
@@ -8,6 +9,7 @@ export type Papel = "admin" | "cozinha" | "garcom";
 export interface ConfigRestaurante {
   taxaServico: number;
   observacoes: boolean;
+  idiomas: Idioma[];
 }
 
 export interface Marca {

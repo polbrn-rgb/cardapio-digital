@@ -15,13 +15,13 @@ type Aberta = { tipo: "produto"; produto?: Produto; categoriaId: string } | { ti
 
 function LinhaProduto({ produto, onAbrir }: { produto: Produto; onAbrir: () => void }) {
   return (
-    <button type="button" onClick={onAbrir} aria-label={`Editar ${produto.nome}`}
+    <button type="button" onClick={onAbrir}
       className="flex min-h-16 w-full items-center gap-3 py-2 text-left transition-colors active:bg-superficie">
       <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-controle bg-superficie text-placeholder">
         {/* eslint-disable-next-line @next/next/no-img-element -- miniatura de foto já comprimida */}
         {produto.fotoUrl ? <img src={produto.fotoUrl} alt="" className="size-full object-cover" /> : <IconePrato width={20} height={20} />}
       </span>
-      <span className="min-w-0 flex-1 truncate font-semibold">{produto.nome}</span>
+      <span className="min-w-0 flex-1 truncate font-semibold"><span className="sr-only">Editar </span>{produto.nome}</span>
       {!produto.ativo && <span className="rounded-full bg-superficie px-2 py-1 text-xs font-bold text-texto-suave">Esgotado</span>}
       <span className="font-bold tabular-nums">{formatarMoeda(produto.precoCentavos)}</span>
     </button>

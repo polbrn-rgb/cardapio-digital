@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import type { DadosAdmin } from "@/lib/repositorio/tipos-admin";
 import { sairDaEquipe } from "@/app/equipe/acoes";
 import { Aviso } from "../ui/aviso";
+import { useAviso } from "../ui/use-aviso";
 import { AbaCardapio } from "./aba-cardapio";
 import { AbaEquipe } from "./aba-equipe";
 import { AbaMarca } from "./aba-marca";
@@ -18,14 +19,7 @@ type Aba = keyof typeof ABAS;
 export function PainelAdmin({ slug, inicial }: { slug: string; inicial: DadosAdmin }) {
   const [dados, setDados] = useState(inicial);
   const [aba, setAba] = useState<Aba>("cardapio");
-  const [aviso, setAviso] = useState<string | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-
-  const avisar = useCallback((mensagem: string) => {
-    clearTimeout(timer.current);
-    setAviso(mensagem);
-    timer.current = setTimeout(() => setAviso(null), 3000);
-  }, []);
+  const [aviso, avisar] = useAviso();
 
   const aplicar: Aplicar = useCallback(async (acao, sucesso) => {
     const r = await acao;

@@ -68,6 +68,8 @@ begin
   if public.admin_dados('teste-admin')->'restaurante'->>'tema' <> 'noite' then raise exception 'FALHOU: tema mantido'; end if;
   begin perform public.salvar_restaurante('teste-admin', '{"nome":"X","config":{"taxa_servico":1},"tema":"neon"}'); raise exception 'FALHOU: tema inválido';
   exception when others then if sqlerrm like 'FALHOU%' then raise; end if; end;
+  perform public.salvar_restaurante('teste-admin', '{"nome":"Bistrô X","config":{"taxa_servico":12,"idiomas":["es","xx","en","es"]}}');
+  if public.admin_dados('teste-admin')->'restaurante'->'config'->'idiomas' <> '["pt","en","es"]'::jsonb then raise exception 'FALHOU: idiomas'; end if;
   perform public.salvar_restaurante('teste-admin', '{"nome":"Bistrô X","cor_destaque":"#1F6F5C","config":{"taxa_servico":12,"observacoes":false}}');
   d := public.admin_dados('teste-admin')->'restaurante';
   if d->>'nome' <> 'Bistrô X' or d->>'cor_destaque' <> '#1F6F5C' or (d->'config'->>'taxa_servico')::int <> 12 then raise exception 'FALHOU: marca: %', d; end if;

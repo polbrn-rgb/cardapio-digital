@@ -1,4 +1,7 @@
+"use client";
+
 import Image from "next/image";
+import { useTextos } from "@/i18n";
 import { formatarMoeda } from "@/domain/moeda";
 import type { EstiloCardapio } from "@/themes/tema";
 import { IconeMais, IconePrato } from "../icones";
@@ -14,8 +17,9 @@ interface Props {
 }
 
 function Foto({ nome, fotoUrl, sizes, onAbrir, className }: Pick<Props, "nome" | "fotoUrl" | "onAbrir"> & { sizes: string; className: string }) {
+  const t = useTextos();
   return (
-    <button type="button" aria-label={`Ver ${nome}`} onClick={onAbrir}
+    <button type="button" aria-label={t.ver(nome)} onClick={onAbrir}
       className={`relative flex items-center justify-center overflow-hidden bg-superficie text-placeholder transition-transform active:scale-[0.98] ${className}`}>
       {fotoUrl ? <Image src={fotoUrl} alt={nome} fill sizes={sizes} className="object-cover" /> : <IconePrato width={34} height={34} />}
     </button>
@@ -23,8 +27,9 @@ function Foto({ nome, fotoUrl, sizes, onAbrir, className }: Pick<Props, "nome" |
 }
 
 function BotaoMais({ nome, onAdicionar, className }: Pick<Props, "nome" | "onAdicionar"> & { className: string }) {
+  const t = useTextos();
   return (
-    <button type="button" aria-label={`Adicionar ${nome}`} onClick={onAdicionar}
+    <button type="button" aria-label={t.adicionarItem(nome)} onClick={onAdicionar}
       className={`flex size-11 shrink-0 items-center justify-center transition-transform active:scale-90 ${className}`}>
       <IconeMais width={18} height={18} />
     </button>

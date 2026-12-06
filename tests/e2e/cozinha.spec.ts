@@ -64,7 +64,7 @@ test("chamado de garçom aparece na faixa e sai ao atender", async ({ page, brow
   await cliente.getByRole("button", { name: "Chamar garçom" }).click();
 
   const faixa = page.getByRole("region", { name: "Chamados das mesas" });
-  const atender = faixa.getByRole("button", { name: `Atender mesa ${mesa} (Garçom)` });
+  const atender = faixa.getByRole("button", { name: `Atendido: mesa ${mesa} (Garçom)` });
   await expect(atender).toBeVisible({ timeout: 10_000 });
   await atender.click();
   await expect(atender).toBeHidden();

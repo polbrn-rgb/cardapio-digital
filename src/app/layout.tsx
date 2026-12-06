@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { CSSProperties } from "react";
 import { Cormorant_Garamond, Fraunces, Inter, Manrope, Plus_Jakarta_Sans } from "next/font/google";
+import { RegistrarSW } from "@/components/registrar-sw";
 import { fresco } from "@/themes/fresco";
 import { temaParaCssVars } from "@/themes/tema";
 import "./globals.css";
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="pt-BR" className={`${fontes} h-full antialiased`}>
       <body className="flex min-h-full flex-col" style={temaParaCssVars(fresco) as CSSProperties}>
         {children}
+        <RegistrarSW />
       </body>
     </html>
   );

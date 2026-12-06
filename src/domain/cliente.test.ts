@@ -7,7 +7,7 @@ describe("validarNomeCliente", () => {
   });
 
   it("recusa nome vazio", () => {
-    expect(validarNomeCliente("   ")).toEqual({ ok: false, erro: "Digite seu nome." });
+    expect(validarNomeCliente("   ")).toEqual({ ok: false, erro: "Digite seu nome.", codigo: "vazio" });
   });
 
   it("recusa nome com menos de 2 letras", () => {

@@ -19,7 +19,7 @@ export function criarAdminSupabase(db: SupabaseClient): RepositorioAdmin {
     excluirProduto: async (id) => { await rpc("excluir_produto", { p_id: id }); },
     salvarMarca: async (slug, m) => {
       const p = { nome: m.nome, tema: m.tema, cor_destaque: m.corDestaque ?? "", logo_url: m.logoUrl ?? "",
-        config: { taxa_servico: m.config.taxaServico, observacoes: m.config.observacoes } };
+        config: { taxa_servico: m.config.taxaServico, observacoes: m.config.observacoes, idiomas: m.config.idiomas } };
       await rpc("salvar_restaurante", { p_slug: slug, p });
     },
     definirMesas: async (slug, total) => { await rpc("definir_mesas", { p_slug: slug, p_total: total }); },

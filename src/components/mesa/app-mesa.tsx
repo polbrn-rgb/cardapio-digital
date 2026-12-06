@@ -4,8 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 import { adicionarItem, alterarQuantidade, contarItens, totalCarrinho } from "@/domain/carrinho";
 import type { ItemCarrinho, Produto } from "@/domain/tipos";
 import type { Cardapio, ContaMesa } from "@/lib/repositorio/tipos";
+import { ProvedorIdioma, TEXTOS, useIdioma } from "@/i18n";
 import { buscarConta, criarAlerta, enviarPedido, entrarNaMesa } from "@/app/r/[slug]/mesa/[n]/acoes";
 import { Aviso } from "../ui/aviso";
+import { useAviso } from "../ui/use-aviso";
 import { BarraPedido } from "../ui/barra-pedido";
 import { CarregandoLista } from "../ui/carregando-lista";
 import { Folha } from "../ui/folha";
@@ -13,6 +15,7 @@ import { CardapioMesa } from "./cardapio-mesa";
 import { FolhaCarrinho } from "./folha-carrinho";
 import { FolhaConta } from "./folha-conta";
 import { FolhaProduto } from "./folha-produto";
+import { SeletorIdioma } from "./seletor-idioma";
 import { TelaNome } from "./tela-nome";
 import { chaveNome, useDispositivo } from "./use-dispositivo";
 
@@ -27,14 +30,20 @@ export function AppMesa({ cardapio }: { cardapio: Cardapio }) {
   const [cliente, setCliente] = useState<string | null>(null);
   const [carrinho, setCarrinho] = useState<ItemCarrinho[]>([]);
   const [gaveta, setGaveta] = useState<Gaveta>(null);
-  const [aviso, setAviso] = useState<string | null>(null);
+  const [aviso, avisar] = useAviso();
   const [enviando, setEnviando] = useState(false);
+  const oferecidos = cardapio.restaurante.idiomas;
+  const [idioma, trocarIdioma] = useIdioma(oferecidos);
+  const t = TEXTOS[idioma];
+  const seletor = <SeletorIdioma oferecidos={oferecidos} atual={idioma} onTrocar={trocarIdioma} />;
+  const comIdioma = (conteudo: React.ReactNode) => (
+    <ProvedorIdioma idioma={idioma}><div lang={idioma === "pt" ? "pt-BR" : idioma}>{conteudo}</div></ProvedorIdioma>
+  );
   const fechar = useCallback(() => setGaveta(null), []);
 
-  const avisar = (msg: string) => { setAviso(msg); setTimeout(() => setAviso(null), 3000); };
 
   async function entrar(nome: string) {
-    if (!acesso) return "Aguarde um instante e tente de novo.";
+    if (!acesso) return t.aguarde;
     const r = await entrarNaMesa(acesso, nome);
     if (!r.ok) return r.erro;
     localStorage.setItem(chaveNome(slug, cardapio.mesa), nome);
@@ -51,13 +60,13 @@ export function AppMesa({ cardapio }: { cardapio: Cardapio }) {
   }, [dispositivo, slug, cardapio.mesa]);
 
   if (!cliente || !acesso) {
-    return <TelaNome restaurante={cardapio.restaurante.nome} mesa={cardapio.mesa} pronto={!!acesso} onEntrar={entrar} />;
+    return comIdioma(<TelaNome restaurante={cardapio.restaurante.nome} mesa={cardapio.mesa} pronto={!!acesso} onEntrar={entrar} extra={seletor} />);
   }
 
   const adicionar = (item: ItemCarrinho) => {
     setCarrinho((c) => adicionarItem(c, item));
     setGaveta(null);
-    avisar(`${item.nome} no pedido`);
+    avisar(t.noPedido(item.nome));
   };
 
   async function enviar() {
@@ -67,7 +76,7 @@ export function AppMesa({ cardapio }: { cardapio: Cardapio }) {
     if (!r.ok) return avisar(r.erro);
     setCarrinho([]);
     setGaveta(null);
-    avisar(r.dados === "realizado" ? "Pedido enviado para a cozinha!" : "Pedido enviado! O garçom vai confirmar.");
+    avisar(r.dados === "realizado" ? t.enviadoCozinha : t.enviadoConfirmar);
   }
 
   async function abrirConta() {
@@ -82,14 +91,14 @@ export function AppMesa({ cardapio }: { cardapio: Cardapio }) {
 
   async function alertar(tipo: "garcom" | "conta") {
     const r = await criarAlerta(acesso!, tipo);
-    avisar(!r.ok ? r.erro : tipo === "garcom" ? "Garçom chamado! Já vamos até você." : "Conta solicitada! Já vamos até você.");
+    avisar(!r.ok ? r.erro : tipo === "garcom" ? t.garcomChamado : t.contaSolicitada);
   }
 
-  return (
+  return comIdioma(
     <>
       <Aviso mensagem={aviso} />
       <div inert={gaveta !== null}>
-      <CardapioMesa cardapio={cardapio} cliente={cliente} onChamarGarcom={() => alertar("garcom")}
+      <CardapioMesa cardapio={cardapio} cliente={cliente} extra={seletor} onChamarGarcom={() => alertar("garcom")}
         onAbrirProduto={(produto) => setGaveta({ tipo: "produto", produto })} onAdicionarRapido={(p) => adicionar(paraItem(p))} />
       <BarraPedido quantidade={contarItens(carrinho)} totalCentavos={totalCarrinho(carrinho)}
         onVerPedido={() => setGaveta({ tipo: "carrinho" })} onVerConta={abrirConta} />
@@ -97,12 +106,12 @@ export function AppMesa({ cardapio }: { cardapio: Cardapio }) {
       <Folha aberta={gaveta?.tipo === "produto"} titulo={gaveta?.tipo === "produto" ? gaveta.produto.nome : ""} onFechar={fechar}>
         {gaveta?.tipo === "produto" && <FolhaProduto key={gaveta.produto.id} produto={gaveta.produto} onAdicionar={adicionar} observacoes={cardapio.restaurante.observacoes} />}
       </Folha>
-      <Folha aberta={gaveta?.tipo === "carrinho"} titulo="Seu pedido" onFechar={fechar}>
+      <Folha aberta={gaveta?.tipo === "carrinho"} titulo={t.seuPedido} onFechar={fechar}>
         <FolhaCarrinho itens={carrinho} enviando={enviando} onEnviar={enviar}
           onAlterarQtd={(chave, qtd) => setCarrinho((c) => alterarQuantidade(c, chave, qtd))} />
       </Folha>
-      <Folha aberta={gaveta?.tipo === "conta"} titulo="Conta da mesa" onFechar={fechar}>
-        {gaveta?.tipo === "conta" && !gaveta.conta && <CarregandoLista rotulo="Carregando conta" />}
+      <Folha aberta={gaveta?.tipo === "conta"} titulo={t.contaDaMesa} onFechar={fechar}>
+        {gaveta?.tipo === "conta" && !gaveta.conta && <CarregandoLista rotulo={t.carregandoConta} />}
         {gaveta?.tipo === "conta" && gaveta.conta && <FolhaConta conta={gaveta.conta} onPedirConta={() => { fechar(); alertar("conta"); }} />}
       </Folha>
     </>

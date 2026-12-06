@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
+import { useTextos } from "@/i18n";
 
 interface Props {
   aberta: boolean;
@@ -12,6 +13,7 @@ interface Props {
 
 /** Gaveta que sobe da parte de baixo da tela (bottom sheet). */
 export function Folha({ aberta, titulo, onFechar, children, rodape }: Props) {
+  const t = useTextos();
   useEffect(() => {
     if (!aberta) return;
     const aoTeclar = (e: KeyboardEvent) => e.key === "Escape" && onFechar();
@@ -31,7 +33,7 @@ export function Folha({ aberta, titulo, onFechar, children, rodape }: Props) {
         className="relative flex max-h-[90dvh] w-full max-w-xl animate-[subir_260ms_cubic-bezier(0.2,0.9,0.3,1)] flex-col rounded-t-[28px] bg-fundo">
         <header className="flex items-center justify-between px-5 pt-3 pb-2">
           <h2 className="text-lg font-extrabold tracking-tight">{titulo}</h2>
-          <button type="button" onClick={onFechar} aria-label="Fechar"
+          <button type="button" onClick={onFechar} aria-label={t.fechar}
             className="flex size-11 items-center justify-center rounded-full bg-superficie text-xl leading-none">×</button>
         </header>
         <div className="overflow-y-auto px-5 pb-4">{children}</div>

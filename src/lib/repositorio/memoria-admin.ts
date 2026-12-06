@@ -1,4 +1,5 @@
 import type { Produto } from "@/domain/tipos";
+import { idiomasValidos } from "@/domain/idioma";
 import { PRECO_MAXIMO } from "@/domain/preco";
 import { TEMAS } from "@/themes";
 import { EU_DEMO, ID_RESTAURANTE_DEMO, SLUG_DEMO, type Estado } from "./estado-memoria";
@@ -74,6 +75,7 @@ export function criarAdminMemoria(estado: Estado): RepositorioAdmin {
       exigir(marca.tema in TEMAS, "Layout inválido.");
       exigir(!marca.corDestaque || /^#[0-9a-f]{6}$/i.test(marca.corDestaque), "Cor inválida.");
       loja.marca = { ...structuredClone(marca), nome: marca.nome.trim() };
+      loja.marca.config.idiomas = idiomasValidos(marca.config.idiomas);
     },
     async definirMesas(slug, total) {
       doDemo(slug);

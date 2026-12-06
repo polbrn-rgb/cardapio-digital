@@ -69,15 +69,20 @@ Produto **comercial** (vendido a restaurantes): o visual precisa ser profissiona
 > Preços sempre em **centavos (inteiro)**, para evitar erros de arredondamento.
 
 ## 6. Fases (cada fase só termina com todos os testes verdes)
-- **Fase 0. Fundação:** Next.js, Tailwind, Vitest, Playwright, CI no GitHub Actions e deploy.
-- **Fase 1. Domínio puro (TDD):** carrinho, adicionais, conta por pessoa e por mesa, taxa de serviço e moeda.
-- **Fase 2. Design system:** tokens, tipografia, componentes base e o 1º tema.
-- **Fase 3. Cliente:** QR → nome → cardápio → carrinho → pedido → conta.
-- **Fase 4. Cozinha:** pedidos em tempo real, confirmação do 1º pedido e faixa de alertas.
-- **Fase 5. Garçom:** painel no celular e notificações.
-- **Fase 6. Admin:** marca, produtos, fotos, configurações e QR Codes.
-- **Fase 7. Temas:** 3 layouts e o modo apresentação.
-- **Fase 8. PWA + polimento:** instalação, idiomas, acessibilidade e performance (Lighthouse ≥ 90).
+- ✅ **Fase 0. Fundação:** Next.js, Tailwind, Vitest, Playwright, CI no GitHub Actions e deploy.
+- ✅ **Fase 1. Domínio puro (TDD):** carrinho, adicionais, conta por pessoa e por mesa, taxa de serviço e moeda.
+- ✅ **Fase 2. Design system:** tokens, tipografia, componentes base e o 1º tema.
+- ✅ **Fase 3. Cliente:** QR → nome → cardápio → carrinho → pedido → conta.
+- ✅ **Fase 4. Cozinha:** pedidos em tempo real, confirmação do 1º pedido e faixa de alertas.
+- ✅ **Fase 5. Garçom:** painel no celular e notificações.
+- ✅ **Fase 6. Admin:** marca, produtos, fotos, configurações e QR Codes.
+- ✅ **Fase 7. Temas:** 3 layouts e o modo apresentação.
+- ✅ **Fase 8. PWA + polimento:** instalação, idiomas, acessibilidade e performance (Lighthouse ≥ 90).
+
+### Observações da Fase 8
+- Idiomas: botões, avisos e textos do app mudam (PT/EN/ES). Nomes e descrições dos pratos ficam como o restaurante escreveu.
+- Lighthouse (celular, build de produção): performance 92–94, acessibilidade 100, boas práticas 100, SEO 100.
+- Acessibilidade é testada no E2E com axe (falha com problema grave ou crítico).
 
 ## 7. Hospedagem
 - **Desenvolvimento e demonstrações:** Vercel Hobby (grátis).

@@ -4,7 +4,7 @@ export const bistro: Tema = {
   id: "bistro",
   nome: "Bistrô",
   descricao: "Tons quentes e lista com descrição. Bom para restaurantes à la carte.",
-  estilo: { cartao: "lista", chips: "sublinhado", manchete: ["Olá, {nome}.", "O que vai ser hoje?"] },
+  estilo: { cartao: "lista", chips: "sublinhado" },
   fontes: { corpo: "var(--f-inter)", titulo: "var(--f-fraunces)" },
   cores: {
     fundo: "#F6F1EA",

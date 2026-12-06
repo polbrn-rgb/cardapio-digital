@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { idiomasValidos } from "@/domain/idioma";
 import { temaPorId } from "@/themes";
 import { mapearConta, mapearProduto, type LinhaProduto } from "./mapeamento";
 import type { Acesso, Repositorio } from "./tipos";
@@ -19,6 +20,7 @@ export function criarRepositorioSupabase(url: string, chavePublica: string): Rep
       const { data: r } = await db.from("restaurants").select("id, slug, nome, tema, cor_destaque, logo_url, config, tables!inner(numero)")
         .eq("slug", slug).eq("tables.numero", mesa).maybeSingle();
       if (!r) return null;
+      const config = (r.config ?? {}) as { observacoes?: boolean; idiomas?: string[] };
       const [cats, prods] = await Promise.all([
         db.from("categories").select("id, nome").eq("restaurant_id", r.id).order("ordem"),
         db.from("products").select("id, category_id, nome, descricao, preco_centavos, foto_url, ativo, addons(id, nome, preco_centavos)")
@@ -28,7 +30,7 @@ export function criarRepositorioSupabase(url: string, chavePublica: string): Rep
       return {
         restaurante: {
           slug: r.slug, nome: r.nome, corDestaque: r.cor_destaque ?? undefined, logoUrl: r.logo_url ?? undefined,
-          observacoes: (r.config as { observacoes?: boolean })?.observacoes ?? true, tema: temaPorId(r.tema).id,
+          observacoes: config.observacoes ?? true, tema: temaPorId(r.tema).id, idiomas: idiomasValidos(config.idiomas),
         },
         mesa,
         categorias: cats.data, produtos: (prods.data as LinhaProduto[]).map(mapearProduto),

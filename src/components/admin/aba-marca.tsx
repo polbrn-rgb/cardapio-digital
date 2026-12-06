@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { idiomasValidos, type Idioma } from "@/domain/idioma";
+import { NOMES_IDIOMA } from "@/i18n";
 import { temaPorId } from "@/themes";
 import { varsDaMarca } from "@/themes/tema";
 import { salvarMarca } from "@/app/r/[slug]/admin/acoes";
@@ -8,6 +10,8 @@ import { CampoFoto } from "./campo-foto";
 import { EscolherLayout } from "./escolher-layout";
 import { botaoPrincipal, campo, cartao, rotulo } from "./estilo";
 import type { PropsAba } from "./tipos";
+
+const alternar = (lista: Idioma[], i: Idioma, ligado: boolean) => idiomasValidos(ligado ? [...lista, i] : lista.filter((x) => x !== i));
 
 const CORES = ["#C2410C", "#B4532A", "#8C2F39", "#1F6F5C", "#5E6B3A", "#1D4ED8", "#6D28D9", "#141414"];
 
@@ -78,6 +82,17 @@ function FormMarca({ slug, dados, aplicar, avisar }: PropsAba) {
           onChange={(e) => mudar({ config: { ...marca.config, observacoes: e.target.checked } })} />
         <span className="flex flex-col">Observação nos itens<span className="text-sm font-normal text-texto-suave">Ex.: “sem cebola”</span></span>
       </label>
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-1 text-sm font-bold">Idiomas do cardápio</legend>
+        <p className="text-sm text-texto-suave">O português está sempre ligado. Os botões e avisos mudam de idioma; os nomes dos pratos ficam como você escreveu.</p>
+        {(["en", "es"] as const).map((i) => (
+          <label key={i} className="flex min-h-12 items-center gap-3 rounded-controle bg-superficie px-4 font-semibold">
+            <input type="checkbox" checked={marca.config.idiomas.includes(i)} className="size-5 accent-destaque"
+              onChange={(e) => mudar({ config: { ...marca.config, idiomas: alternar(marca.config.idiomas, i, e.target.checked) } })} />
+            {NOMES_IDIOMA[i]}
+          </label>
+        ))}
+      </fieldset>
       <button type="submit" className={botaoPrincipal}>Salvar</button>
     </form>
   );

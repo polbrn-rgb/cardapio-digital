@@ -8,7 +8,8 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? "github" : "list",
-  use: { baseURL: `http://localhost:${PORT}`, trace: "off" },
+  // Restaurante brasileiro: o navegador dos testes fala português (o teste de idiomas troca isso).
+  use: { baseURL: `http://localhost:${PORT}`, trace: "off", locale: "pt-BR" },
   // Mobile primeiro: os fluxos rodam em telas de celular.
   projects: [
     { name: "android", use: { ...devices["Pixel 7"] } },
