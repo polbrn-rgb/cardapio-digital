@@ -1,16 +1,10 @@
-import { headers } from "next/headers";
 import QRCode from "qrcode";
+import { origem } from "@/lib/origem";
 import { BotaoImprimir } from "@/components/admin/botao-imprimir";
 import { SemAcesso } from "@/components/equipe/sem-acesso";
 import { urlDaMesa } from "@/domain/mesas";
 import { acessoDaArea } from "@/lib/auth/acesso";
 import { repositorioAdmin } from "@/lib/auth/sessao";
-
-async function origem() {
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  return `${h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https")}://${host}`;
-}
 
 /** Folha para imprimir: um QR Code por mesa, que abre o cardápio já na mesa certa. */
 export default async function QrCodesPage({ params }: PageProps<"/r/[slug]/admin/qrcodes">) {

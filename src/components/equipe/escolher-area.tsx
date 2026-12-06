@@ -38,9 +38,12 @@ export function EscolherArea({ destinos, dono }: Props) {
       {!destinos.length && !dono && (
         <p className="text-texto-suave">Sua conta ainda não tem acesso a nenhuma área. Peça ao administrador do restaurante para liberar.</p>
       )}
-      <form action={sairDaEquipe} className="mt-auto">
-        <button type="submit" className="min-h-11 w-full rounded-controle text-sm font-semibold text-texto-suave">Sair</button>
-      </form>
+      <div className="mt-auto flex gap-2">
+        <Link href="/equipe/senha" className="flex min-h-11 flex-1 items-center justify-center rounded-controle text-sm font-semibold text-texto-suave">Trocar senha</Link>
+        <form action={sairDaEquipe} className="flex-1">
+          <button type="submit" className="min-h-11 w-full rounded-controle text-sm font-semibold text-texto-suave">Sair</button>
+        </form>
+      </div>
     </main>
   );
 }

@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { PRECO_MAXIMO } from "@/domain/preco";
 import { repositorioAdmin } from "@/lib/auth/sessao";
-import { garantirUsuario } from "@/lib/auth/usuarios";
+import { garantirUsuario, novaSenhaProvisoria } from "@/lib/auth/usuarios";
 import type { DadosAdmin, RepositorioAdmin } from "@/lib/repositorio/tipos-admin";
 import { executar, type Resultado } from "@/lib/resultado";
 
@@ -84,5 +84,14 @@ export async function enviarFoto(slug: string, formulario: FormData) {
     const repo = await repositorioAdmin();
     const { restauranteId } = await repo.dadosAdmin(slugValido.parse(slug));
     return repo.enviarFoto(restauranteId, foto);
+  });
+}
+
+/** Gera uma senha provisória nova para alguém da equipe que esqueceu a dele (mostrada uma vez ao admin). */
+export async function novaSenhaMembro(slug: string, userId: string) {
+  return executar(async () => {
+    const membro = (await (await repositorioAdmin()).dadosAdmin(slugValido.parse(slug))).equipe.find((m) => m.userId === id.parse(userId));
+    if (!membro || membro.papel !== "equipe") throw new Error("Sem permissão.");
+    return { email: membro.email, senha: await novaSenhaProvisoria(membro.userId, { soDeUmRestaurante: true }) };
   });
 }

@@ -1,11 +1,11 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { adicionarMembro } from "@/app/r/[slug]/admin/acoes";
+import { adicionarMembro, novaSenhaMembro } from "@/app/r/[slug]/admin/acoes";
 import type { DadosAdmin } from "@/lib/repositorio/tipos-admin";
 import { AbaEquipe } from "./aba-equipe";
 
-vi.mock("@/app/r/[slug]/admin/acoes", () => ({ adicionarMembro: vi.fn(), removerMembro: vi.fn() }));
+vi.mock("@/app/r/[slug]/admin/acoes", () => ({ adicionarMembro: vi.fn(), removerMembro: vi.fn(), novaSenhaMembro: vi.fn() }));
 
 const dados = {
   equipe: [
@@ -54,5 +54,16 @@ describe("AbaEquipe", () => {
     await userEvent.click(within(novo).getByRole("checkbox", { name: "Cozinha" }));
     await userEvent.click(screen.getByRole("button", { name: "Dar acesso" }));
     expect(adicionarMembro).toHaveBeenCalledWith("demo", "ana@x.com", ["garcom", "cozinha"]);
+  });
+
+  it("gera senha nova para quem esqueceu e mostra uma vez", async () => {
+    vi.mocked(novaSenhaMembro).mockResolvedValue({ ok: true, dados: { email: "ze@x.com", senha: "abc123xyz" } });
+    abrir();
+    const ze = screen.getByText("ze@x.com").closest("li")!;
+    await userEvent.click(within(ze).getByRole("button", { name: "Nova senha" }));
+    await userEvent.click(within(ze).getByRole("button", { name: "Gerar senha" }));
+    expect(novaSenhaMembro).toHaveBeenCalledWith("demo", "u2");
+    expect(screen.getByRole("status")).toHaveTextContent("Senha nova para ze@x.com");
+    expect(screen.getByText("abc123xyz")).toBeInTheDocument();
   });
 });

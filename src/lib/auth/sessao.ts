@@ -77,3 +77,40 @@ export async function repositorioPlataforma(): Promise<RepositorioPlataforma> {
   }
   return criarPlataformaSupabase(await clienteServidor());
 }
+
+/** Troca a senha de quem está logado e tira a marca de senha provisória. Devolve o erro, ou null. */
+export async function trocarSenha(nova: string): Promise<string | null> {
+  if (!usaSupabase) return (await usuarioAtual()) ? null : "Faça login."; // demo: a senha fixa não muda
+  const { error } = await (await clienteServidor()).auth.updateUser({ password: nova, data: { trocar_senha: false } });
+  if (!error) return null;
+  return error.code === "same_password" ? "Escolha uma senha diferente da atual." : "Não foi possível trocar a senha. Entre de novo e tente outra vez.";
+}
+
+/** Quem entrou com senha provisória precisa escolher a própria. */
+export async function precisaTrocarSenha(): Promise<boolean> {
+  if (!usaSupabase) return false;
+  const { data } = await (await clienteServidor()).auth.getUser();
+  return data.user?.user_metadata?.trocar_senha === true;
+}
+
+/** Manda o e-mail com o link de nova senha (volta para `voltarPara`). Não diz se o e-mail existe. */
+export async function pedirNovaSenha(email: string, voltarPara: string): Promise<void> {
+  if (!usaSupabase) return;
+  await (await clienteServidor()).auth.resetPasswordForEmail(email, { redirectTo: voltarPara });
+}
+
+/**
+ * Link do e-mail de recuperação: entra para a pessoa escolher a senha nova.
+ * `code`: e-mail padrão do Supabase (precisa abrir no mesmo navegador em que pediu).
+ * `tokenHash`: modelo de e-mail próprio (funciona em qualquer navegador; exige SMTP próprio no Supabase).
+ */
+export async function confirmarRecuperacao({ code, tokenHash }: { code?: string; tokenHash?: string }): Promise<boolean> {
+  if (!usaSupabase) {
+    if (tokenHash !== "demo" && code !== "demo") return false;
+    (await cookies()).set(COOKIE_DEMO, "1", { httpOnly: true, sameSite: "lax", path: "/" });
+    return true;
+  }
+  const auth = (await clienteServidor()).auth;
+  if (tokenHash) return !(await auth.verifyOtp({ token_hash: tokenHash, type: "recovery" })).error;
+  return Boolean(code) && !(await auth.exchangeCodeForSession(code!)).error;
+}

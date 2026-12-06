@@ -13,9 +13,10 @@ interface Props {
   hoje: string;
   onPagar: () => void;
   onBloquear: (bloquear: boolean) => void;
+  onNovaSenha: () => void;
 }
 
-export function CartaoRestaurante({ restaurante: r, hoje, onPagar, onBloquear }: Props) {
+export function CartaoRestaurante({ restaurante: r, hoje, onPagar, onBloquear, onNovaSenha }: Props) {
   const situacao = situacaoAssinatura(r.assinatura, hoje);
   return (
     <li aria-label={r.nome} className="flex flex-col gap-3 rounded-card bg-fundo p-4 shadow-[0_8px_24px_rgba(0,0,0,0.06)]">
@@ -32,6 +33,10 @@ export function CartaoRestaurante({ restaurante: r, hoje, onPagar, onBloquear }:
         <BotaoConfirmar rotulo={r.assinatura.bloqueado ? "Desbloquear" : "Bloquear"} confirmar="Confirmar"
           onConfirmar={() => onBloquear(!r.assinatura.bloqueado)} className={botao} />
       </div>
+      {r.adminEmail && (
+        <BotaoConfirmar rotulo="Nova senha do admin" confirmar="Gerar senha nova" onConfirmar={onNovaSenha}
+          className="min-h-11 rounded-controle text-sm font-semibold text-texto-suave" />
+      )}
     </li>
   );
 }
