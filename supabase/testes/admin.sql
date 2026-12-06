@@ -6,9 +6,9 @@ insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000e2', 'cozinha@teste.local'),
   ('00000000-0000-0000-0000-0000000000e3', 'novo@teste.local');
 insert into public.restaurants (id, slug, nome) values ('00000000-0000-0000-0000-0000000000a1', 'teste-admin', 'Teste');
-insert into public.members (restaurant_id, user_id, papel) values
-  ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000e1', 'admin'),
-  ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000e2', 'cozinha');
+insert into public.members (restaurant_id, user_id, papel, areas) values
+  ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000e1', 'admin', '{}'),
+  ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000e2', 'equipe', '{cozinha}');
 
 -- Cozinha (não admin) não pode editar o cardápio
 set local role authenticated;
@@ -83,9 +83,15 @@ begin
 
   -- equipe
   if jsonb_array_length(public.admin_dados('teste-admin')->'equipe') <> 2 then raise exception 'FALHOU: lista da equipe'; end if;
-  perform public.adicionar_membro('teste-admin', '00000000-0000-0000-0000-0000000000e2', 'garcom');
-  if (select papel from public.members where user_id = '00000000-0000-0000-0000-0000000000e2') <> 'garcom' then raise exception 'FALHOU: mudar papel'; end if;
-  begin perform public.adicionar_membro('teste-admin', '00000000-0000-0000-0000-0000000000e2', 'dono'); raise exception 'FALHOU: papel inválido';
+  perform public.adicionar_membro('teste-admin', '00000000-0000-0000-0000-0000000000e2', '{cozinha,garcom}');
+  if (select areas from public.members where user_id = '00000000-0000-0000-0000-0000000000e2') <> '{cozinha,garcom}' then raise exception 'FALHOU: mudar áreas'; end if;
+  begin perform public.adicionar_membro('teste-admin', '00000000-0000-0000-0000-0000000000e2', '{admin}'); raise exception 'FALHOU: área inválida';
+  exception when others then if sqlerrm like 'FALHOU%' then raise; end if; end;
+  begin perform public.adicionar_membro('teste-admin', '00000000-0000-0000-0000-0000000000e2', '{}'); raise exception 'FALHOU: sem área';
+  exception when others then if sqlerrm like 'FALHOU%' then raise; end if; end;
+  begin perform public.plataforma_restaurantes(); raise exception 'FALHOU: admin viu o painel do dono';
+  exception when others then if sqlerrm like 'FALHOU%' then raise; end if; end;
+  begin update public.restaurants set pago_ate = '2099-01-01' where slug = 'teste-admin'; raise exception 'FALHOU: admin mudou a própria mensalidade';
   exception when others then if sqlerrm like 'FALHOU%' then raise; end if; end;
   perform public.remover_membro('teste-admin', '00000000-0000-0000-0000-0000000000e2');
   if jsonb_array_length(public.admin_dados('teste-admin')->'equipe') <> 1 then raise exception 'FALHOU: remover membro'; end if;

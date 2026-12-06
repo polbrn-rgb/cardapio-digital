@@ -9,7 +9,8 @@ async function entrarNoAdmin(page: Page) {
   await page.getByLabel("E-mail").fill("equipe@demo.local");
   await page.getByLabel("Senha").fill("demo1234");
   await page.getByRole("button", { name: "Entrar" }).click();
-  await expect(page).toHaveURL(/\/r\/demo\/admin$/); // o admin cai direto no painel dele
+  await page.getByRole("link", { name: /Administrador/ }).click(); // depois do login, escolhe a área
+  await expect(page).toHaveURL(/\/r\/demo\/admin$/);
 }
 
 test("admin cria categoria e produto com foto; cliente vê; esgotado some do cardápio", async ({ page, browser }, info) => {
@@ -65,11 +66,16 @@ test("equipe: dá acesso com senha provisória e remove", async ({ page }, info)
   await page.getByRole("tab", { name: "Equipe" }).click();
   const aba = page.getByRole("tabpanel", { name: "Equipe" }); // a tela de login fica guardada (oculta) pelo Next
   await aba.getByLabel("E-mail").fill(email);
-  await aba.getByLabel("Função").selectOption("garcom");
+  await aba.getByRole("group", { name: "Áreas de novo acesso" }).getByText("Cozinha").click(); // garçom já vem marcado
   await page.getByRole("button", { name: "Dar acesso" }).click();
   await expect(page.getByText(`Conta criada para ${email}`)).toBeVisible();
   const linha = page.getByRole("listitem").filter({ hasText: email });
-  await expect(linha).toContainText("Garçom");
+  const areas = linha.getByRole("group", { name: `Áreas de ${email}` });
+  await expect(areas.getByRole("checkbox", { name: "Cozinha" })).toBeChecked();
+  await expect(areas.getByRole("checkbox", { name: "Garçom" })).toBeChecked();
+  await areas.getByText("Cozinha").click();
+  await expect(areas.getByRole("checkbox", { name: "Cozinha" })).not.toBeChecked();
+  await expect(page.getByText("Acesso atualizado.")).toBeVisible();
   await linha.getByRole("button", { name: "Remover" }).click();
   await linha.getByRole("button", { name: "Confirmar" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: email })).toHaveCount(0);

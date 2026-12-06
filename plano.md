@@ -78,11 +78,19 @@ Produto **comercial** (vendido a restaurantes): o visual precisa ser profissiona
 - ✅ **Fase 6. Admin:** marca, produtos, fotos, configurações e QR Codes.
 - ✅ **Fase 7. Temas:** 3 layouts e o modo apresentação.
 - ✅ **Fase 8. PWA + polimento:** instalação, idiomas, acessibilidade e performance (Lighthouse ≥ 90).
+- ✅ **Fase 9. Venda por assinatura:** login único com escolha de área, um admin por restaurante, áreas por pessoa e painel do dono (restaurantes, mensalidade e bloqueio).
 
 ### Observações da Fase 8
 - Idiomas: botões, avisos e textos do app mudam (PT/EN/ES). Nomes e descrições dos pratos ficam como o restaurante escreveu.
 - Lighthouse (celular, build de produção): performance 92–94, acessibilidade 100, boas práticas 100, SEO 100.
 - Acessibilidade é testada no E2E com axe (falha com problema grave ou crítico).
+
+### Fase 9: acessos e mensalidade
+- **Endereços:** `/equipe/entrar` (login) → `/equipe` (escolha da área; se só houver uma, entra direto) → `/r/[slug]/admin`, `/cozinha` ou `/garcom`. O dono usa `/plataforma`.
+- **Equipe:** cada restaurante tem **um só administrador**, que entra em tudo. Ele marca, para cada e-mail, as áreas liberadas: cozinha, garçom ou as duas.
+- **Dono da plataforma:** fica na tabela `donos` (preenchida à mão no SQL Editor). Ele cria restaurantes junto com o admin, registra pagamentos (+1 mês) e bloqueia ou desbloqueia.
+- **Mensalidade** (`src/domain/assinatura.ts`): o admin vê aviso nos 5 dias antes do vencimento e nos 5 dias de atraso. Depois disso, ou quando o dono bloqueia, o cardápio sai do ar para os clientes e as telas da equipe ficam suspensas. Restaurante sem data de vencimento é cortesia.
+- **Ainda manual:** a cobrança em si (Pix ou cartão). O dono registra o pagamento no painel. A cobrança automática (Asaas, Mercado Pago ou Stripe) fica para uma próxima fase.
 
 ## 7. Hospedagem
 - **Desenvolvimento e demonstrações:** Vercel Hobby (grátis).

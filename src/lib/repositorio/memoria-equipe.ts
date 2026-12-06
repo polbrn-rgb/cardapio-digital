@@ -1,5 +1,5 @@
 import { subtotalItem } from "@/domain/item";
-import { contaCompleta, SLUG_DEMO, type Estado } from "./estado-memoria";
+import { contaCompleta, EU_DEMO, SLUG_DEMO, type Estado } from "./estado-memoria";
 import type { RepositorioEquipe } from "./tipos";
 
 /** Lado da equipe da versão em memória. Segue as regras de supabase/migrations/0004. */
@@ -11,7 +11,8 @@ export function criarEquipeMemoria(estado: Estado): RepositorioEquipe {
   };
   return {
     async meusRestaurantes() {
-      return [{ slug: SLUG_DEMO, nome: "Seu Restaurante", papel: "admin" }];
+      const eu = estado.loja.equipe.find((m) => m.userId === EU_DEMO.userId);
+      return eu ? [{ slug: SLUG_DEMO, nome: estado.loja.marca.nome, papel: eu.papel, areas: eu.areas, assinatura: estado.loja.assinatura }] : [];
     },
 
     async painel(slug) {

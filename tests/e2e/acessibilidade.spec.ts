@@ -28,6 +28,12 @@ test("telas da equipe sem problemas graves de acessibilidade", async ({ page }) 
   await page.getByLabel("E-mail").fill("equipe@demo.local");
   await page.getByLabel("Senha").fill("demo1234");
   await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page.getByRole("heading", { name: "Onde você quer entrar?" })).toBeVisible();
+  await semProblemasGraves(page, "escolher área");
+  await page.goto("/plataforma");
+  await expect(page.getByRole("heading", { name: /Restaurantes/ })).toBeVisible();
+  await semProblemasGraves(page, "plataforma");
+  await page.goto("/r/demo/admin");
   await expect(page.getByRole("tab", { name: "Cardápio" })).toBeVisible();
   await semProblemasGraves(page, "admin");
   for (const [rota, titulo] of [["cozinha", "Cozinha"], ["garcom", "Garçom"]]) {

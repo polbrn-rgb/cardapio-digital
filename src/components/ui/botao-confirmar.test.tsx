@@ -12,4 +12,11 @@ describe("BotaoConfirmar", () => {
     await userEvent.click(screen.getByRole("button", { name: "Toque de novo para excluir" }));
     expect(acao).toHaveBeenCalledOnce();
   });
+
+  it("depois de executar volta ao rótulo normal (o botão pode continuar na tela)", async () => {
+    render(<BotaoConfirmar rotulo="Bloquear" confirmar="Confirmar" onConfirmar={vi.fn()} />);
+    await userEvent.click(screen.getByRole("button", { name: "Bloquear" }));
+    await userEvent.click(screen.getByRole("button", { name: "Confirmar" }));
+    expect(screen.getByRole("button", { name: "Bloquear" })).toBeInTheDocument();
+  });
 });

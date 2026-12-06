@@ -18,7 +18,7 @@ export function EscolherLayout({ slug, dados, aplicar }: PropsAba) {
   const [apresentando, setApresentando] = useState<number | null>(null);
   const { marca } = dados;
   const cardapio = useCallback((tema: TemaId): Cardapio => ({
-    restaurante: { slug, nome: marca.nome, logoUrl: marca.logoUrl, corDestaque: marca.corDestaque, observacoes: true, tema, idiomas: ["pt"] },
+    restaurante: { slug, nome: marca.nome, logoUrl: marca.logoUrl, corDestaque: marca.corDestaque, observacoes: true, tema, idiomas: ["pt"], assinatura: { pagoAte: null, bloqueado: false } },
     mesa: 1, categorias: dados.categorias, produtos: dados.produtos,
   }), [slug, marca, dados.categorias, dados.produtos]);
   const usar = (tema: TemaId) =>

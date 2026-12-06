@@ -1,3 +1,4 @@
+import { AREAS_EQUIPE } from "@/domain/acesso";
 import type { Produto } from "@/domain/tipos";
 import { idiomasValidos } from "@/domain/idioma";
 import { PRECO_MAXIMO } from "@/domain/preco";
@@ -84,10 +85,12 @@ export function criarAdminMemoria(estado: Estado): RepositorioAdmin {
       if (usadas.length) throw new Error(`A mesa ${Math.min(...usadas)} já tem histórico de pedidos e não pode ser removida.`);
       loja.mesas = total;
     },
-    async adicionarMembro(slug, usuario, papel) {
+    async adicionarMembro(slug, usuario, areas) {
       doDemo(slug);
-      exigir(usuario.id !== EU_DEMO.userId, "Você não pode mudar o próprio papel.");
-      loja.equipe = [...loja.equipe.filter((m) => m.userId !== usuario.id), { userId: usuario.id, email: usuario.email, papel }];
+      exigir(areas.length > 0 && areas.every((a) => AREAS_EQUIPE.includes(a)), "Marque pelo menos uma área: cozinha ou garçom.");
+      exigir(usuario.id !== EU_DEMO.userId, "Você não pode mudar o próprio acesso.");
+      const membro = { userId: usuario.id, email: usuario.email, papel: "equipe" as const, areas: AREAS_EQUIPE.filter((a) => areas.includes(a)) };
+      loja.equipe = [...loja.equipe.filter((m) => m.userId !== usuario.id), membro];
     },
     async removerMembro(slug, userId) {
       doDemo(slug);

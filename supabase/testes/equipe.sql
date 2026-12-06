@@ -5,8 +5,8 @@ insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000e1', 'cozinha@teste.local'),
   ('00000000-0000-0000-0000-0000000000e2', 'intruso@teste.local');
 insert into public.restaurants (id, slug, nome) values ('00000000-0000-0000-0000-0000000000a1', 'teste-equipe', 'Teste');
-insert into public.members (restaurant_id, user_id, papel) values
-  ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000e1', 'cozinha');
+insert into public.members (restaurant_id, user_id, papel, areas) values
+  ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000e1', 'equipe', '{cozinha}');
 insert into public.tables (restaurant_id, numero) values ('00000000-0000-0000-0000-0000000000a1', 3);
 insert into public.categories (id, restaurant_id, nome) values ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000a1', 'X');
 insert into public.products (id, restaurant_id, category_id, nome, preco_centavos) values

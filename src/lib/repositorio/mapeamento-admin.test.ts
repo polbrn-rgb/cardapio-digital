@@ -9,7 +9,7 @@ describe("mapearDadosAdmin", () => {
       produtos: [{ id: "p1", category_id: "c1", nome: "Burger", descricao: null, preco_centavos: 3000, foto_url: null, ativo: false,
         adicionais: [{ id: "a1", nome: "Bacon", preco_centavos: 500 }] }],
       mesas: 12,
-      equipe: [{ user_id: "u1", email: "a@b.com", papel: "admin" as const }],
+      equipe: [{ user_id: "u1", email: "a@b.com", papel: "admin" as const, areas: [] }],
     };
     expect(mapearDadosAdmin(r)).toEqual({
       restauranteId: "r1", slug: "demo",
@@ -18,7 +18,7 @@ describe("mapearDadosAdmin", () => {
       produtos: [{ id: "p1", categoriaId: "c1", nome: "Burger", descricao: undefined, precoCentavos: 3000, fotoUrl: undefined, ativo: false,
         adicionais: [{ id: "a1", nome: "Bacon", precoCentavos: 500 }] }],
       mesas: 12,
-      equipe: [{ userId: "u1", email: "a@b.com", papel: "admin" }],
+      equipe: [{ userId: "u1", email: "a@b.com", papel: "admin", areas: [] }],
     });
   });
 

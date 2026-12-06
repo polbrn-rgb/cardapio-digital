@@ -2,7 +2,9 @@ import type { StatusPedido } from "@/domain/pedido";
 import type { Categoria, ItemConta, Produto } from "@/domain/tipos";
 import { categoriasDemo, produtosDemo } from "./dados-demo";
 import type { ContaMesa, TipoAlerta } from "./tipos";
+import type { Assinatura } from "@/domain/assinatura";
 import type { Marca, MembroEquipe } from "./tipos-admin";
+import type { RestaurantePlataforma } from "./tipos-plataforma";
 
 export interface Pessoa { guestId: string; nome: string }
 export interface Conta { id: string; mesa: number; confirmada: boolean; abertaEm: string; pessoas: Map<string, Pessoa> }
@@ -16,6 +18,7 @@ export interface Loja {
   categorias: Categoria[];
   produtos: Produto[];
   equipe: MembroEquipe[];
+  assinatura: Assinatura;
 }
 
 /** Estado compartilhado entre o lado do cliente e o da equipe (versão em memória do banco). */
@@ -24,6 +27,8 @@ export interface Estado {
   pedidos: PedidoMem[];
   alertas: AlertaMem[];
   loja: Loja;
+  /** Restaurantes criados pelo dono no painel da plataforma (só a lista; o cardápio na memória é só o demo). */
+  outrosRestaurantes: RestaurantePlataforma[];
   novoId: (prefixo: string) => string;
 }
 
@@ -38,13 +43,14 @@ function lojaDemo(): Loja {
     mesas: MESAS_DEMO,
     categorias: structuredClone(categoriasDemo),
     produtos: structuredClone(produtosDemo),
-    equipe: [{ ...EU_DEMO, papel: "admin" }],
+    equipe: [{ ...EU_DEMO, papel: "admin", areas: [] }],
+    assinatura: { pagoAte: null, bloqueado: false },
   };
 }
 
 export function criarEstado(): Estado {
   let seq = 0;
-  return { contas: new Map(), pedidos: [], alertas: [], loja: lojaDemo(), novoId: (prefixo) => `${prefixo}${++seq}` };
+  return { contas: new Map(), pedidos: [], alertas: [], loja: lojaDemo(), outrosRestaurantes: [], novoId: (prefixo) => `${prefixo}${++seq}` };
 }
 
 export function contaCompleta(estado: Estado, conta: Conta): ContaMesa {

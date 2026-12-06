@@ -80,10 +80,11 @@ describe("repositório do admin em memória (mesmas regras do banco)", () => {
     await expect(admin.definirMesas("demo", 0)).rejects.toThrow("Escolha entre 1 e 300 mesas.");
   });
 
-  it("adiciona, muda o papel e remove alguém da equipe, mas não a si mesmo", async () => {
-    await admin.adicionarMembro("demo", { id: "u-2", email: "ze@x.com" }, "cozinha");
-    await admin.adicionarMembro("demo", { id: "u-2", email: "ze@x.com" }, "garcom");
-    expect((await admin.dadosAdmin("demo")).equipe).toContainEqual({ userId: "u-2", email: "ze@x.com", papel: "garcom" });
+  it("adiciona, muda as áreas e remove alguém da equipe, mas não a si mesmo", async () => {
+    await admin.adicionarMembro("demo", { id: "u-2", email: "ze@x.com" }, ["cozinha"]);
+    await admin.adicionarMembro("demo", { id: "u-2", email: "ze@x.com" }, ["garcom", "cozinha"]);
+    expect((await admin.dadosAdmin("demo")).equipe).toContainEqual({ userId: "u-2", email: "ze@x.com", papel: "equipe", areas: ["cozinha", "garcom"] });
+    await expect(admin.adicionarMembro("demo", { id: "u-2", email: "ze@x.com" }, [])).rejects.toThrow("Marque pelo menos uma área");
     await admin.removerMembro("demo", "u-2");
     expect((await admin.dadosAdmin("demo")).equipe).toHaveLength(1);
     const [eu] = (await admin.dadosAdmin("demo")).equipe;

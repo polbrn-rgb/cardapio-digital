@@ -1,7 +1,8 @@
 import { mapearProduto, type LinhaProduto } from "./mapeamento";
 import { idiomasValidos } from "@/domain/idioma";
 import { temaPorId } from "@/themes";
-import type { DadosAdmin, Papel, ProdutoEditado } from "./tipos-admin";
+import type { AreaEquipe, Papel } from "@/domain/acesso";
+import type { DadosAdmin, ProdutoEditado } from "./tipos-admin";
 
 interface RespostaAdmin {
   restaurante: { id: string; slug: string; nome: string; tema: string; cor_destaque: string | null; logo_url: string | null;
@@ -9,7 +10,7 @@ interface RespostaAdmin {
   categorias: { id: string; nome: string }[];
   produtos: (Omit<LinhaProduto, "addons"> & { adicionais: LinhaProduto["addons"] })[];
   mesas: number;
-  equipe: { user_id: string; email: string; papel: Papel }[];
+  equipe: { user_id: string; email: string; papel: Papel; areas: AreaEquipe[] }[];
 }
 
 export function mapearDadosAdmin(r: RespostaAdmin): DadosAdmin {
@@ -23,7 +24,7 @@ export function mapearDadosAdmin(r: RespostaAdmin): DadosAdmin {
     categorias: r.categorias,
     produtos: r.produtos.map(({ adicionais, ...p }) => mapearProduto({ ...p, addons: adicionais })),
     mesas: Number(r.mesas),
-    equipe: r.equipe.map((m) => ({ userId: m.user_id, email: m.email, papel: m.papel })),
+    equipe: r.equipe.map((m) => ({ userId: m.user_id, email: m.email, papel: m.papel, areas: m.areas ?? [] })),
   };
 }
 

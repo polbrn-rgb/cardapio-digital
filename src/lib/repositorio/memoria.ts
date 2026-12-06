@@ -6,6 +6,8 @@ import { criarAdminMemoria } from "./memoria-admin";
 import { criarEquipeMemoria } from "./memoria-equipe";
 import type { Acesso, ItemPedido, Repositorio, RepositorioEquipe } from "./tipos";
 import type { RepositorioAdmin } from "./tipos-admin";
+import { criarPlataformaMemoria } from "./memoria-plataforma";
+import type { RepositorioPlataforma } from "./tipos-plataforma";
 
 function montarItem(estado: Estado, item: ItemPedido, pessoa: Pessoa): ItemConta {
   const produto = estado.loja.produtos.find((p) => p.id === item.produtoId && p.ativo);
@@ -37,7 +39,7 @@ function criarClienteMemoria(estado: Estado): Repositorio {
     async carregarCardapio(slug, mesa) {
       if (!mesaValida(slug, mesa)) return null;
       const { marca, categorias, produtos } = estado.loja;
-      const restaurante = { slug, nome: marca.nome, corDestaque: marca.corDestaque, logoUrl: marca.logoUrl, observacoes: marca.config.observacoes, tema: marca.tema, idiomas: marca.config.idiomas };
+      const restaurante = { slug, nome: marca.nome, corDestaque: marca.corDestaque, logoUrl: marca.logoUrl, observacoes: marca.config.observacoes, tema: marca.tema, idiomas: marca.config.idiomas, assinatura: estado.loja.assinatura };
       return structuredClone({ restaurante, mesa, categorias, produtos });
     },
 
@@ -73,9 +75,12 @@ function criarClienteMemoria(estado: Estado): Repositorio {
   };
 }
 
-export function criarMemoria(): { cliente: Repositorio; equipe: RepositorioEquipe; admin: RepositorioAdmin } {
+export function criarMemoria(): { cliente: Repositorio; equipe: RepositorioEquipe; admin: RepositorioAdmin; plataforma: RepositorioPlataforma } {
   const estado = criarEstado();
-  return { cliente: criarClienteMemoria(estado), equipe: criarEquipeMemoria(estado), admin: criarAdminMemoria(estado) };
+  return {
+    cliente: criarClienteMemoria(estado), equipe: criarEquipeMemoria(estado),
+    admin: criarAdminMemoria(estado), plataforma: criarPlataformaMemoria(estado),
+  };
 }
 
 export const criarRepositorioMemoria = () => criarMemoria().cliente;

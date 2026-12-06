@@ -1,6 +1,9 @@
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { metadadosDaTela } from "@/lib/metadados";
+import { hojeNoBrasil, liberada } from "@/domain/assinatura";
 import { AppMesa } from "@/components/mesa/app-mesa";
+import { ForaDoAr } from "@/components/mesa/fora-do-ar";
 import { ComTema } from "@/components/ui/com-tema";
 import { repositorio } from "@/lib/repositorio";
 import { temaPorId } from "@/themes";
@@ -10,6 +13,8 @@ export default async function MesaPage({ params }: PageProps<"/r/[slug]/mesa/[n]
   const mesa = Number(n);
   const cardapio = Number.isInteger(mesa) && mesa > 0 ? await repositorio().carregarCardapio(slug, mesa) : null;
   if (!cardapio) notFound();
+  await connection(); // a data de hoje é lida na hora do pedido
+  if (!liberada(cardapio.restaurante.assinatura, hojeNoBrasil())) return <ForaDoAr nome={cardapio.restaurante.nome} />;
   const { tema, corDestaque } = cardapio.restaurante;
   return (
     <ComTema tema={temaPorId(tema)} cor={corDestaque} className="min-h-dvh">
