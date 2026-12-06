@@ -118,3 +118,8 @@ Produto **comercial** (vendido a restaurantes): o visual precisa ser profissiona
 - **Saída futura:** se o tráfego de imagens ficar caro, migrar só as fotos para o **Cloudflare R2** (tráfego de saída gratuito). O código acessa as fotos por uma camada própria (`lib/storage`), então a troca afeta 1 arquivo.
 
 ⚠️ **Vercel:** o plano *Hobby* (grátis) não permite uso comercial. Para vender, use o **Vercel Pro (US$ 20/mês)**.
+
+## Marca Zero Espera
+- [x] App instalado = "Zero Espera" (equipe): abre em /equipe (login → escolha de área). A mesa mantém o app do cliente.
+- [x] Logo, cores e fontes (DM Sans, Oswald) nas telas da equipe; o cardápio do cliente segue o tema de cada restaurante.
+- [x] Site de vendas em `/` (public/site.html) com "Entrar"; atalho /demo removido.

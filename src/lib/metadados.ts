@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 
-/** Título da aba e manifesto do app instalado para cada tela de um restaurante. */
+/** Título da aba. As telas da equipe usam o app "Zero Espera" (manifesto raiz); a mesa tem o app do cliente. */
 export function metadadosDaTela(slug: string, tela: string, titulo: string): Metadata {
-  return { title: titulo, description: "Cardápio, pedidos e conta pelo celular.", manifest: `/r/${slug}/manifesto?tela=${tela}` };
+  const mesa = tela.startsWith("mesa-");
+  return {
+    title: mesa ? titulo : `${titulo} · Zero Espera`,
+    description: mesa ? "Cardápio, pedidos e conta pelo celular." : "Pedidos pelo celular: cozinha, garçom e administração.",
+    ...(mesa && { manifest: `/r/${slug}/manifesto?tela=${tela}` }),
+  };
 }

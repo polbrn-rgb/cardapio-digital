@@ -1,6 +1,6 @@
-// Service worker do Cardápio Digital: arquivos com hash ficam em cache e, sem internet, mostra /offline.
+// Service worker do Zero Espera: arquivos com hash ficam em cache e, sem internet, mostra /offline.
 // Pedidos, conta e painéis sempre vão para a rede (nunca mostramos dado velho).
-const CACHE = "cardapio-v1";
+const CACHE = "zero-espera-v2"; // mude ao trocar ícones: o cache antigo é apagado
 const OFFLINE = "/offline";
 
 self.addEventListener("install", (e) => {

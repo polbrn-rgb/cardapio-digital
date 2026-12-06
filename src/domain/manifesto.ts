@@ -1,32 +1,39 @@
-const TELAS = { cozinha: "Cozinha", garcom: "Garçom", admin: "Admin" } as const;
-
 const ICONES = [
   { src: "/icone-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
   { src: "/icone-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
   { src: "/icone-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
 ] as const;
 
-function destino(slug: string, tela: string) {
-  if (tela in TELAS) return { nome: TELAS[tela as keyof typeof TELAS], inicio: `/r/${slug}/${tela}`, id: `/r/${slug}/${tela}` };
-  const mesa = /^mesa-([1-9]\d{0,3})$/.exec(tela)?.[1];
-  if (mesa) return { nome: "Cardápio", inicio: `/r/${slug}/mesa/${mesa}`, id: `/r/${slug}/mesa` };
-  return null;
+const BASE = { display: "standalone" as const, orientation: "portrait" as const, icons: [...ICONES] };
+
+/** App da equipe (Zero Espera): abre no login e na escolha de área (admin, cozinha, garçom). */
+export function manifestoDaEquipe() {
+  return {
+    ...BASE,
+    name: "Zero Espera",
+    short_name: "Zero Espera",
+    description: "Pedidos pelo celular: cozinha, garçom e administração do restaurante.",
+    id: "/equipe",
+    start_url: "/equipe",
+    scope: "/",
+    background_color: "#F9F6F0",
+    theme_color: "#F9F6F0",
+  };
 }
 
-/** Manifesto do app instalado: cada tela (cozinha, garçom, admin, mesa) vira um app que abre direto nela. */
-export function manifestoDaTela(slug: string, tela: string) {
-  const d = destino(slug, tela);
+/** App do cliente: instalado na mesa, abre direto no cardápio dela. Sem mesa válida, vira o app da equipe. */
+export function manifestoDaMesa(slug: string, tela: string) {
+  const mesa = /^mesa-([1-9]\d{0,3})$/.exec(tela)?.[1];
+  if (!mesa) return manifestoDaEquipe();
   return {
-    name: d ? `${d.nome} · Cardápio Digital` : "Cardápio Digital",
-    short_name: d?.nome ?? "Cardápio",
+    ...BASE,
+    name: "Cardápio",
+    short_name: "Cardápio",
     description: "Cardápio, pedidos e conta pelo celular.",
-    id: d?.id ?? "/",
-    start_url: d?.inicio ?? "/",
-    scope: d ? `/r/${slug}/` : "/",
-    display: "standalone" as const,
-    orientation: "portrait" as const,
+    id: `/r/${slug}/mesa`,
+    start_url: `/r/${slug}/mesa/${mesa}`,
+    scope: `/r/${slug}/`,
     background_color: "#FFFFFF",
     theme_color: "#FFFFFF",
-    icons: [...ICONES],
   };
 }

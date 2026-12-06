@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { sairDaEquipe } from "@/app/equipe/acoes";
 import { NOME_AREA, type Area, type Destino } from "@/domain/acesso";
+import { Marca } from "@/components/ui/marca";
 
 const DESCRICAO: Record<Area, string> = {
   admin: "Cardápio, marca, mesas, QR Codes e equipe",
@@ -17,7 +18,8 @@ export function EscolherArea({ destinos, dono }: Props) {
   const restaurantes = [...new Set(destinos.map((d) => d.slug))];
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-6 px-6 py-10">
-      <h1 className="text-[30px] leading-tight font-extrabold tracking-tight">Onde você quer entrar?</h1>
+      <Marca />
+      <h1 className="font-titulo text-[30px] leading-tight font-bold tracking-wide uppercase">Onde você quer entrar?</h1>
       {dono && (
         <Link href="/plataforma" className={opcao.replace("bg-superficie", "bg-escuro text-sobre-escuro")}>
           <span className="font-bold">Painel da plataforma</span>

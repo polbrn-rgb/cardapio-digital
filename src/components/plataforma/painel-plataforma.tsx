@@ -46,8 +46,8 @@ export function PainelPlataforma({ inicial, hoje, vencimentoPadrao }: Props) {
     <div className="min-h-dvh">
       <header className="sticky top-0 z-10 flex items-center gap-2 bg-fundo/95 px-4 py-3 backdrop-blur">
         <div className="flex min-w-0 flex-1 flex-col">
-          <span className="text-xs font-semibold tracking-wide text-texto-suave uppercase">Plataforma</span>
-          <h1 className="truncate text-xl font-extrabold tracking-tight">Restaurantes ({lista.length})</h1>
+          <span className="text-xs font-semibold tracking-wide text-texto-suave uppercase">Zero Espera · Plataforma</span>
+          <h1 className="truncate font-titulo text-xl font-bold tracking-wide uppercase">Restaurantes ({lista.length})</h1>
         </div>
         <button type="button" onClick={() => sairDaEquipe()} className="h-10 rounded-controle px-2 text-sm font-semibold text-texto-suave">Sair</button>
       </header>
