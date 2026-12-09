@@ -10,7 +10,7 @@ const cardapio = (tema: Cardapio["restaurante"]["tema"]): Cardapio => ({
   categorias: [{ id: "c1", nome: "Pratos" }],
   produtos: [{ id: "p1", categoriaId: "c1", nome: "Risoto", descricao: "Cogumelos frescos", precoCentavos: 5800, ativo: true }],
 });
-const acoes = { onAbrirProduto: vi.fn(), onAdicionarRapido: vi.fn(), onChamarGarcom: vi.fn() };
+const acoes = { onAbrirProduto: vi.fn(), onAdicionarRapido: vi.fn() };
 
 describe("CardapioMesa em cada layout", () => {
   it("Fresco: manchete padrão, sem descrição no cartão", () => {

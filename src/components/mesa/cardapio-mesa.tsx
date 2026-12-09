@@ -24,12 +24,11 @@ interface Props {
   cliente: string;
   onAbrirProduto: (p: Produto) => void;
   onAdicionarRapido: (p: Produto) => void;
-  onChamarGarcom: () => void;
   /** Fica no cabeçalho (ex.: seletor de idioma). */
   extra?: ReactNode;
 }
 
-export function CardapioMesa({ cardapio, cliente, onAbrirProduto, onAdicionarRapido, onChamarGarcom, extra }: Props) {
+export function CardapioMesa({ cardapio, cliente, onAbrirProduto, onAdicionarRapido, extra }: Props) {
   const t = useTextos();
   const { categorias, produtos, restaurante, mesa } = cardapio;
   const [busca, setBusca] = useState("");
@@ -62,8 +61,8 @@ export function CardapioMesa({ cardapio, cliente, onAbrirProduto, onAdicionarRap
   );
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-col gap-4 px-5 pt-5 pb-32">
-      <CabecalhoMesa restaurante={restaurante.nome} logoUrl={restaurante.logoUrl} mesa={mesa} cliente={cliente} onChamarGarcom={onChamarGarcom} extra={extra} />
+    <main className="mx-auto flex w-full max-w-xl flex-col gap-4 px-5 pt-5 pb-44">
+      <CabecalhoMesa restaurante={restaurante.nome} logoUrl={restaurante.logoUrl} mesa={mesa} cliente={cliente} extra={extra} />
       <h1 className={`mt-1 font-titulo leading-tight ${MANCHETE[estilo.cartao]}`}>
         {linha1.replace("{nome}", cliente)}<br /><span className={estilo.cartao === "grade" ? "" : "text-destaque"}>{linha2}</span>
       </h1>

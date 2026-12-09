@@ -34,7 +34,7 @@ export function ModoApresentacao({ cardapio, cor, indice, emUso, onTrocar, onUsa
   return (
     <div role="dialog" aria-modal="true" aria-label={`Apresentação do layout ${tema.nome}`} className="fixed inset-0 z-40">
       <ComTema key={tema.id} tema={tema} cor={cor} className="h-full animate-[aparecer_200ms_ease-out] overflow-y-auto">
-        <CardapioMesa cardapio={cardapio(tema.id)} cliente="Ana" onAbrirProduto={nada} onAdicionarRapido={nada} onChamarGarcom={nada} />
+        <CardapioMesa cardapio={cardapio(tema.id)} cliente="Ana" onAbrirProduto={nada} onAdicionarRapido={nada} />
       </ComTema>
       <div className="pointer-events-none fixed inset-x-0 bottom-0 flex flex-col gap-2 p-4 pb-[max(16px,env(safe-area-inset-bottom))]">
         <div className="pointer-events-auto flex items-center gap-2">
