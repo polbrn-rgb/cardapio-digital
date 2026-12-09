@@ -99,10 +99,10 @@ export function AppMesa({ cardapio }: { cardapio: Cardapio }) {
     <>
       <Aviso mensagem={aviso} />
       <div inert={gaveta !== null}>
-      <CardapioMesa cardapio={cardapio} cliente={cliente} extra={seletor} onChamarGarcom={() => setGaveta({ tipo: "garcom" })}
+      <CardapioMesa cardapio={cardapio} cliente={cliente} extra={seletor}
         onAbrirProduto={(produto) => setGaveta({ tipo: "produto", produto })} onAdicionarRapido={(p) => adicionar(paraItem(p))} />
       <BarraPedido quantidade={contarItens(carrinho)} totalCentavos={totalCarrinho(carrinho)}
-        onVerPedido={() => setGaveta({ tipo: "carrinho" })} onVerConta={abrirConta} />
+        onVerPedido={() => setGaveta({ tipo: "carrinho" })} onVerConta={abrirConta} onChamarGarcom={() => setGaveta({ tipo: "garcom" })} />
       </div>
       <Folha aberta={gaveta?.tipo === "produto"} titulo={gaveta?.tipo === "produto" ? gaveta.produto.nome : ""} onFechar={fechar}>
         {gaveta?.tipo === "produto" && <FolhaProduto key={gaveta.produto.id} produto={gaveta.produto} onAdicionar={adicionar} observacoes={cardapio.restaurante.observacoes}

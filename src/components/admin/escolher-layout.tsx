@@ -36,7 +36,7 @@ export function EscolherLayout({ slug, dados, aplicar }: PropsAba) {
               className="h-[340px] w-[204px] overflow-hidden rounded-card border border-superficie text-left">
               <div inert className="w-[408px] origin-top-left scale-50">
                 <ComTema tema={tema} cor={marca.corDestaque} className="min-h-[680px]">
-                  <CardapioMesa cardapio={cardapio(tema.id)} cliente="Ana" onAbrirProduto={nada} onAdicionarRapido={nada} onChamarGarcom={nada} />
+                  <CardapioMesa cardapio={cardapio(tema.id)} cliente="Ana" onAbrirProduto={nada} onAdicionarRapido={nada} />
                 </ComTema>
               </div>
             </button>
