@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { Cardapio } from "@/lib/repositorio/tipos";
 import { CardapioMesa } from "./cardapio-mesa";
@@ -28,5 +29,30 @@ describe("CardapioMesa em cada layout", () => {
     render(<CardapioMesa cardapio={cardapio("noite")} cliente="Ana" {...acoes} />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Carta danoite");
     expect(screen.getByText("Cogumelos frescos")).toBeInTheDocument();
+  });
+});
+
+describe("CardapioMesa contínuo", () => {
+  const base = cardapio("fresco");
+  const duas: Cardapio = {
+    ...base,
+    categorias: [{ id: "c1", nome: "Pratos" }, { id: "c2", nome: "Bebidas" }],
+    produtos: [...base.produtos, { id: "p2", categoriaId: "c2", nome: "Suco", precoCentavos: 900, ativo: true }],
+  };
+
+  it("mostra todas as categorias em sequência", () => {
+    render(<CardapioMesa cardapio={duas} cliente="Ana" {...acoes} />);
+    expect(screen.getByRole("heading", { name: "Pratos" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Bebidas" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Suco" })).toBeInTheDocument();
+  });
+
+  it("a aba rola até a categoria e a marca como ativa", async () => {
+    const rolar = vi.fn();
+    Element.prototype.scrollIntoView = rolar;
+    render(<CardapioMesa cardapio={duas} cliente="Ana" {...acoes} />);
+    await userEvent.click(screen.getByRole("button", { name: "Bebidas" }));
+    expect(rolar).toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Bebidas" })).toHaveAttribute("aria-pressed", "true");
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filtrarProdutos } from "./filtro";
+import { categoriaVisivel, filtrarProdutos, secoesDoCardapio } from "./filtro";
 import type { Produto } from "./tipos";
 
 const p = (id: string, categoriaId: string, nome: string, ativo = true): Produto => ({
@@ -27,5 +27,35 @@ describe("filtrarProdutos", () => {
 
   it("busca só com espaços é ignorada", () => {
     expect(filtrarProdutos(produtos, { categoriaId: "lanches", busca: "  " })).toHaveLength(2);
+  });
+});
+
+describe("secoesDoCardapio", () => {
+  const categorias = [{ id: "lanches", nome: "Lanches" }, { id: "bebidas", nome: "Bebidas" }, { id: "sobremesas", nome: "Sobremesas" }];
+
+  it("agrupa os produtos ativos por categoria, na ordem das categorias", () => {
+    const s = secoesDoCardapio(categorias, produtos);
+    expect(s.map((x) => [x.categoria.id, x.produtos.map((y) => y.id)])).toEqual([["lanches", ["1", "2"]], ["bebidas", ["3"]]]);
+  });
+
+  it("omite categorias sem produtos ativos", () => {
+    expect(secoesDoCardapio(categorias, produtos).some((x) => x.categoria.id === "sobremesas")).toBe(false);
+  });
+});
+
+describe("categoriaVisivel", () => {
+  const topos = [{ id: "a", topo: -400 }, { id: "b", topo: -20 }, { id: "c", topo: 300 }];
+
+  it("é a última seção cujo topo já passou da linha de leitura", () => {
+    expect(categoriaVisivel(topos, 0)).toBe("b");
+    expect(categoriaVisivel(topos, 300)).toBe("c");
+  });
+
+  it("antes de qualquer seção chegar na linha, é a primeira", () => {
+    expect(categoriaVisivel([{ id: "a", topo: 200 }, { id: "b", topo: 800 }], 0)).toBe("a");
+  });
+
+  it("sem seções, vazio", () => {
+    expect(categoriaVisivel([], 0)).toBe("");
   });
 });
