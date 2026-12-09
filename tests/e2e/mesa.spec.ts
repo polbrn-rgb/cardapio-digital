@@ -153,3 +153,11 @@ test("cardápio contínuo: rolar troca a aba e a aba rola até a categoria", asy
   await bebidas.click();
   await expect(page.getByRole("heading", { name: "Bebidas", level: 2 })).toBeInViewport();
 });
+
+test("a aba ativa continua visível quando a rolagem chega nas últimas categorias", async ({ page }, info) => {
+  await entrar(page, mesaDo(info, 7), "Ana");
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const ativa = page.locator('nav button[aria-pressed="true"]');
+  await expect(ativa).toHaveCount(1);
+  await expect(ativa).toBeInViewport({ ratio: 1 });
+});

@@ -18,4 +18,13 @@ describe("ChipsCategorias", () => {
     await userEvent.click(screen.getByRole("button", { name: "Bebidas" }));
     expect(onSelecionar).toHaveBeenCalledWith("bebidas");
   });
+
+  it("rola as abas de lado para manter a categoria ativa à vista", () => {
+    const rolar = vi.fn();
+    HTMLElement.prototype.scrollTo = rolar as unknown as typeof HTMLElement.prototype.scrollTo;
+    const { rerender } = render(<ChipsCategorias categorias={categorias} ativa="lanches" onSelecionar={() => {}} />);
+    rolar.mockClear();
+    rerender(<ChipsCategorias categorias={categorias} ativa="bebidas" onSelecionar={() => {}} />);
+    expect(rolar).toHaveBeenCalledWith(expect.objectContaining({ left: expect.any(Number) }));
+  });
 });
