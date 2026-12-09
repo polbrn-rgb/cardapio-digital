@@ -46,8 +46,9 @@ test("admin cria categoria e produto com foto; cliente vê; esgotado some do car
   await expect(page.getByRole("button", { name: `Editar ${produto}` })).toContainText("Esgotado");
 
   await cliente.reload();
-  await cliente.getByRole("button", { name: categoria }).click();
+  await expect(cliente.getByRole("button", { name: "Lanches" })).toBeVisible();
   await expect(cliente.getByRole("heading", { name: produto })).toHaveCount(0);
+  await expect(cliente.getByRole("button", { name: categoria })).toHaveCount(0); // categoria sem produto ativo some das abas
 });
 
 test("QR Codes: um por mesa, apontando para a mesa certa", async ({ page }) => {

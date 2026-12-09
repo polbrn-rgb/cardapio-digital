@@ -141,3 +141,15 @@ test("a mesa não tem rolagem lateral", async ({ page }) => {
   const extra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(extra).toBeLessThanOrEqual(0);
 });
+
+test("cardápio contínuo: rolar troca a aba e a aba rola até a categoria", async ({ page }, info) => {
+  await entrar(page, mesaDo(info, 6), "Ana");
+  const bebidas = page.getByRole("button", { name: "Bebidas" });
+  await expect(page.getByRole("heading", { name: "Bebidas", level: 2 })).toBeAttached();
+  await page.getByRole("region", { name: "Bebidas" }).evaluate((el) => el.scrollIntoView());
+  await expect(bebidas).toHaveAttribute("aria-pressed", "true");
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(page.getByRole("button", { name: "Lanches" })).toHaveAttribute("aria-pressed", "true");
+  await bebidas.click();
+  await expect(page.getByRole("heading", { name: "Bebidas", level: 2 })).toBeInViewport();
+});

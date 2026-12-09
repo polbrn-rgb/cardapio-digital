@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { filtrarProdutos } from "@/domain/filtro";
+import { filtrarProdutos, secoesDoCardapio } from "@/domain/filtro";
 import type { Produto } from "@/domain/tipos";
 import type { Cardapio } from "@/lib/repositorio/tipos";
 import { CabecalhoMesa } from "../ui/cabecalho-mesa";
@@ -11,6 +11,7 @@ import { temaPorId } from "@/themes";
 import type { EstiloCardapio } from "@/themes/tema";
 import { CardProduto, containerCartoes } from "../ui/card-produto";
 import { ChipsCategorias } from "../ui/chips-categorias";
+import { idSecao, useCategoriaVisivel } from "./use-categoria-visivel";
 
 const MANCHETE: Record<EstiloCardapio["cartao"], string> = {
   grade: "text-[28px] font-extrabold tracking-tight",
@@ -31,12 +32,34 @@ interface Props {
 export function CardapioMesa({ cardapio, cliente, onAbrirProduto, onAdicionarRapido, onChamarGarcom, extra }: Props) {
   const t = useTextos();
   const { categorias, produtos, restaurante, mesa } = cardapio;
-  const [categoria, setCategoria] = useState(categorias[0]?.id ?? "");
   const [busca, setBusca] = useState("");
-  const lista = filtrarProdutos(produtos, { categoriaId: categoria, busca });
+  const buscando = busca.trim() !== "";
+  const secoes = secoesDoCardapio(categorias, produtos);
+  const abas = secoes.map((s) => s.categoria);
+  const { ativa, ir } = useCategoriaVisivel(buscando ? [] : abas.map((c) => c.id));
+  const resultados = filtrarProdutos(produtos, { categoriaId: "", busca });
   const { id, estilo } = temaPorId(restaurante.tema);
   const [linha1, linha2] = t.manchete[id];
-  const titulo = busca.trim() ? t.resultados : categorias.find((c) => c.id === categoria)?.nome;
+  const selecionar = (id: string) => {
+    if (!buscando) return ir(id);
+    setBusca(""); // sai da busca e volta ao cardápio contínuo antes de rolar
+    setTimeout(() => ir(id), 50);
+  };
+  const cartoes = (lista: Produto[]) => (
+    <div className={containerCartoes[estilo.cartao]}>
+      {lista.map((p) => (
+        <CardProduto key={p.id} variante={estilo.cartao} nome={p.nome} descricao={p.descricao} precoCentavos={p.precoCentavos} fotoUrl={p.fotoUrl}
+          onAbrir={() => onAbrirProduto(p)}
+          onAdicionar={() => (p.adicionais?.length ? onAbrirProduto(p) : onAdicionarRapido(p))} />
+      ))}
+    </div>
+  );
+  const cabecalhoSecao = (titulo: string | undefined, n: number) => (
+    <div className="mb-3.5 flex items-baseline justify-between">
+      <h2 className="font-titulo text-[21px] font-bold tracking-tight">{titulo}</h2>
+      <span className="text-[13px] text-texto-suave">{t.opcoes(n)}</span>
+    </div>
+  );
 
   return (
     <main className="mx-auto flex w-full max-w-xl flex-col gap-4 px-5 pt-5 pb-32">
@@ -45,21 +68,21 @@ export function CardapioMesa({ cardapio, cliente, onAbrirProduto, onAdicionarRap
         {linha1.replace("{nome}", cliente)}<br /><span className={estilo.cartao === "grade" ? "" : "text-destaque"}>{linha2}</span>
       </h1>
       <CampoBusca valor={busca} onMudar={setBusca} placeholder={t.buscaExemplo} />
-      <ChipsCategorias variante={estilo.chips} categorias={categorias} ativa={categoria} onSelecionar={(id) => { setCategoria(id); setBusca(""); }} />
-      <section className="mt-2" aria-live="polite">
-        <div className="mb-3.5 flex items-baseline justify-between">
-          <h2 className="font-titulo text-[21px] font-bold tracking-tight">{titulo}</h2>
-          <span className="text-[13px] text-texto-suave">{t.opcoes(lista.length)}</span>
-        </div>
-        {lista.length === 0 && <p className="py-10 text-center text-texto-suave">{t.nadaEncontrado}</p>}
-        <div className={containerCartoes[estilo.cartao]}>
-          {lista.map((p) => (
-            <CardProduto key={p.id} variante={estilo.cartao} nome={p.nome} descricao={p.descricao} precoCentavos={p.precoCentavos} fotoUrl={p.fotoUrl}
-              onAbrir={() => onAbrirProduto(p)}
-              onAdicionar={() => (p.adicionais?.length ? onAbrirProduto(p) : onAdicionarRapido(p))} />
-          ))}
-        </div>
-      </section>
+      <ChipsCategorias variante={estilo.chips} categorias={abas} ativa={buscando ? "" : ativa} onSelecionar={selecionar} />
+      {buscando ? (
+        <section className="mt-2" aria-live="polite">
+          {cabecalhoSecao(t.resultados, resultados.length)}
+          {resultados.length === 0 && <p className="py-10 text-center text-texto-suave">{t.nadaEncontrado}</p>}
+          {cartoes(resultados)}
+        </section>
+      ) : (
+        secoes.map(({ categoria, produtos: lista }) => (
+          <section key={categoria.id} id={idSecao(categoria.id)} className="mt-2 scroll-mt-16" aria-label={categoria.nome}>
+            {cabecalhoSecao(categoria.nome, lista.length)}
+            {cartoes(lista)}
+          </section>
+        ))
+      )}
     </main>
   );
 }

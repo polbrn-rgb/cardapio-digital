@@ -21,7 +21,7 @@ export function ChipsCategorias({ categorias, ativa, onSelecionar, variante = "p
   const e = ESTILOS[variante];
   const t = useTextos();
   return (
-    <nav aria-label={t.categorias} className={`-mx-5 flex overflow-x-auto px-5 [scrollbar-width:none] ${e.nav}`}>
+    <nav aria-label={t.categorias} className={`sticky top-0 z-10 -mx-5 flex overflow-x-auto bg-fundo px-5 py-2 [scrollbar-width:none] ${e.nav}`}>
       {categorias.map((c) => {
         const selecionada = c.id === ativa;
         return (
