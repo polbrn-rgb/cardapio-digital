@@ -10,6 +10,7 @@ import { Aviso } from "../ui/aviso";
 import { useAviso } from "../ui/use-aviso";
 import { CartaoRestaurante } from "./cartao-restaurante";
 import { NovoRestaurante, type DadosNovoRestaurante } from "./novo-restaurante";
+import { faixaTopo } from "../ui/estilo-app";
 
 interface Props { inicial: RestaurantePlataforma[]; hoje: string; vencimentoPadrao: string }
 
@@ -44,7 +45,7 @@ export function PainelPlataforma({ inicial, hoje, vencimentoPadrao }: Props) {
 
   return (
     <div className="min-h-dvh">
-      <header className="sticky top-0 z-10 flex items-center gap-2 bg-fundo/95 px-4 py-3 backdrop-blur">
+      <header className={`${faixaTopo} flex items-center gap-2 px-4 py-3`}>
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="text-xs font-semibold tracking-wide text-texto-suave uppercase">Zero Espera · Plataforma</span>
           <h1 className="truncate font-titulo text-xl font-bold tracking-wide uppercase">Restaurantes ({lista.length})</h1>

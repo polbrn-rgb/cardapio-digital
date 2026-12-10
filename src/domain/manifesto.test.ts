@@ -21,4 +21,17 @@ describe("manifesto do app instalado", () => {
     // Nome novo a cada troca de ícone: o celular não reaproveita a imagem antiga do cache.
     expect(manifestoDaEquipe().icons.every((i) => i.src.startsWith("/zero-espera-"))).toBe(true);
   });
+
+  it("app da equipe abre em fundo branco, com a logo no círculo marrom da marca", () => {
+    const m = manifestoDaEquipe();
+    expect(m.background_color).toBe("#FFFFFF");
+    expect(m.theme_color).toBe("#EAE2D6");
+    expect(m.icons.filter((i) => i.purpose === "any").every((i) => i.src.startsWith("/zero-espera-circulo-"))).toBe(true);
+  });
+
+  it("app do cliente continua como está", () => {
+    const m = manifestoDaMesa("demo", "mesa-1");
+    expect(m.background_color).toBe("#FFFFFF");
+    expect(m.icons.map((i) => i.src)).toEqual(["/zero-espera-192.png", "/zero-espera-512.png", "/zero-espera-512.png"]);
+  });
 });

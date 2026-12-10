@@ -4,6 +4,13 @@ const ICONES = [
   { src: "/zero-espera-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
 ] as const;
 
+/** App da equipe: na abertura, a logo aparece no círculo marrom da marca sobre fundo branco. */
+const ICONES_EQUIPE = [
+  { src: "/zero-espera-circulo-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+  { src: "/zero-espera-circulo-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+  { src: "/zero-espera-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+] as const;
+
 const BASE = { display: "standalone" as const, orientation: "portrait" as const, icons: [...ICONES] };
 
 /** App da equipe (Zero Espera): abre no login e na escolha de área (admin, cozinha, garçom). */
@@ -16,8 +23,9 @@ export function manifestoDaEquipe() {
     id: "/equipe",
     start_url: "/equipe",
     scope: "/",
-    background_color: "#F9F6F0",
-    theme_color: "#F9F6F0",
+    icons: [...ICONES_EQUIPE],
+    background_color: "#FFFFFF",
+    theme_color: "#EAE2D6",
   };
 }
 

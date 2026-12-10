@@ -35,4 +35,9 @@ describe("temas", () => {
   it("o fundo é branco em todos os layouts claros", () => {
     for (const t of LISTA_TEMAS.filter((t) => t.id !== "noite")) expect(t.cores.fundo, t.nome).toBe("#FFFFFF");
   });
+
+  it("app da equipe: fundo branco e marrom da marca nas partes fixas", () => {
+    expect(marcaZeroEspera.cores.fundo).toBe("#FFFFFF");
+    expect(marcaZeroEspera.cores.superficie).toBe("#EAE2D6");
+  });
 });
