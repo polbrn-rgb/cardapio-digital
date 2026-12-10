@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chaveItem, precoUnitario, subtotalItem } from "./item";
+import { abreFolhaAoAdicionar, chaveItem, precoUnitario, subtotalItem } from "./item";
 import type { ItemCarrinho } from "./tipos";
 
 const burger: ItemCarrinho = {
@@ -43,5 +43,20 @@ describe("chaveItem", () => {
     expect(chaveItem({ ...burger, obs: " Sem Cebola " })).toBe(
       chaveItem({ ...burger, obs: "sem cebola" }),
     );
+  });
+});
+
+describe("abreFolhaAoAdicionar", () => {
+  const simples = { id: "p1", categoriaId: "c", nome: "Suco", precoCentavos: 900, ativo: true };
+  const comAdicional = { ...simples, adicionais: [{ id: "a1", nome: "Gelo", precoCentavos: 0 }] };
+
+  it("com observações ligadas, todo produto abre a folha (para poder escrever a observação)", () => {
+    expect(abreFolhaAoAdicionar(simples, true)).toBe(true);
+    expect(abreFolhaAoAdicionar(comAdicional, true)).toBe(true);
+  });
+
+  it("com observações desligadas, só abre se houver o que escolher", () => {
+    expect(abreFolhaAoAdicionar(simples, false)).toBe(false);
+    expect(abreFolhaAoAdicionar(comAdicional, false)).toBe(true);
   });
 });

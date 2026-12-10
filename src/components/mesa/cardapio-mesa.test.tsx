@@ -70,3 +70,22 @@ describe("CardapioMesa contínuo", () => {
     expect(screen.getByRole("button", { name: "Bebidas" })).toHaveAttribute("aria-pressed", "true");
   });
 });
+
+describe("CardapioMesa: observação em todo produto", () => {
+  it("o + de um produto sem adicionais abre a folha (onde fica a observação)", async () => {
+    const abrir = vi.fn(); const rapido = vi.fn();
+    render(<CardapioMesa cardapio={cardapio("fresco")} cliente="Ana" onAbrirProduto={abrir} onAdicionarRapido={rapido} />);
+    await userEvent.click(screen.getByRole("button", { name: "Adicionar Risoto" }));
+    expect(abrir).toHaveBeenCalledOnce();
+    expect(rapido).not.toHaveBeenCalled();
+  });
+
+  it("com observações desligadas no admin, o + adiciona direto", async () => {
+    const abrir = vi.fn(); const rapido = vi.fn();
+    const semObs = { ...cardapio("fresco"), restaurante: { ...cardapio("fresco").restaurante, observacoes: false } };
+    render(<CardapioMesa cardapio={semObs} cliente="Ana" onAbrirProduto={abrir} onAdicionarRapido={rapido} />);
+    await userEvent.click(screen.getByRole("button", { name: "Adicionar Risoto" }));
+    expect(rapido).toHaveBeenCalledOnce();
+    expect(abrir).not.toHaveBeenCalled();
+  });
+});

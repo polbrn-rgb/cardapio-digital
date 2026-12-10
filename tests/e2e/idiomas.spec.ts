@@ -13,6 +13,7 @@ test("o cliente troca o idioma e o app lembra a escolha", async ({ page }, info)
   await expect(page.getByText(`Table ${mesa} · Hi, John`)).toBeVisible();
   await page.getByRole("button", { name: "Add Suco de laranja" }).or(page.getByRole("button", { name: "Bebidas" })).first().click();
   await page.getByRole("button", { name: "Add Suco de laranja" }).click();
+  await page.getByRole("dialog", { name: "Suco de laranja" }).getByRole("button", { name: /^Add/ }).click();
   await expect(page.getByRole("status").filter({ hasText: "Suco de laranja added" })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("button", { name: "View order" }).or(page.getByRole("button", { name: "Bill" })).first()).toBeVisible();
