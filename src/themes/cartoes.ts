@@ -7,7 +7,7 @@ export const cartoes: Tema = {
   estilo: { cartao: "cartoes", chips: "pilula" },
   fontes: { corpo: "var(--f-manrope)", titulo: "var(--f-jakarta)" },
   cores: {
-    fundo: "#F3F6F1",
+    fundo: "#FFFFFF",
     superficie: "#E4EBE0",
     texto: "#17211A",
     textoSuave: "#4D5B50",

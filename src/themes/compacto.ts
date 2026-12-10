@@ -7,7 +7,7 @@ export const compacto: Tema = {
   estilo: { cartao: "compacto", chips: "contorno" },
   fontes: { corpo: "var(--f-inter)", titulo: "var(--f-inter)" },
   cores: {
-    fundo: "#F8FAFC",
+    fundo: "#FFFFFF",
     superficie: "#EEF2F6",
     texto: "#0F172A",
     textoSuave: "#475569",

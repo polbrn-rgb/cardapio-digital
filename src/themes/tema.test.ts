@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { comDestaque, temaParaCssVars, varsDaMarca } from "./tema";
 import { fresco } from "./fresco";
+import { contraste } from "./paleta";
 
 describe("temaParaCssVars", () => {
   it("transforma as cores e raios do tema em variáveis CSS", () => {
@@ -44,5 +45,12 @@ describe("varsDaMarca", () => {
     expect(varsDaMarca(fresco, "#1F6F5C")["--cor-destaque"]).toBe("#1F6F5C");
     expect(varsDaMarca(fresco, undefined)["--cor-destaque"]).toBe(fresco.cores.destaque);
     expect(varsDaMarca(fresco, "xyz")["--cor-destaque"]).toBe(fresco.cores.destaque);
+  });
+});
+
+describe("faixas fixas na cor da marca", () => {
+  it.each(["#DFD5C6", "#EAE2D6", "#88735E", "#6B5846", "#C2410C"])("texto sobre %s lê bem (AA)", (cor) => {
+    const { destaque, sobreDestaque } = comDestaque(fresco, cor).cores;
+    expect(contraste(sobreDestaque, destaque)).toBeGreaterThanOrEqual(4.5);
   });
 });

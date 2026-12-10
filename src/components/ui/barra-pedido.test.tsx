@@ -29,4 +29,9 @@ describe("BarraPedido", () => {
     expect(onVerPedido).toHaveBeenCalledOnce();
     expect(onVerConta).toHaveBeenCalledOnce();
   });
+
+  it("a barra fixa fica na cor da marca", () => {
+    const { container } = render(<BarraPedido quantidade={1} totalCentavos={100} onVerPedido={() => {}} onVerConta={() => {}} onChamarGarcom={() => {}} />);
+    expect(container.firstElementChild?.className).toContain("bg-destaque");
+  });
 });

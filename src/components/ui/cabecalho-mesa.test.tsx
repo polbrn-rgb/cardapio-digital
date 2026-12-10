@@ -28,4 +28,11 @@ describe("CabecalhoMesa com logo", () => {
     expect(container.querySelector("img")?.getAttribute("src")).toBe("https://x/logo.webp");
     expect(screen.queryByText("CN")).toBeNull();
   });
+
+  it("a logo fica numa bola com anel na cor da marca", () => {
+    const { container } = render(<CabecalhoMesa restaurante="Casa Nova" mesa={1} cliente="Ana" />);
+    const bola = container.querySelector("header > div");
+    expect(bola?.className).toContain("rounded-full");
+    expect(bola?.className).toContain("ring-destaque");
+  });
 });
