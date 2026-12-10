@@ -15,9 +15,9 @@ interface Props {
 export function BarraPedido({ quantidade, totalCentavos, onVerPedido, onVerConta, onChamarGarcom }: Props) {
   const t = useTextos();
   return (
-    <div className="fixed inset-x-0 bottom-0 z-10 bg-fundo px-4 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] shadow-[0_-10px_24px_var(--cor-fundo)]">
-      <div className="mx-auto flex max-w-xl flex-col gap-2.5">
-        <div className="flex gap-2.5">
+    <div className="fixed inset-x-0 bottom-0 z-10 bg-fundo pt-4 pb-[max(20px,env(safe-area-inset-bottom))] shadow-[0_-10px_24px_var(--cor-fundo)]">
+      <div className="mx-auto flex max-w-xl flex-col gap-2.5 px-5 lg:max-w-6xl lg:px-10 lg:flex-row lg:items-center lg:gap-4">
+        <div className="flex gap-2.5 lg:w-96">
           <button type="button" aria-label={t.chamarGarcom} onClick={onChamarGarcom}
             className="flex h-12 flex-1 items-center justify-center gap-2 rounded-[18px] bg-superficie px-[18px] text-sm font-bold">
             <IconeSino />
@@ -31,7 +31,7 @@ export function BarraPedido({ quantidade, totalCentavos, onVerPedido, onVerConta
         </div>
         {quantidade > 0 && (
           <button type="button" onClick={onVerPedido}
-            className="flex h-14 items-center gap-2.5 rounded-[18px] bg-escuro px-[18px] text-[15px] font-bold text-sobre-escuro">
+            className="flex h-14 items-center gap-2.5 rounded-[18px] lg:flex-1 bg-escuro px-[18px] text-[15px] font-bold text-sobre-escuro">
             <span className="flex h-[26px] min-w-[26px] items-center justify-center rounded-[9px] bg-destaque text-[13px] text-sobre-destaque">
               {quantidade}
             </span>

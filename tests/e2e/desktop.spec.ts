@@ -119,3 +119,23 @@ test("caixa e admin no computador sem problemas graves de acessibilidade", async
     expect(graves.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`), url).toEqual([]);
   }
 });
+
+test("cardápio do cliente no computador: cartões em colunas e barra alinhada ao conteúdo", async ({ page }) => {
+  await page.goto("/r/demo/mesa/79");
+  await page.getByLabel("Seu nome").fill("Carla");
+  await page.getByRole("button", { name: "Ver cardápio" }).click();
+  const cabecalho = page.locator("main header");
+  await expect(cabecalho).toBeVisible();
+  await semRolagemLateral(page, "cardápio no computador");
+
+  const colunas = await page.getByRole("region", { name: "Lanches" }).getByRole("article")
+    .evaluateAll((els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().x))).size);
+  expect(colunas, "cartões lado a lado").toBeGreaterThanOrEqual(3);
+
+  const [topo, garcom] = await Promise.all([
+    cabecalho.boundingBox(),
+    page.getByRole("button", { name: /garçom/i }).boundingBox(),
+  ]);
+  expect(Math.abs(garcom!.x - topo!.x), "barra alinhada ao conteúdo").toBeLessThanOrEqual(1);
+  expect(topo!.width).toBeGreaterThan(900);
+});
