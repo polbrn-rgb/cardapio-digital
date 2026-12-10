@@ -17,6 +17,8 @@ const MANCHETE: Record<EstiloCardapio["cartao"], string> = {
   grade: "text-[28px] font-extrabold tracking-tight",
   lista: "text-[30px] font-medium tracking-tight",
   vitrine: "text-[44px] font-medium leading-none",
+  compacto: "text-[24px] font-bold tracking-tight",
+  cartoes: "text-[28px] font-extrabold tracking-tight",
 };
 
 interface Props {
@@ -55,7 +57,7 @@ export function CardapioMesa({ cardapio, cliente, onAbrirProduto, onAdicionarRap
   );
   const cabecalhoSecao = (titulo: string | undefined, n: number) => (
     <div className="mb-3.5 flex items-baseline justify-between">
-      <h2 className="font-titulo text-[21px] font-bold tracking-tight">{titulo}</h2>
+      <h2 className="font-titulo text-[21px] font-bold tracking-tight text-marca-texto">{titulo}</h2>
       <span className="text-[13px] text-texto-suave">{t.opcoes(n)}</span>
     </div>
   );
@@ -65,7 +67,7 @@ export function CardapioMesa({ cardapio, cliente, onAbrirProduto, onAdicionarRap
       <CabecalhoMesa restaurante={restaurante.nome} logoUrl={restaurante.logoUrl} mesa={mesa} cliente={cliente} extra={extra} />
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
         <h1 className={`mt-1 font-titulo leading-tight ${MANCHETE[estilo.cartao]}`}>
-          {linha1.replace("{nome}", cliente)}<br /><span className={estilo.cartao === "grade" ? "" : "text-destaque"}>{linha2}</span>
+          {linha1.replace("{nome}", cliente)}<br /><span className={estilo.cartao === "grade" ? "" : "text-marca-texto"}>{linha2}</span>
         </h1>
         <div className="lg:w-96"><CampoBusca valor={busca} onMudar={setBusca} placeholder={t.buscaExemplo} /></div>
       </div>

@@ -12,6 +12,9 @@
   --color-sobre-escuro: var(--cor-sobre-escuro);
   --color-placeholder: var(--cor-placeholder);
   --color-linha: var(--cor-linha);
+  --color-marca-texto: var(--marca-texto);
+  --color-marca-suave: var(--marca-suave);
+  --color-marca-linha: var(--marca-linha);
   --radius-card: var(--raio-card);
   --radius-controle: var(--raio-controle);
   --font-sans: var(--fonte-corpo), system-ui, sans-serif;

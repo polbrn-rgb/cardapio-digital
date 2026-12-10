@@ -27,4 +27,11 @@ describe("ChipsCategorias", () => {
     rerender(<ChipsCategorias categorias={categorias} ativa="bebidas" onSelecionar={() => {}} />);
     expect(rolar).toHaveBeenCalledWith(expect.objectContaining({ left: expect.any(Number) }));
   });
+
+  it("abas na cor da marca: a ativa cheia, as outras em tom suave da marca", () => {
+    render(<ChipsCategorias categorias={categorias} ativa="lanches" onSelecionar={() => {}} />);
+    expect(screen.getByRole("button", { name: "Lanches" }).className).toContain("bg-destaque");
+    expect(screen.getByRole("button", { name: "Bebidas" }).className).toContain("bg-marca-suave");
+    expect(screen.getByRole("button", { name: "Bebidas" }).className).toContain("text-marca-texto");
+  });
 });
