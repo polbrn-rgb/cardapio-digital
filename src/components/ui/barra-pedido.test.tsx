@@ -30,8 +30,10 @@ describe("BarraPedido", () => {
     expect(onVerConta).toHaveBeenCalledOnce();
   });
 
-  it("a barra fixa fica na cor da marca", () => {
+  it("sem faixa de cor: o fundo da barra é o da página e só os botões usam a marca", () => {
     const { container } = render(<BarraPedido quantidade={1} totalCentavos={100} onVerPedido={() => {}} onVerConta={() => {}} onChamarGarcom={() => {}} />);
-    expect(container.firstElementChild?.className).toContain("bg-destaque");
+    expect(container.firstElementChild?.className).toContain("bg-fundo");
+    expect(screen.getByRole("button", { name: /ver pedido/i }).className).toContain("bg-destaque");
+    expect(screen.getByRole("button", { name: "Conta" }).className).toContain("bg-marca-suave");
   });
 });

@@ -28,10 +28,11 @@ describe("ChipsCategorias", () => {
     expect(rolar).toHaveBeenCalledWith(expect.objectContaining({ left: expect.any(Number) }));
   });
 
-  it("faixa fixa na cor da marca: aba ativa em branco, as outras sobre a marca", () => {
+  it("sem faixa de cor: só as abas na cor da marca (ativa cheia, as outras em tom suave)", () => {
     render(<ChipsCategorias categorias={categorias} ativa="lanches" onSelecionar={() => {}} />);
-    expect(screen.getByRole("navigation").className).toContain("bg-destaque");
-    expect(screen.getByRole("button", { name: "Lanches" }).className).toContain("bg-sobre-destaque");
-    expect(screen.getByRole("button", { name: "Bebidas" }).className).toContain("text-sobre-destaque");
+    expect(screen.getByRole("navigation").className).toContain("bg-fundo");
+    expect(screen.getByRole("navigation").className).not.toContain("bg-destaque");
+    expect(screen.getByRole("button", { name: "Lanches" }).className).toContain("bg-destaque");
+    expect(screen.getByRole("button", { name: "Bebidas" }).className).toContain("bg-marca-suave");
   });
 });
