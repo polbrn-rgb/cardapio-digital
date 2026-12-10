@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { filtrarProdutos, secoesDoCardapio } from "@/domain/filtro";
+import { abreFolhaAoAdicionar } from "@/domain/item";
 import type { Produto } from "@/domain/tipos";
 import type { Cardapio } from "@/lib/repositorio/tipos";
 import { CabecalhoMesa } from "../ui/cabecalho-mesa";
@@ -51,7 +52,7 @@ export function CardapioMesa({ cardapio, cliente, onAbrirProduto, onAdicionarRap
       {lista.map((p) => (
         <CardProduto key={p.id} variante={estilo.cartao} nome={p.nome} descricao={p.descricao} precoCentavos={p.precoCentavos} fotoUrl={p.fotoUrl}
           onAbrir={() => onAbrirProduto(p)}
-          onAdicionar={() => (p.adicionais?.length ? onAbrirProduto(p) : onAdicionarRapido(p))} />
+          onAdicionar={() => (abreFolhaAoAdicionar(p, restaurante.observacoes) ? onAbrirProduto(p) : onAdicionarRapido(p))} />
       ))}
     </div>
   );

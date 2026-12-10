@@ -19,6 +19,7 @@ async function clientePede(browser: Browser, mesa: number, nome: string, produto
   await page.getByRole("button", { name: "Ver cardápio" }).click();
   await page.getByRole("button", { name: "Bebidas" }).click();
   await page.getByRole("button", { name: `Adicionar ${produto}` }).click();
+  await page.getByRole("dialog", { name: produto }).getByRole("button", { name: /^Adicionar/ }).click();
   await page.getByRole("button", { name: /ver pedido/i }).click();
   await page.getByRole("button", { name: /enviar pedido/i }).click();
   await expect(page.getByRole("status")).toContainText("Pedido enviado");

@@ -25,7 +25,11 @@ test("pede o nome antes de mostrar o cardápio", async ({ page }, info) => {
 test("monta o pedido, envia e vê a conta com taxa de serviço", async ({ page }, info) => {
   await entrar(page, mesaDo(info, 2), "Ana");
   await page.getByRole("button", { name: "Bebidas" }).click();
-  await page.getByRole("button", { name: "Adicionar Suco de laranja" }).click(); // sem adicionais: entra direto
+  await page.getByRole("button", { name: "Adicionar Suco de laranja" }).click(); // sem adicionais: abre a folha para a observação
+  const suco = page.getByRole("dialog", { name: "Suco de laranja" });
+  await expect(suco.getByLabel("Observação")).toBeVisible();
+  await suco.getByLabel("Observação").fill("sem gelo");
+  await suco.getByRole("button", { name: /^Adicionar/ }).click();
 
   await page.getByRole("button", { name: "Lanches" }).click();
   await page.getByRole("button", { name: "Ver Smash duplo da casa" }).click();
@@ -55,6 +59,7 @@ test("conta separa quem pediu em cada celular", async ({ page, browser }, info) 
   await entrar(page, mesa, "Ana");
   await page.getByRole("button", { name: "Bebidas" }).click();
   await page.getByRole("button", { name: "Adicionar Suco de laranja" }).click();
+  await page.getByRole("dialog", { name: "Suco de laranja" }).getByRole("button", { name: /^Adicionar/ }).click();
   await page.getByRole("button", { name: /ver pedido/i }).click();
   await page.getByRole("button", { name: /enviar pedido/i }).click();
 
@@ -62,6 +67,7 @@ test("conta separa quem pediu em cada celular", async ({ page, browser }, info) 
   await entrar(outroCelular, mesa, "Bruno");
   await outroCelular.getByRole("button", { name: "Bebidas" }).click();
   await outroCelular.getByRole("button", { name: "Adicionar Limonada suíça" }).click();
+  await outroCelular.getByRole("dialog", { name: "Limonada suíça" }).getByRole("button", { name: /^Adicionar/ }).click();
   await outroCelular.getByRole("button", { name: /ver pedido/i }).click();
   await outroCelular.getByRole("button", { name: /enviar pedido/i }).click();
   await expect(outroCelular.getByRole("status")).toContainText("Pedido enviado");
