@@ -16,6 +16,7 @@ import { CartaoPedido } from "./cartao-pedido";
 import { FaixaAlertas } from "./faixa-alertas";
 import { liberarSom, tocarPedidoNovo } from "./som";
 import { useAoVivo } from "./use-ao-vivo";
+import { faixaTopo, sobreFaixa } from "../ui/estilo-app";
 
 export function PainelCozinha({ slug, inicial }: { slug: string; inicial: Painel }) {
   const [painel, setPainel] = useState(inicial);
@@ -63,10 +64,10 @@ export function PainelCozinha({ slug, inicial }: { slug: string; inicial: Painel
 
   return (
     <div className="flex min-h-dvh flex-col bg-superficie">
-      <header className="sticky top-0 z-10 bg-fundo/95 backdrop-blur">
+      <header className={faixaTopo}>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
           <h1 className="text-xl font-extrabold tracking-tight">Cozinha</h1>
-          <span className="rounded-full bg-superficie px-2.5 py-1 text-sm font-bold tabular-nums">{pedidos.length} pedidos</span>
+          <span className={`rounded-full ${sobreFaixa} px-2.5 py-1 text-sm font-bold tabular-nums`}>{pedidos.length} pedidos</span>
           <span className="flex-1" />
           <div className="flex flex-wrap items-center gap-1">
             <button type="button" onClick={ligarSom} aria-pressed={som}

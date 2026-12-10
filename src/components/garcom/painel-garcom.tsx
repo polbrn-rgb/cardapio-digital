@@ -11,6 +11,7 @@ import { CarregandoLista } from "../ui/carregando-lista";
 import { Folha } from "../ui/folha";
 import { CartaoChamado, CartaoConfirmar, LinhaMesa } from "./cartoes";
 import { ContaGarcom } from "./conta-garcom";
+import { faixaTopo } from "../ui/estilo-app";
 
 interface Dados { painel: Painel; mesas: MesaAberta[] }
 type ContaAberta = { tabId: string; mesa: number; conta: ContaMesa | null } | null;
@@ -59,7 +60,7 @@ export function PainelGarcom({ slug, inicial }: { slug: string; inicial: Dados }
 
   return (
     <div className="min-h-dvh bg-superficie">
-      <header className="sticky top-0 z-10 flex items-center gap-2 bg-fundo/95 px-4 py-3 backdrop-blur">
+      <header className={`${faixaTopo} flex items-center gap-2 px-4 py-3`}>
         <h1 className="flex-1 text-xl font-extrabold tracking-tight">Garçom</h1>
         <Link href={`/r/${slug}/cozinha`} className="flex h-10 items-center rounded-controle px-3 text-sm font-semibold">Cozinha</Link>
         <button type="button" onClick={() => sairDaEquipe()} className="h-10 rounded-controle px-3 text-sm font-semibold text-texto-suave">Sair</button>

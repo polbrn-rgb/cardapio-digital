@@ -4,7 +4,7 @@ import type { Tema } from "./tema";
 export const marcaZeroEspera: Pick<Tema, "fontes" | "cores" | "raio"> = {
   fontes: { corpo: "var(--f-dm-sans)", titulo: "var(--f-oswald)" },
   cores: {
-    fundo: "#F9F6F0",
+    fundo: "#FFFFFF",
     superficie: "#EAE2D6",
     texto: "#191816",
     textoSuave: "#4F483F",

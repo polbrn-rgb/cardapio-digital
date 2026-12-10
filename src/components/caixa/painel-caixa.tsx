@@ -18,6 +18,7 @@ import { useAviso } from "../ui/use-aviso";
 import { useTelaGrande } from "../ui/use-tela-grande";
 import { ContaCaixa } from "./conta-caixa";
 import { ErroCaixa, ResumoFechamento } from "./fechamento";
+import { faixaTopo } from "../ui/estilo-app";
 
 type Aberta = { tipo: "mesa"; mesa: MesaAberta; caixa: CaixaMesa | null; erro?: string } | { tipo: "dia"; dia?: string; fechamento?: Fechamento; erro?: string } | { tipo: "impressora" } | null;
 const botaoTopo = "h-11 touch-manipulation rounded-controle px-3 text-sm font-semibold";
@@ -97,7 +98,7 @@ export function PainelCaixa({ slug, restaurante, inicial }: { slug: string; rest
 
   return (
     <div className="min-h-dvh bg-superficie">
-      <header className="sticky top-0 z-10 flex flex-wrap items-center gap-1 bg-fundo/95 px-4 py-3 backdrop-blur lg:px-6">
+      <header className={`${faixaTopo} flex flex-wrap items-center gap-1 px-4 py-3 lg:px-6`}>
         <h1 className="flex-1 text-xl font-extrabold tracking-tight">Caixa</h1>
         <button type="button" onClick={abrirDia} className={botaoTopo}>Fechamento</button>
         <button type="button" onClick={() => setAberta({ tipo: "impressora" })} className={botaoTopo}>Impressora</button>
