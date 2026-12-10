@@ -61,12 +61,14 @@ export function CardapioMesa({ cardapio, cliente, onAbrirProduto, onAdicionarRap
   );
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-col gap-4 px-5 pt-5 pb-44">
+    <main className="mx-auto flex w-full max-w-xl flex-col gap-4 px-5 pt-5 pb-44 lg:max-w-6xl lg:gap-6 lg:px-10 lg:pt-8 lg:pb-40">
       <CabecalhoMesa restaurante={restaurante.nome} logoUrl={restaurante.logoUrl} mesa={mesa} cliente={cliente} extra={extra} />
-      <h1 className={`mt-1 font-titulo leading-tight ${MANCHETE[estilo.cartao]}`}>
-        {linha1.replace("{nome}", cliente)}<br /><span className={estilo.cartao === "grade" ? "" : "text-destaque"}>{linha2}</span>
-      </h1>
-      <CampoBusca valor={busca} onMudar={setBusca} placeholder={t.buscaExemplo} />
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+        <h1 className={`mt-1 font-titulo leading-tight ${MANCHETE[estilo.cartao]}`}>
+          {linha1.replace("{nome}", cliente)}<br /><span className={estilo.cartao === "grade" ? "" : "text-destaque"}>{linha2}</span>
+        </h1>
+        <div className="lg:w-96"><CampoBusca valor={busca} onMudar={setBusca} placeholder={t.buscaExemplo} /></div>
+      </div>
       <ChipsCategorias variante={estilo.chips} categorias={abas} ativa={buscando ? "" : ativa} onSelecionar={selecionar} />
       {buscando ? (
         <section className="mt-2" aria-live="polite">

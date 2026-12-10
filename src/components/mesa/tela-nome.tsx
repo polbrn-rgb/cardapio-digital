@@ -31,7 +31,7 @@ export function TelaNome({ restaurante, mesa, pronto, onEntrar, extra }: Props) 
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col justify-between px-6 pt-16 pb-8">
+    <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col justify-between px-6 pt-16 pb-8 lg:justify-center lg:gap-12">
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-3">
           <span className="rounded-controle bg-superficie px-3 py-1.5 text-sm font-bold">{t.mesa(mesa)}</span>

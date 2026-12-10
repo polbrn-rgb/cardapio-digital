@@ -57,7 +57,7 @@ function CardLista(p: Props) {
 function CardVitrine(p: Props) {
   return (
     <article className="flex flex-col gap-3.5">
-      <Foto {...p} sizes="100vw" className="h-52 w-full rounded-card" />
+      <Foto {...p} sizes="(min-width: 1024px) 33vw, 100vw" className="h-52 w-full rounded-card" />
       <div className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h3 className="font-titulo text-2xl leading-tight font-semibold">{p.nome}</h3>
@@ -76,7 +76,7 @@ function CardVitrine(p: Props) {
 function CardGrade(p: Props) {
   return (
     <article className="flex flex-col gap-2">
-      <Foto {...p} sizes="50vw" className="aspect-square rounded-card" />
+      <Foto {...p} sizes="(min-width: 1024px) 25vw, 50vw" className="aspect-square rounded-card" />
       <h3 className="text-[15px] leading-tight font-bold">{p.nome}</h3>
       <div className="flex items-center justify-between">
         <span className="text-[15px] font-bold">{formatarMoeda(p.precoCentavos)}</span>
@@ -94,7 +94,7 @@ export function CardProduto(props: Props) {
 
 /** Como os cartões se arrumam na tela em cada layout. */
 export const containerCartoes: Record<EstiloCardapio["cartao"], string> = {
-  grade: "grid grid-cols-2 gap-3.5",
-  lista: "flex flex-col",
-  vitrine: "flex flex-col gap-8",
+  grade: "grid grid-cols-2 gap-3.5 lg:grid-cols-4 lg:gap-5",
+  lista: "flex flex-col lg:grid lg:grid-cols-2 lg:gap-x-12",
+  vitrine: "flex flex-col gap-8 lg:grid lg:grid-cols-3 lg:gap-x-6 lg:gap-y-10",
 };
