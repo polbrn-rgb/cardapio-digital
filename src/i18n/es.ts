@@ -16,7 +16,7 @@ export const es: Textos = {
   confirmarGarcomTexto: (mesa: number) => `Alguien del equipo irá a la mesa ${mesa}.`,
   simChamar: "Sí, llamar",
   cancelar: "Cancelar",
-  manchete: { fresco: ["Pide directo", "desde tu mesa."], bistro: ["Hola, {nome}.", "¿Qué va a ser hoy?"], noite: ["Carta de", "la noche"] },
+  manchete: { fresco: ["Pide directo", "desde tu mesa."], bistro: ["Hola, {nome}.", "¿Qué va a ser hoy?"], noite: ["Carta de", "la noche"], compacto: ["Todo a mano,", "sin fila."], cartoes: ["Hoy hay,", "¡{nome}!"] },
   buscaExemplo: "Hamburguesa, jugo, postre…",
   buscar: "Buscar en la carta",
   categorias: "Categorías",

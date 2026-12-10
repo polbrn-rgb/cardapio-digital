@@ -5,10 +5,11 @@ import type { Categoria } from "@/domain/tipos";
 import { useTextos } from "@/i18n";
 import type { EstiloCardapio } from "@/themes/tema";
 
+// Ativa = cor da marca cheia; inativa = tom suave da marca combinado com o fundo do tema.
 const ESTILOS = {
-  pilula: { nav: "gap-2", base: "rounded-controle px-4", ativo: "bg-escuro font-bold text-sobre-escuro", inativo: "bg-superficie text-texto" },
-  sublinhado: { nav: "gap-6 border-b border-linha", base: "border-b-2 px-0", ativo: "border-destaque font-semibold", inativo: "border-transparent text-texto-suave" },
-  contorno: { nav: "gap-2", base: "rounded-full border px-[18px]", ativo: "border-destaque bg-destaque font-bold text-sobre-destaque", inativo: "border-linha text-texto" },
+  pilula: { nav: "gap-2", base: "rounded-controle px-4", ativo: "bg-destaque font-bold text-sobre-destaque", inativo: "bg-marca-suave text-marca-texto" },
+  sublinhado: { nav: "gap-6 border-b border-marca-linha", base: "border-b-2 px-0", ativo: "border-destaque font-bold text-marca-texto", inativo: "border-transparent text-marca-texto" },
+  contorno: { nav: "gap-2", base: "rounded-full border px-[18px]", ativo: "border-destaque bg-destaque font-bold text-sobre-destaque", inativo: "border-marca-linha bg-marca-suave text-marca-texto" },
 } satisfies Record<EstiloCardapio["chips"], Record<string, string>>;
 
 interface Props {

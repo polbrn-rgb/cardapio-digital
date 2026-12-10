@@ -1,8 +1,10 @@
-export type TemaId = "fresco" | "bistro" | "noite";
+import { luminancia, paletaDaMarca } from "./paleta";
+
+export type TemaId = "fresco" | "bistro" | "noite" | "compacto" | "cartoes";
 
 /** Como o cardápio se organiza em cada layout (além das cores). */
 export interface EstiloCardapio {
-  cartao: "grade" | "lista" | "vitrine";
+  cartao: "grade" | "lista" | "vitrine" | "compacto" | "cartoes";
   chips: "pilula" | "sublinhado" | "contorno";
 }
 
@@ -37,19 +39,14 @@ export function temaParaCssVars(tema: Pick<Tema, "fontes" | "cores" | "raio">): 
   vars["--fonte-titulo"] = tema.fontes.titulo;
   vars["--raio-card"] = tema.raio.card;
   vars["--raio-controle"] = tema.raio.controle;
+  const marca = paletaDaMarca({ destaque: tema.cores.destaque, fundo: tema.cores.fundo, texto: tema.cores.texto });
+  vars["--marca-texto"] = marca.texto;
+  vars["--marca-suave"] = marca.suave;
+  vars["--marca-linha"] = marca.linha;
   return vars;
 }
 
 const corValida = (cor: string) => /^#[0-9a-f]{6}$/i.test(cor);
-
-/** Luminância relativa (WCAG) de uma cor #RRGGBB, de 0 (preto) a 1 (branco). */
-function luminancia(cor: string): number {
-  const [r, g, b] = [1, 3, 5].map((i) => {
-    const c = parseInt(cor.slice(i, i + 2), 16) / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
 
 /** Aplica a cor da marca do restaurante sobre o tema, com texto legível por cima. */
 export function comDestaque(tema: Tema, cor: string): Tema {

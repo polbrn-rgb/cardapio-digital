@@ -18,7 +18,7 @@ export const pt = {
   simChamar: "Sim, chamar",
   cancelar: "Cancelar",
   /** {nome} vira o nome do cliente; a 2ª linha sai na cor de destaque. */
-  manchete: { fresco: ["Peça direto", "da sua mesa."], bistro: ["Olá, {nome}.", "O que vai ser hoje?"], noite: ["Carta da", "noite"] } as Record<TemaId, [string, string]>,
+  manchete: { fresco: ["Peça direto", "da sua mesa."], bistro: ["Olá, {nome}.", "O que vai ser hoje?"], noite: ["Carta da", "noite"], compacto: ["Tudo à mão,", "sem fila."], cartoes: ["Hoje tem,", "{nome}!"] } as Record<TemaId, [string, string]>,
   buscaExemplo: "Hambúrguer, suco, sobremesa…",
   buscar: "Buscar no cardápio",
   categorias: "Categorias",

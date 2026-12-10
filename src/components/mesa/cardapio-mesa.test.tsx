@@ -13,10 +13,10 @@ const cardapio = (tema: Cardapio["restaurante"]["tema"]): Cardapio => ({
 const acoes = { onAbrirProduto: vi.fn(), onAdicionarRapido: vi.fn() };
 
 describe("CardapioMesa em cada layout", () => {
-  it("Fresco: manchete padrão, sem descrição no cartão", () => {
+  it("Fresco: manchete padrão e descrição curta no cartão", () => {
     render(<CardapioMesa cardapio={cardapio("fresco")} cliente="Ana" {...acoes} />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Peça diretoda sua mesa.");
-    expect(screen.queryByText("Cogumelos frescos")).toBeNull();
+    expect(screen.getByText("Cogumelos frescos")).toBeInTheDocument();
   });
 
   it("Bistrô: cumprimenta o cliente pelo nome e mostra a descrição", () => {
@@ -29,6 +29,20 @@ describe("CardapioMesa em cada layout", () => {
     render(<CardapioMesa cardapio={cardapio("noite")} cliente="Ana" {...acoes} />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Carta danoite");
     expect(screen.getByText("Cogumelos frescos")).toBeInTheDocument();
+  });
+});
+
+describe("CardapioMesa nos layouts novos", () => {
+  it.each(["compacto", "cartoes"] as const)("%s: mostra produto, preço e botão de adicionar", (tema) => {
+    render(<CardapioMesa cardapio={cardapio(tema)} cliente="Ana" {...acoes} />);
+    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
+    expect(screen.getByText("Cogumelos frescos")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Adicionar Risoto/ })).toBeInTheDocument();
+  });
+
+  it("títulos das categorias usam a cor da marca", () => {
+    render(<CardapioMesa cardapio={cardapio("fresco")} cliente="Ana" {...acoes} />);
+    expect(screen.getByRole("heading", { level: 2, name: "Pratos" }).className).toContain("text-marca-texto");
   });
 });
 
