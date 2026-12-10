@@ -19,7 +19,7 @@ export function CabecalhoMesa({ restaurante, logoUrl, mesa, cliente, extra }: Pr
   const t = useTextos();
   return (
     <header className="flex items-center gap-3">
-      <div aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-controle bg-destaque font-extrabold text-sobre-destaque">
+      <div aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-destaque ring-2 ring-destaque ring-offset-2 ring-offset-fundo font-extrabold text-sobre-destaque">
         {/* eslint-disable-next-line @next/next/no-img-element -- logo pequena, já comprimida no upload */}
         {logoUrl ? <img src={logoUrl} alt="" className="size-full object-cover" /> : iniciais(restaurante)}
       </div>

@@ -7,7 +7,7 @@ export const bistro: Tema = {
   estilo: { cartao: "lista", chips: "sublinhado" },
   fontes: { corpo: "var(--f-inter)", titulo: "var(--f-fraunces)" },
   cores: {
-    fundo: "#F6F1EA",
+    fundo: "#FFFFFF",
     superficie: "#EEE5D9",
     texto: "#2A211C",
     textoSuave: "#6B5D52",

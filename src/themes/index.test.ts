@@ -31,4 +31,8 @@ describe("temas", () => {
     expect(contraste(m.destaque, m.superficie)).toBeGreaterThanOrEqual(4.5);
     expect(contraste(m.textoSuave, m.superficie)).toBeGreaterThanOrEqual(4.5);
   });
+
+  it("o fundo é branco em todos os layouts claros", () => {
+    for (const t of LISTA_TEMAS.filter((t) => t.id !== "noite")) expect(t.cores.fundo, t.nome).toBe("#FFFFFF");
+  });
 });

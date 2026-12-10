@@ -1,4 +1,4 @@
-import { luminancia, paletaDaMarca } from "./paleta";
+import { contraste, paletaDaMarca } from "./paleta";
 
 export type TemaId = "fresco" | "bistro" | "noite" | "compacto" | "cartoes";
 
@@ -51,7 +51,8 @@ const corValida = (cor: string) => /^#[0-9a-f]{6}$/i.test(cor);
 /** Aplica a cor da marca do restaurante sobre o tema, com texto legível por cima. */
 export function comDestaque(tema: Tema, cor: string): Tema {
   if (!corValida(cor)) throw new Error("A cor deve estar no formato #RRGGBB.");
-  const sobreDestaque = luminancia(cor) > 0.179 ? "#141414" : "#FFFFFF";
+  // Escolhe o texto (escuro ou branco) com mais contraste sobre a cor.
+  const sobreDestaque = contraste(cor, "#141414") > contraste(cor, "#FFFFFF") ? "#141414" : "#FFFFFF";
   return { ...tema, cores: { ...tema.cores, destaque: cor, sobreDestaque } };
 }
 
