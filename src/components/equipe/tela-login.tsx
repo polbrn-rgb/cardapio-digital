@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { useEnviando } from "../ui/use-enviando";
 import { useHidratado } from "../ui/use-hidratado";
 import { botaoEntrada, campoEntrada as campo, linkDiscreto, telaEntrada } from "./estilo-equipe";
 import { Marca } from "@/components/ui/marca";
@@ -13,7 +14,7 @@ interface Props {
 export function TelaLogin({ onEntrar }: Props) {
   const [erro, setErro] = useState<string | null>(null);
   const hidratado = useHidratado();
-  const [entrando, setEntrando] = useState(false);
+  const [entrando, setEntrando] = useEnviando();
 
   async function enviar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();

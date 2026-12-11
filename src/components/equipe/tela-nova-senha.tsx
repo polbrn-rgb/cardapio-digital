@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useEnviando } from "../ui/use-enviando";
 import { useHidratado } from "../ui/use-hidratado";
 import { botaoEntrada, campoEntrada, telaEntrada } from "./estilo-equipe";
 import { Marca } from "@/components/ui/marca";
@@ -13,7 +14,7 @@ interface Props {
 export function TelaNovaSenha({ obrigatoria, onSalvar }: Props) {
   const [erro, setErro] = useState<string | null>(null);
   const hidratado = useHidratado();
-  const [salvando, setSalvando] = useState(false);
+  const [salvando, setSalvando] = useEnviando();
 
   async function enviar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
