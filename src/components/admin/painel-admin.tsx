@@ -53,10 +53,11 @@ export function PainelAdmin({ slug, inicial }: { slug: string; inicial: DadosAdm
           ))}
         </nav>
       </header>
-      <main role="tabpanel" aria-label={ABAS[aba]} className="mx-auto max-w-xl px-4 pt-3 pb-16 lg:max-w-5xl">
-        {aba === "cardapio" && <AbaCardapio {...props} />}
+      <main role="tabpanel" aria-label={ABAS[aba]} className="mx-auto max-w-5xl px-4 pt-3 pb-16">
+        {/* Tudo alinhado à esquerda com o cabeçalho; formulários ficam estreitos para ler bem no PC. */}
+        {aba === "cardapio" && <div className="max-w-xl lg:max-w-none"><AbaCardapio {...props} /></div>}
         {aba !== "cardapio" && (
-          <div className="mx-auto max-w-xl">
+          <div className="max-w-xl">
             {aba === "marca" && <AbaMarca {...props} />}
             {aba === "mesas" && <AbaMesas {...props} />}
             {aba === "equipe" && <AbaEquipe {...props} />}

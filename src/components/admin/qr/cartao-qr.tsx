@@ -15,10 +15,13 @@ interface Props extends DadosCartao {
 
 const botao = "h-11 rounded-controle bg-superficie px-4 text-sm font-semibold print:hidden";
 
-/** Folha A6 (10x15 cm): tudo em `cqw` (1% da largura), então a prévia e a impressão têm a mesma proporção. */
+/**
+ * Folha A6 (10x15 cm): tudo em `cqw` (1% da largura), então a prévia e a impressão têm a mesma proporção.
+ * Na impressão o cartão (84x126 mm) fica centralizado dentro da margem de 8 mm da página.
+ */
 function FolhaA6({ numero, url, nome, logoUrl, opcoes }: Omit<Props, "onBaixar">) {
   return (
-    <div className="mx-auto aspect-[2/3] w-full max-w-[100mm] [container-type:inline-size] print:h-[150mm] print:w-[100mm] print:break-after-page">
+    <div className="mx-auto aspect-[2/3] w-full max-w-[100mm] [container-type:inline-size] print:mt-[4mm] print:h-[126mm] print:w-[84mm] print:break-after-page">
       {/* cqw só vale nos filhos do contêiner: borda, raio e fundo ficam aqui dentro */}
       <div className="flex size-full flex-col items-center justify-center gap-[3cqw] rounded-[6cqw] border-[0.8cqw] border-solid text-center [print-color-adjust:exact]"
         style={{ background: opcoes.corFundo, color: opcoes.corModulos, borderColor: opcoes.corModulos }}>

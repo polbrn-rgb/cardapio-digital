@@ -140,3 +140,17 @@ test("cardápio do cliente no computador: cartões em colunas e barra alinhada a
   expect(Math.abs(garcom!.x - topo!.x), "barra alinhada ao conteúdo").toBeLessThanOrEqual(1);
   expect(topo!.width).toBeGreaterThan(900);
 });
+
+test("admin no computador: conteúdo das abas alinhado à esquerda com o cabeçalho", async ({ page }) => {
+  await entrar(page);
+  await page.goto("/r/demo/admin");
+  await page.getByRole("tab", { name: "Mesas" }).click();
+  const [titulo, campo, outras] = await Promise.all([
+    page.getByRole("heading", { level: 1 }).boundingBox(),
+    page.getByLabel("Quantas mesas o restaurante tem?").boundingBox(),
+    page.getByRole("navigation", { name: "Outras telas" }).boundingBox(),
+  ]);
+  expect(Math.abs(campo!.x - titulo!.x)).toBeLessThanOrEqual(20);
+  expect(Math.abs(outras!.x - titulo!.x)).toBeLessThanOrEqual(2);
+  await semRolagemLateral(page, "admin");
+});
