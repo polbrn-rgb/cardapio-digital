@@ -14,9 +14,12 @@ interface Props {
   mesas: { numero: number; url: string }[];
 }
 
-/** Define o tamanho do papel na impressão: A6 (uma mesa por folha) ou A4 (vários por folha). */
+/**
+ * Define o tamanho do papel na impressão: A6 (uma mesa por folha) ou A4 (vários por folha).
+ * A6 tem margem de 8 mm: impressoras comuns não imprimem rente à borda e cortavam o topo do cartão.
+ */
 const PAPEL = {
-  a6: "@page { size: 100mm 150mm; margin: 0 }",
+  a6: "@page { size: 100mm 150mm; margin: 8mm }",
   mesa: "@page { size: A4; margin: 10mm }",
 };
 

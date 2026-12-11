@@ -31,6 +31,15 @@ test("QR: folha A6 tem proporção 10x15, texto personalizado e PNG a 300 dpi", 
   expect(caixa!.height / caixa!.width).toBeCloseTo(1.5, 1);
   expect(await semRolagemLateral(page)).toBe(true);
 
+  // Impressão: margem de segurança na página, senão a impressora corta o topo do cartão.
+  const regrasPagina = await page.evaluate(() => [...document.querySelectorAll("style")].map((e) => e.textContent).join(" "));
+  expect(regrasPagina).toContain("@page { size: 100mm 150mm; margin: 8mm }");
+  await page.emulateMedia({ media: "print" });
+  const impresso = await cartao.getByRole("img", { name: "Código QR da mesa 3", exact: true }).locator("xpath=../../..").boundingBox();
+  expect(impresso!.width).toBeLessThan(100 * 96 / 25.4); // menor que o papel A6 (100 mm)
+  expect(impresso!.height / impresso!.width).toBeCloseTo(1.5, 1);
+  await page.emulateMedia({ media: "screen" });
+
   const baixando = page.waitForEvent("download");
   await cartao.getByRole("button", { name: /Baixar PNG/ }).click();
   const arquivo = await baixando;
