@@ -60,6 +60,16 @@ export async function salvarMarca(slug: string, marca: unknown) {
   return mudar(slug, (repo, s) => repo.salvarMarca(s, marcaValida.parse(marca)));
 }
 
+const statusValido = z.object({ fotoUrl: urlImagem, legenda: z.string().max(120).optional() });
+
+export async function postarStatus(slug: string, foto: unknown) {
+  return mudar(slug, (repo, s) => repo.postarStatus(s, statusValido.parse(foto)));
+}
+
+export async function removerStatus(slug: string, idStatus: string) {
+  return mudar(slug, (repo) => repo.removerStatus(id.parse(idStatus)));
+}
+
 export async function definirMesas(slug: string, total: number) {
   return mudar(slug, (repo, s) => repo.definirMesas(s, z.number().int().min(1).max(300).parse(total)));
 }

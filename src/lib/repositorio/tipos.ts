@@ -4,6 +4,7 @@ import type { Assinatura } from "@/domain/assinatura";
 import type { StatusPedido } from "@/domain/pedido";
 import type { Categoria, ItemConta, Produto } from "@/domain/tipos";
 import type { Idioma } from "@/domain/idioma";
+import type { FotoStatus } from "@/domain/status";
 import type { TemaId } from "@/themes/tema";
 
 export interface Cardapio {
@@ -11,6 +12,8 @@ export interface Cardapio {
   mesa: number;
   categorias: Categoria[];
   produtos: Produto[];
+  /** Fotos do status (no ar nas últimas 24 h), da mais antiga para a mais nova. */
+  status: FotoStatus[];
 }
 
 export interface ItemContaMesa extends ItemConta {

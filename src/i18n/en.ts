@@ -59,5 +59,9 @@ export const en: Textos = {
   garcomChamado: "Waiter called! We're on our way.",
   contaSolicitada: "Bill requested! We're on our way.",
   fechar: "Close",
+  verStatus: (nome) => `See ${nome}'s status`,
+  statusDe: (nome) => `${nome}'s status`,
+  fotoAnterior: "Previous photo",
+  proximaFoto: "Next photo",
   idioma: "Language",
 };

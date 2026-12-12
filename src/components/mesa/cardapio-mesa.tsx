@@ -5,13 +5,13 @@ import { filtrarProdutos, secoesDoCardapio } from "@/domain/filtro";
 import { abreFolhaAoAdicionar } from "@/domain/item";
 import type { Produto } from "@/domain/tipos";
 import type { Cardapio } from "@/lib/repositorio/tipos";
-import { CabecalhoMesa } from "../ui/cabecalho-mesa";
 import { CampoBusca } from "../ui/campo-busca";
 import { useTextos } from "@/i18n";
 import { temaPorId } from "@/themes";
 import type { EstiloCardapio } from "@/themes/tema";
 import { CardProduto, containerCartoes } from "../ui/card-produto";
 import { ChipsCategorias } from "../ui/chips-categorias";
+import { CabecalhoComStatus } from "./cabecalho-com-status";
 import { idSecao, useCategoriaVisivel } from "./use-categoria-visivel";
 
 const MANCHETE: Record<EstiloCardapio["cartao"], string> = {
@@ -33,7 +33,7 @@ interface Props {
 
 export function CardapioMesa({ cardapio, cliente, onAbrirProduto, onAdicionarRapido, extra }: Props) {
   const t = useTextos();
-  const { categorias, produtos, restaurante, mesa } = cardapio;
+  const { categorias, produtos, restaurante } = cardapio;
   const [busca, setBusca] = useState("");
   const buscando = busca.trim() !== "";
   const secoes = secoesDoCardapio(categorias, produtos);
@@ -65,7 +65,7 @@ export function CardapioMesa({ cardapio, cliente, onAbrirProduto, onAdicionarRap
 
   return (
     <main className="mx-auto flex w-full max-w-xl flex-col gap-4 px-5 pt-5 pb-44 lg:max-w-6xl lg:gap-6 lg:px-10 lg:pt-8 lg:pb-40">
-      <CabecalhoMesa restaurante={restaurante.nome} logoUrl={restaurante.logoUrl} mesa={mesa} cliente={cliente} extra={extra} />
+      <CabecalhoComStatus cardapio={cardapio} cliente={cliente} extra={extra} />
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
         <h1 className={`mt-1 font-titulo leading-tight ${MANCHETE[estilo.cartao]}`}>
           {linha1.replace("{nome}", cliente)}<br /><span className={estilo.cartao === "grade" ? "" : "text-marca-texto"}>{linha2}</span>

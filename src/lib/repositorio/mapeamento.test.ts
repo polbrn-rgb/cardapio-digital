@@ -80,3 +80,16 @@ describe("mapearRestauranteEquipe", () => {
       .toEqual({ slug: "bar", nome: "Bar", papel: "equipe", areas: [], assinatura: { pagoAte: "2027-01-10", bloqueado: false } });
   });
 });
+
+describe("mapearStatus", () => {
+  it("converte as linhas de status_fotos", async () => {
+    const { mapearStatus } = await import("./mapeamento");
+    expect(mapearStatus([
+      { id: "s1", foto_url: "https://x/a.webp", legenda: "Oi", criado_em: "2026-12-12T19:00:00Z" },
+      { id: "s2", foto_url: "https://x/b.webp", legenda: null, criado_em: "2026-12-12T19:05:00Z" },
+    ])).toEqual([
+      { id: "s1", fotoUrl: "https://x/a.webp", legenda: "Oi", criadoEm: "2026-12-12T19:00:00Z" },
+      { id: "s2", fotoUrl: "https://x/b.webp", legenda: undefined, criadoEm: "2026-12-12T19:05:00Z" },
+    ]);
+  });
+});

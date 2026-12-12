@@ -19,6 +19,7 @@ describe("mapearDadosAdmin", () => {
         adicionais: [{ id: "a1", nome: "Bacon", precoCentavos: 500 }] }],
       mesas: 12,
       equipe: [{ userId: "u1", email: "a@b.com", papel: "admin", areas: [] }],
+      status: [],
     });
   });
 

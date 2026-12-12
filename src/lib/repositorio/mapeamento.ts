@@ -1,3 +1,4 @@
+import type { FotoStatus } from "@/domain/status";
 import type { AreaEquipe, Papel } from "@/domain/acesso";
 import type { StatusPedido } from "@/domain/pedido";
 import type { Adicional, Produto } from "@/domain/tipos";
@@ -51,6 +52,12 @@ interface RespostaPainel {
   /** Vem da migração 0016; antes dela o banco não manda. */
   prontos?: { id: string; tab_id: string; mesa: number; cliente: string; pronto_em: string; itens: { nome: string; qtd: number }[] }[];
   alertas: { id: string; mesa: number; cliente: string | null; tipo: TipoAlerta; criado_em: string }[];
+}
+
+export interface LinhaStatus { id: string; foto_url: string; legenda: string | null; criado_em: string }
+
+export function mapearStatus(linhas: LinhaStatus[]): FotoStatus[] {
+  return linhas.map((s) => ({ id: s.id, fotoUrl: s.foto_url, legenda: s.legenda ?? undefined, criadoEm: s.criado_em }));
 }
 
 export function mapearPainel(r: RespostaPainel): Painel {

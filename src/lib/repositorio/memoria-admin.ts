@@ -2,6 +2,7 @@ import { AREAS_EQUIPE } from "@/domain/acesso";
 import type { Produto } from "@/domain/tipos";
 import { idiomasValidos } from "@/domain/idioma";
 import { PRECO_MAXIMO } from "@/domain/preco";
+import { podePostar, statusAtivos, validarLegenda } from "@/domain/status";
 import { TEMAS } from "@/themes";
 import { EU_DEMO, ID_RESTAURANTE_DEMO, SLUG_DEMO, type Estado } from "./estado-memoria";
 import type { ProdutoEditado, RepositorioAdmin } from "./tipos-admin";
@@ -43,7 +44,7 @@ export function criarAdminMemoria(estado: Estado): RepositorioAdmin {
     async dadosAdmin(slug) {
       doDemo(slug);
       const { marca, categorias, produtos, mesas, equipe } = loja;
-      return structuredClone({ restauranteId: ID_RESTAURANTE_DEMO, slug, marca, categorias, produtos, mesas, equipe });
+      return structuredClone({ restauranteId: ID_RESTAURANTE_DEMO, slug, marca, categorias, produtos, mesas, equipe, status: statusAtivos(loja.status, new Date()) });
     },
     async salvarCategoria(slug, id, nome) {
       doDemo(slug);
@@ -102,6 +103,18 @@ export function criarAdminMemoria(estado: Estado): RepositorioAdmin {
       doDemo(slug);
       exigir(userId !== EU_DEMO.userId, "Você não pode remover a si mesmo.");
       loja.equipe = loja.equipe.filter((m) => m.userId !== userId);
+    },
+    async postarStatus(slug, { fotoUrl, legenda }) {
+      doDemo(slug);
+      exigir(/^(https:\/\/|data:image\/)/.test(fotoUrl), "Foto inválida.");
+      const l = validarLegenda(legenda ?? "");
+      if (!l.ok) throw new Error(l.erro);
+      loja.status = statusAtivos(loja.status, new Date()); // limpa as vencidas
+      exigir(podePostar(loja.status), "O status já tem 5 fotos. Remova uma antes de postar outra.");
+      loja.status.push({ id: estado.novoId("st"), fotoUrl, legenda: l.legenda, criadoEm: new Date().toISOString() });
+    },
+    async removerStatus(id) {
+      loja.status = loja.status.filter((s) => s.id !== id);
     },
     async enviarFoto(_restauranteId, foto) {
       const base64 = Buffer.from(await foto.arrayBuffer()).toString("base64");

@@ -1,7 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 import { idiomasValidos } from "@/domain/idioma";
 import { temaPorId } from "@/themes";
-import { mapearConta, mapearProduto, type LinhaProduto } from "./mapeamento";
+import { statusAtivos } from "@/domain/status";
+import { mapearConta, mapearProduto, mapearStatus, type LinhaProduto, type LinhaStatus } from "./mapeamento";
 import type { Acesso, Repositorio } from "./tipos";
 
 /** Repositório real. As regras de negócio ficam nas funções do banco (supabase/migrations/0003). */
@@ -21,10 +22,11 @@ export function criarRepositorioSupabase(url: string, chavePublica: string): Rep
         .eq("slug", slug).eq("tables.numero", mesa).maybeSingle();
       if (!r) return null;
       const config = (r.config ?? {}) as { observacoes?: boolean; idiomas?: string[] };
-      const [cats, prods] = await Promise.all([
+      const [cats, prods, status] = await Promise.all([
         db.from("categories").select("id, nome").eq("restaurant_id", r.id).order("ordem"),
         db.from("products").select("id, category_id, nome, descricao, preco_centavos, foto_url, ativo, max_sabores, addons(id, nome, preco_centavos, grupo, sabor, esgotado)")
           .eq("restaurant_id", r.id).order("ordem"),
+        db.from("status_fotos").select("id, foto_url, legenda, criado_em").eq("restaurant_id", r.id).order("criado_em"),
       ]);
       if (cats.error || prods.error) throw new Error("Não foi possível carregar o cardápio.");
       return {
@@ -35,6 +37,8 @@ export function criarRepositorioSupabase(url: string, chavePublica: string): Rep
         },
         mesa,
         categorias: cats.data, produtos: (prods.data as LinhaProduto[]).map(mapearProduto),
+        // sem a migração 0017 (ou se falhar), o cardápio abre sem status
+        status: status.error ? [] : statusAtivos(mapearStatus(status.data as LinhaStatus[]), new Date()),
       };
     },
     abrirMesa: async (acesso, nome) => { await rpc("abrir_mesa", { ...base(acesso), p_nome: nome }); },

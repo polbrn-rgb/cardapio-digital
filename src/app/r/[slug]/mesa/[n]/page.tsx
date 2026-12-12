@@ -11,9 +11,9 @@ import { temaPorId } from "@/themes";
 export default async function MesaPage({ params }: PageProps<"/r/[slug]/mesa/[n]">) {
   const { slug, n } = await params;
   const mesa = Number(n);
+  await connection(); // lido na hora do pedido: o status (24 h) e a data de hoje dependem do relógio
   const cardapio = Number.isInteger(mesa) && mesa > 0 ? await repositorio().carregarCardapio(slug, mesa) : null;
   if (!cardapio) notFound();
-  await connection(); // a data de hoje é lida na hora do pedido
   if (!liberada(cardapio.restaurante.assinatura, hojeNoBrasil())) return <ForaDoAr nome={cardapio.restaurante.nome} />;
   const { tema, corDestaque } = cardapio.restaurante;
   return (

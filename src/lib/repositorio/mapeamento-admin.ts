@@ -25,6 +25,7 @@ export function mapearDadosAdmin(r: RespostaAdmin): DadosAdmin {
     produtos: r.produtos.map(({ adicionais, ...p }) => mapearProduto({ ...p, addons: adicionais })),
     mesas: Number(r.mesas),
     equipe: r.equipe.map((m) => ({ userId: m.user_id, email: m.email, papel: m.papel, areas: m.areas ?? [] })),
+    status: [], // vem de status_fotos, buscado à parte (supabase-admin)
   };
 }
 

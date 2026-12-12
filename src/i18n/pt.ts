@@ -61,6 +61,10 @@ export const pt = {
   garcomChamado: "Garçom chamado! Já vamos até você.",
   contaSolicitada: "Conta solicitada! Já vamos até você.",
   fechar: "Fechar",
+  verStatus: (nome: string) => `Ver o status de ${nome}`,
+  statusDe: (nome: string) => `Status de ${nome}`,
+  fotoAnterior: "Foto anterior",
+  proximaFoto: "Próxima foto",
   idioma: "Idioma",
 };
 

@@ -1,3 +1,4 @@
+import type { FotoStatus } from "@/domain/status";
 import type { FormaPagamento } from "@/domain/caixa";
 import type { StatusPedido } from "@/domain/pedido";
 import type { Categoria, ItemConta, Produto } from "@/domain/tipos";
@@ -21,6 +22,7 @@ export interface Loja {
   produtos: Produto[];
   equipe: MembroEquipe[];
   assinatura: Assinatura;
+  status: FotoStatus[];
 }
 
 /** Estado compartilhado entre o lado do cliente e o da equipe (versão em memória do banco). */
@@ -48,6 +50,7 @@ function lojaDemo(): Loja {
     produtos: structuredClone(produtosDemo),
     equipe: [{ ...EU_DEMO, papel: "admin", areas: [] }],
     assinatura: { pagoAte: null, bloqueado: false },
+    status: [],
   };
 }
 

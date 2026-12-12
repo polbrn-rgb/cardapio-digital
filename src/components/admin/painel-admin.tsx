@@ -10,11 +10,12 @@ import { AbaCardapio } from "./aba-cardapio";
 import { AbaEquipe } from "./aba-equipe";
 import { AbaMarca } from "./aba-marca";
 import { AbaMesas } from "./aba-mesas";
+import { AbaStatus } from "./aba-status";
 import { botaoSecundario } from "./estilo";
 import type { Aplicar } from "./tipos";
 import { faixaTopo, sobreFaixa } from "../ui/estilo-app";
 
-const ABAS = { cardapio: "Cardápio", marca: "Marca", mesas: "Mesas", equipe: "Equipe" } as const;
+const ABAS = { cardapio: "Cardápio", status: "Status", marca: "Marca", mesas: "Mesas", equipe: "Equipe" } as const;
 type Aba = keyof typeof ABAS;
 
 export function PainelAdmin({ slug, inicial }: { slug: string; inicial: DadosAdmin }) {
@@ -58,6 +59,7 @@ export function PainelAdmin({ slug, inicial }: { slug: string; inicial: DadosAdm
         {aba === "cardapio" && <div className="max-w-xl lg:max-w-none"><AbaCardapio {...props} /></div>}
         {aba !== "cardapio" && (
           <div className="max-w-xl">
+            {aba === "status" && <AbaStatus {...props} />}
             {aba === "marca" && <AbaMarca {...props} />}
             {aba === "mesas" && <AbaMesas {...props} />}
             {aba === "equipe" && <AbaEquipe {...props} />}

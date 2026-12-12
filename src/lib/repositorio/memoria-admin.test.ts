@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { criarMemoria } from "./memoria";
 import type { Repositorio } from "./tipos";
 import type { ProdutoEditado, RepositorioAdmin } from "./tipos-admin";
@@ -100,5 +100,41 @@ describe("repositório do admin em memória (mesmas regras do banco)", () => {
     expect((await admin.dadosAdmin("demo")).equipe).toHaveLength(1);
     const [eu] = (await admin.dadosAdmin("demo")).equipe;
     await expect(admin.removerMembro("demo", eu.userId)).rejects.toThrow("Você não pode remover a si mesmo.");
+  });
+});
+
+describe("status do restaurante (memória)", () => {
+  const foto = (n: number) => ({ fotoUrl: `https://x/${n}.webp` });
+
+  it("admin posta; o cliente vê no cardápio, na ordem em que foram postadas", async () => {
+    await admin.postarStatus("demo", { fotoUrl: "https://x/a.webp", legenda: "  Chope em dobro  " });
+    await admin.postarStatus("demo", { fotoUrl: "https://x/b.webp", legenda: "   " });
+    const { status } = (await cliente.carregarCardapio("demo", 1))!;
+    expect(status.map((s) => [s.fotoUrl, s.legenda])).toEqual([["https://x/a.webp", "Chope em dobro"], ["https://x/b.webp", undefined]]);
+    expect((await admin.dadosAdmin("demo")).status).toEqual(status);
+  });
+
+  it("no máximo 5 fotos; removendo uma, cabe outra", async () => {
+    for (const n of [1, 2, 3, 4, 5]) await admin.postarStatus("demo", foto(n));
+    await expect(admin.postarStatus("demo", foto(6))).rejects.toThrow("O status já tem 5 fotos.");
+    await admin.removerStatus((await admin.dadosAdmin("demo")).status[0].id);
+    await admin.postarStatus("demo", foto(6));
+    expect((await admin.dadosAdmin("demo")).status.map((s) => s.fotoUrl).at(-1)).toBe("https://x/6.webp");
+  });
+
+  it("recusa legenda longa, foto inválida e outro restaurante", async () => {
+    await expect(admin.postarStatus("demo", { fotoUrl: "https://x/a.webp", legenda: "a".repeat(121) })).rejects.toThrow("até 120 caracteres");
+    await expect(admin.postarStatus("demo", { fotoUrl: "javascript:alert(1)" })).rejects.toThrow("Foto inválida.");
+    await expect(admin.postarStatus("outro", foto(1))).rejects.toThrow("Sem permissão.");
+  });
+
+  it("foto com mais de 24 h some do cardápio e não conta no limite", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-12T10:00:00Z"), toFake: ["Date"] });
+    for (const n of [1, 2, 3, 4, 5]) await admin.postarStatus("demo", foto(n));
+    vi.setSystemTime(new Date("2026-12-13T10:01:00Z"));
+    expect((await cliente.carregarCardapio("demo", 1))!.status).toEqual([]);
+    await admin.postarStatus("demo", foto(6));
+    expect((await admin.dadosAdmin("demo")).status).toHaveLength(1);
+    vi.useRealTimers();
   });
 });

@@ -1,3 +1,4 @@
+import { statusAtivos } from "@/domain/status";
 import { validarNomeCliente } from "@/domain/cliente";
 import { faltaEscolher } from "@/domain/combo";
 import { statusInicialPedido } from "@/domain/pedido";
@@ -43,7 +44,7 @@ function criarClienteMemoria(estado: Estado): Repositorio {
       if (!mesaValida(slug, mesa)) return null;
       const { marca, categorias, produtos } = estado.loja;
       const restaurante = { slug, nome: marca.nome, corDestaque: marca.corDestaque, logoUrl: marca.logoUrl, observacoes: marca.config.observacoes, tema: marca.tema, idiomas: marca.config.idiomas, assinatura: estado.loja.assinatura };
-      return structuredClone({ restaurante, mesa, categorias, produtos });
+      return structuredClone({ restaurante, mesa, categorias, produtos, status: statusAtivos(estado.loja.status, new Date()) });
     },
 
     async abrirMesa({ slug, mesa, dispositivo }, nomeInformado) {

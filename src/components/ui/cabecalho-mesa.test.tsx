@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 import { CabecalhoMesa } from "./cabecalho-mesa";
 
 const props = { restaurante: "Seu Restaurante", mesa: 12, cliente: "Ana" };
@@ -34,5 +35,27 @@ describe("CabecalhoMesa com logo", () => {
     const bola = container.querySelector("header > div");
     expect(bola?.className).toContain("rounded-full");
     expect(bola?.className).toContain("ring-destaque");
+  });
+});
+
+describe("CabecalhoMesa com status", () => {
+  it("a logo vira botão que abre o status", async () => {
+    const onAbrirStatus = vi.fn();
+    render(<CabecalhoMesa restaurante="Casa Nova" mesa={1} cliente="Ana" novidade onAbrirStatus={onAbrirStatus} />);
+    await userEvent.click(screen.getByRole("button", { name: "Ver o status de Casa Nova" }));
+    expect(onAbrirStatus).toHaveBeenCalledOnce();
+  });
+
+  it("anel grosso na cor da marca com novidade; anel discreto depois de visto", () => {
+    const { rerender } = render(<CabecalhoMesa restaurante="Casa Nova" mesa={1} cliente="Ana" novidade onAbrirStatus={vi.fn()} />);
+    const bola = () => screen.getByRole("button", { name: "Ver o status de Casa Nova" }).firstElementChild!;
+    expect(bola().className).toContain("ring-[3px] ring-destaque");
+    rerender(<CabecalhoMesa restaurante="Casa Nova" mesa={1} cliente="Ana" novidade={false} onAbrirStatus={vi.fn()} />);
+    expect(bola().className).toContain("ring-linha");
+  });
+
+  it("sem status, a logo não é botão", () => {
+    render(<CabecalhoMesa restaurante="Casa Nova" mesa={1} cliente="Ana" />);
+    expect(screen.queryByRole("button")).toBeNull();
   });
 });

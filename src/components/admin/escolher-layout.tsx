@@ -19,8 +19,8 @@ export function EscolherLayout({ slug, dados, aplicar }: PropsAba) {
   const { marca } = dados;
   const cardapio = useCallback((tema: TemaId): Cardapio => ({
     restaurante: { slug, nome: marca.nome, logoUrl: marca.logoUrl, corDestaque: marca.corDestaque, observacoes: true, tema, idiomas: ["pt"], assinatura: { pagoAte: null, bloqueado: false } },
-    mesa: 1, categorias: dados.categorias, produtos: dados.produtos,
-  }), [slug, marca, dados.categorias, dados.produtos]);
+    mesa: 1, categorias: dados.categorias, produtos: dados.produtos, status: dados.status,
+  }), [slug, marca, dados.categorias, dados.produtos, dados.status]);
   const usar = (tema: TemaId) =>
     aplicar(salvarMarca(slug, { ...marca, tema }), `Layout ${LISTA_TEMAS.find((t) => t.id === tema)!.nome} aplicado.`);
 

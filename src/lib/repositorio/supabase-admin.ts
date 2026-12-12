@@ -1,4 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { statusAtivos } from "@/domain/status";
+import { mapearStatus, type LinhaStatus } from "./mapeamento";
 import { mapearDadosAdmin, produtoParaBanco } from "./mapeamento-admin";
 import type { RepositorioAdmin } from "./tipos-admin";
 
@@ -12,7 +14,11 @@ export function criarAdminSupabase(db: SupabaseClient): RepositorioAdmin {
     return data as T;
   }
   return {
-    dadosAdmin: async (slug) => mapearDadosAdmin(await rpc("admin_dados", { p_slug: slug })),
+    async dadosAdmin(slug) {
+      const dados = mapearDadosAdmin(await rpc("admin_dados", { p_slug: slug }));
+      const { data, error } = await db.from("status_fotos").select("id, foto_url, legenda, criado_em").eq("restaurant_id", dados.restauranteId).order("criado_em");
+      return { ...dados, status: error ? [] : statusAtivos(mapearStatus(data as LinhaStatus[]), new Date()) };
+    },
     salvarCategoria: (slug, id, nome) => rpc<string>("salvar_categoria", { p_slug: slug, p_id: id, p_nome: nome }),
     excluirCategoria: async (id) => { await rpc("excluir_categoria", { p_id: id }); },
     salvarProduto: (slug, p) => rpc<string>("salvar_produto", { p_slug: slug, p: produtoParaBanco(p) }),
@@ -25,6 +31,8 @@ export function criarAdminSupabase(db: SupabaseClient): RepositorioAdmin {
     definirMesas: async (slug, total) => { await rpc("definir_mesas", { p_slug: slug, p_total: total }); },
     adicionarMembro: async (slug, u, areas) => { await rpc("adicionar_membro", { p_slug: slug, p_user: u.id, p_areas: areas }); },
     removerMembro: async (slug, userId) => { await rpc("remover_membro", { p_slug: slug, p_user: userId }); },
+    postarStatus: async (slug, f) => { await rpc("postar_status", { p_slug: slug, p_foto_url: f.fotoUrl, p_legenda: f.legenda ?? null }); },
+    removerStatus: async (id) => { await rpc("remover_status", { p_id: id }); },
     async enviarFoto(restauranteId, foto) {
       const caminho = `${restauranteId}/${crypto.randomUUID()}.${EXTENSAO[foto.type] ?? "webp"}`;
       const { error } = await db.storage.from("fotos").upload(caminho, foto, { contentType: foto.type, cacheControl: "31536000" });

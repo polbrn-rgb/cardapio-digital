@@ -139,3 +139,29 @@ test("sabores salvos continuam sendo sabores (não viram adicionais)", async ({ 
   await cliente.getByRole("button", { name: `Ver ${produto}` }).click();
   await expect(cliente.getByRole("dialog", { name: produto })).toContainText("Sabor");
 });
+
+test("status: admin posta foto com legenda; cliente toca na logo e vê", async ({ page, browser }, info) => {
+  const legenda = `Música ao vivo ${info.project.name}`;
+  await entrarNoAdmin(page);
+  await page.getByRole("tab", { name: "Status" }).click();
+  await page.locator('input[type="file"]').setInputFiles({ name: "status.png", mimeType: "image/png", buffer: PNG_1PX });
+  await expect(page.getByText("Trocar foto")).toBeVisible();
+  await page.getByLabel("Legenda (opcional)").fill(legenda);
+  await page.getByRole("button", { name: "Postar no status" }).click();
+  const noAr = page.getByRole("list", { name: "Fotos no ar" }).getByRole("listitem").filter({ hasText: legenda });
+  await expect(noAr).toContainText(/sai em 2[34] h/);
+
+  const cliente = await (await browser.newContext()).newPage();
+  await cliente.goto(`/r/demo/mesa/${mesaDo(info, 3)}`);
+  await cliente.getByLabel("Seu nome").fill("Lia");
+  await cliente.getByRole("button", { name: "Ver cardápio" }).click();
+  await cliente.getByRole("button", { name: "Ver o status de Seu Restaurante" }).click();
+  const visor = cliente.getByRole("dialog", { name: "Status de Seu Restaurante" });
+  await expect(visor.getByText(legenda)).toBeVisible({ timeout: 10_000 }); // pode haver a foto do outro aparelho antes
+  await visor.getByRole("button", { name: "Fechar" }).click();
+  await expect(visor).toBeHidden();
+
+  await noAr.getByRole("button", { name: "Remover" }).click();
+  await noAr.getByRole("button", { name: "Toque de novo para remover" }).click();
+  await expect(noAr).toBeHidden();
+});

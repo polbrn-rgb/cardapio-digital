@@ -59,5 +59,9 @@ export const es: Textos = {
   garcomChamado: "¡Camarero llamado! Ya vamos.",
   contaSolicitada: "¡Cuenta pedida! Ya vamos.",
   fechar: "Cerrar",
+  verStatus: (nome) => `Ver el estado de ${nome}`,
+  statusDe: (nome) => `Estado de ${nome}`,
+  fotoAnterior: "Foto anterior",
+  proximaFoto: "Foto siguiente",
   idioma: "Idioma",
 };
