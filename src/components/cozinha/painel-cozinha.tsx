@@ -16,7 +16,7 @@ import { CartaoPedido } from "./cartao-pedido";
 import { FaixaAlertas } from "./faixa-alertas";
 import { liberarSom, tocarPedidoNovo } from "./som";
 import { useAoVivo } from "./use-ao-vivo";
-import { faixaTopo, sobreFaixa } from "../ui/estilo-app";
+import { botaoFaixa, faixaTopo, formaBotaoFaixa, sobreFaixa } from "../ui/estilo-app";
 
 export function PainelCozinha({ slug, inicial }: { slug: string; inicial: Painel }) {
   const [painel, setPainel] = useState(inicial);
@@ -63,7 +63,7 @@ export function PainelCozinha({ slug, inicial }: { slug: string; inicial: Painel
   const pedidos = ordenarPedidos(painel.pedidos);
 
   return (
-    <div className="flex min-h-dvh flex-col bg-superficie">
+    <div className="flex min-h-dvh flex-col bg-fundo">
       <header className={faixaTopo}>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
           <h1 className="text-xl font-extrabold tracking-tight">Cozinha</h1>
@@ -71,12 +71,12 @@ export function PainelCozinha({ slug, inicial }: { slug: string; inicial: Painel
           <span className="flex-1" />
           <div className="flex flex-wrap items-center gap-1">
             <button type="button" onClick={ligarSom} aria-pressed={som}
-              className={`h-10 rounded-controle px-3 text-sm font-bold ${som ? "bg-superficie" : "bg-destaque text-sobre-destaque"}`}>
+              className={`${som ? botaoFaixa : `${formaBotaoFaixa} bg-destaque text-sobre-destaque`}`}>
               {som ? "Som ligado" : "Ativar som"}
             </button>
-            <button type="button" onClick={() => setConfigurando(true)} className="h-10 touch-manipulation rounded-controle px-3 text-sm font-semibold">Impressora</button>
-            <Link href={`/r/${slug}/garcom`} className="flex h-10 items-center rounded-controle px-3 text-sm font-semibold">Garçom</Link>
-            <button type="button" onClick={() => sairDaEquipe()} className="h-10 rounded-controle px-3 text-sm font-semibold text-texto-suave">Sair</button>
+            <button type="button" onClick={() => setConfigurando(true)} className={botaoFaixa}>Impressora</button>
+            <Link href={`/r/${slug}/garcom`} className={botaoFaixa}>Garçom</Link>
+            <button type="button" onClick={() => sairDaEquipe()} className={`${botaoFaixa} text-texto-suave`}>Sair</button>
           </div>
         </div>
         <FaixaAlertas alertas={painel.alertas} agora={agora} onAtender={(id) => executar(atenderAlerta(id))} />

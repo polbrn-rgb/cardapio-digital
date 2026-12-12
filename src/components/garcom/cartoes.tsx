@@ -35,7 +35,7 @@ export function CartaoConfirmar({ pendente, onConfirmar }: { pendente: Pendente;
 export function LinhaMesa({ mesa, onAbrir, selecionada }: { mesa: MesaAberta; onAbrir: () => void; selecionada?: boolean }) {
   return (
     <button type="button" onClick={onAbrir} aria-current={selecionada || undefined}
-      className={`flex min-h-16 w-full items-center gap-3 rounded-card bg-fundo px-4 py-3 text-left transition-transform active:scale-[0.98] active:bg-superficie ${selecionada ? "ring-2 ring-destaque" : ""}`}>
+      className={`flex min-h-16 w-full items-center gap-3 rounded-card bg-fundo px-4 py-3 text-left shadow-[0_8px_24px_rgba(0,0,0,0.06)] transition-transform active:scale-[0.98] active:bg-superficie ${selecionada ? "ring-2 ring-destaque" : ""}`}>
       <span className="text-lg font-extrabold">Mesa {mesa.mesa}</span>
       <span className="flex min-w-0 flex-1 flex-col text-sm text-texto-suave">
         <span>{mesa.pessoas} {mesa.pessoas === 1 ? "pessoa" : "pessoas"} · {formatarMoeda(mesa.subtotalCentavos)}</span>

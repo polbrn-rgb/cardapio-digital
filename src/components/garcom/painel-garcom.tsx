@@ -11,7 +11,7 @@ import { CarregandoLista } from "../ui/carregando-lista";
 import { Folha } from "../ui/folha";
 import { CartaoChamado, CartaoConfirmar, LinhaMesa } from "./cartoes";
 import { ContaGarcom } from "./conta-garcom";
-import { faixaTopo } from "../ui/estilo-app";
+import { botaoFaixa, faixaTopo } from "../ui/estilo-app";
 
 interface Dados { painel: Painel; mesas: MesaAberta[] }
 type ContaAberta = { tabId: string; mesa: number; conta: ContaMesa | null } | null;
@@ -20,7 +20,7 @@ function Secao({ titulo, total, vazio, children }: { titulo: string; total: numb
   return (
     <section aria-label={titulo} className="flex flex-col gap-3">
       <h2 className="flex items-center gap-2 text-lg font-extrabold">
-        {titulo}<span className="rounded-full bg-fundo px-2 text-sm tabular-nums">{total}</span>
+        {titulo}<span className="rounded-full bg-superficie px-2 text-sm tabular-nums">{total}</span>
       </h2>
       {total === 0 ? <p className="text-sm text-texto-suave">{vazio}</p> : children}
     </section>
@@ -59,11 +59,11 @@ export function PainelGarcom({ slug, inicial }: { slug: string; inicial: Dados }
   const pendentes = pendentesPorMesa(dados.painel.pedidos);
 
   return (
-    <div className="min-h-dvh bg-superficie">
+    <div className="min-h-dvh bg-fundo">
       <header className={`${faixaTopo} flex items-center gap-2 px-4 py-3`}>
         <h1 className="flex-1 text-xl font-extrabold tracking-tight">Garçom</h1>
-        <Link href={`/r/${slug}/cozinha`} className="flex h-10 items-center rounded-controle px-3 text-sm font-semibold">Cozinha</Link>
-        <button type="button" onClick={() => sairDaEquipe()} className="h-10 rounded-controle px-3 text-sm font-semibold text-texto-suave">Sair</button>
+        <Link href={`/r/${slug}/cozinha`} className={botaoFaixa}>Cozinha</Link>
+        <button type="button" onClick={() => sairDaEquipe()} className={`${botaoFaixa} text-texto-suave`}>Sair</button>
       </header>
       <main inert={aberta !== null} className="mx-auto flex max-w-xl flex-col gap-7 px-4 pt-4 pb-10 lg:grid lg:max-w-7xl lg:grid-cols-3 lg:items-start lg:gap-8 lg:px-6">
         <Secao titulo="Chamados" total={dados.painel.alertas.length} vazio="Nenhuma mesa chamando.">
