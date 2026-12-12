@@ -18,10 +18,10 @@ import { useAviso } from "../ui/use-aviso";
 import { useTelaGrande } from "../ui/use-tela-grande";
 import { ContaCaixa } from "./conta-caixa";
 import { ErroCaixa, ResumoFechamento } from "./fechamento";
-import { faixaTopo } from "../ui/estilo-app";
+import { faixaTopo, sobreFaixa } from "../ui/estilo-app";
 
 type Aberta = { tipo: "mesa"; mesa: MesaAberta; caixa: CaixaMesa | null; erro?: string } | { tipo: "dia"; dia?: string; fechamento?: Fechamento; erro?: string } | { tipo: "impressora" } | null;
-const botaoTopo = "h-11 touch-manipulation rounded-controle px-3 text-sm font-semibold";
+const botaoTopo = `h-11 touch-manipulation rounded-controle ${sobreFaixa} px-3 text-sm font-semibold`;
 
 export function PainelCaixa({ slug, restaurante, inicial }: { slug: string; restaurante: string; inicial: MesaAberta[] }) {
   const [mesas, setMesas] = useState(inicial);
@@ -97,7 +97,7 @@ export function PainelCaixa({ slug, restaurante, inicial }: { slug: string; rest
   const selecionada = aberta?.tipo === "mesa" ? aberta.mesa.tabId : null;
 
   return (
-    <div className="min-h-dvh bg-superficie">
+    <div className="min-h-dvh bg-fundo">
       <header className={`${faixaTopo} flex flex-wrap items-center gap-1 px-4 py-3 lg:px-6`}>
         <h1 className="flex-1 text-xl font-extrabold tracking-tight">Caixa</h1>
         <button type="button" onClick={abrirDia} className={botaoTopo}>Fechamento</button>
@@ -107,7 +107,7 @@ export function PainelCaixa({ slug, restaurante, inicial }: { slug: string; rest
       {/* celular: a conta abre numa gaveta; computador: fica num painel ao lado da lista de mesas */}
       <main inert={aberta !== null && !grande} className="mx-auto flex max-w-xl flex-col gap-3 px-4 pt-4 pb-10 lg:grid lg:max-w-none lg:grid-cols-[minmax(0,1fr)_460px] lg:items-start lg:gap-6 lg:px-6">
         <section aria-label="Mesas abertas" className="flex flex-col gap-3">
-          <h2 className="text-lg font-extrabold">Mesas abertas <span className="rounded-full bg-fundo px-2 text-sm tabular-nums">{mesas.length}</span></h2>
+          <h2 className="text-lg font-extrabold">Mesas abertas <span className="rounded-full bg-superficie px-2 text-sm tabular-nums">{mesas.length}</span></h2>
           {mesas.length === 0 && <p className="text-sm text-texto-suave">Nenhuma mesa aberta.</p>}
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 2xl:grid-cols-3">
             {mesas.map((m) => <LinhaMesa key={m.tabId} mesa={m} selecionada={m.tabId === selecionada} onAbrir={() => abrirMesa(m)} />)}
