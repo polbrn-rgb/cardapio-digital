@@ -17,6 +17,7 @@ export function criarEquipeSupabase(db: SupabaseClient): RepositorioEquipe {
     confirmarMesa: async (id) => { await rpc("confirmar_mesa", { p_tab: id }); },
     atenderAlerta: async (id) => { await rpc("atender_alerta", { p_alerta: id }); },
     concluirPedido: async (id) => { await rpc("concluir_pedido", { p_pedido: id }); },
+    entregarPedido: async (id) => { await rpc("entregar_pedido", { p_pedido: id }); },
     mesasAbertas: async (slug) => mapearMesas(await rpc("mesas_abertas", { p_slug: slug })),
     contaDaMesa: async (id) => mapearConta(await rpc("conta_mesa", { p_tab: id })),
     fecharMesa: async (id) => { await rpc("fechar_mesa", { p_tab: id }); },

@@ -65,6 +65,23 @@ test("chamado de garçom aparece e some ao atender", async ({ page, browser }, i
   await expect(chamado).toBeHidden();
 });
 
+test("cozinha marca pronto, garçom vê o pedido e marca entregue", async ({ page, browser }, info) => {
+  const mesa = mesaDo(info, 3);
+  await entrarComoGarcom(page);
+  await clientePede(browser, mesa, "Davi", "Suco de laranja");
+  await page.getByRole("article", { name: `Confirmar mesa ${mesa}` }).getByRole("button", { name: "Confirmar mesa" }).click({ timeout: 10_000 });
+
+  const cozinha = await page.context().newPage(); // mesmo login, outra aba
+  await cozinha.goto("/r/demo/cozinha");
+  await cozinha.getByRole("article", { name: `Pedido da mesa ${mesa}` }).getByRole("button", { name: "Pronto" }).click({ timeout: 10_000 });
+
+  const pronto = page.getByRole("article", { name: `Pedido pronto da mesa ${mesa}` });
+  await expect(pronto).toContainText("1× Suco de laranja", { timeout: 10_000 });
+  await expect(pronto).toContainText("Davi");
+  await pronto.getByRole("button", { name: "Entregue" }).click();
+  await expect(pronto).toBeHidden();
+});
+
 test("navega entre garçom e cozinha", async ({ page }) => {
   await entrarComoGarcom(page);
   await page.getByRole("link", { name: "Cozinha" }).click();

@@ -71,13 +71,14 @@ test("caixa no computador: lista e conta lado a lado, cobra e fecha sem gaveta",
   await expect(painel).toContainText("Escolha uma mesa");
 });
 
-test("garçom no computador: chamados, confirmações e mesas em colunas", async ({ page }) => {
+test("garçom no computador: chamados, prontos, confirmações e mesas em colunas", async ({ page }) => {
   await entrar(page);
   await page.goto("/r/demo/garcom");
   const topo = (nome: string) => page.getByRole("heading", { name: new RegExp(`^${nome}`) }).evaluate((h) => h.getBoundingClientRect().top);
-  const [a, b, c] = await Promise.all([topo("Chamados"), topo("Para confirmar"), topo("Mesas abertas")]);
+  const [a, b, c, d] = await Promise.all([topo("Chamados"), topo("Prontos para servir"), topo("Para confirmar"), topo("Mesas abertas")]);
   expect(Math.abs(a - b)).toBeLessThan(4);
   expect(Math.abs(b - c)).toBeLessThan(4);
+  expect(Math.abs(c - d)).toBeLessThan(4);
 });
 
 test("telas da equipe usam a largura do computador sem rolagem lateral", async ({ page }) => {

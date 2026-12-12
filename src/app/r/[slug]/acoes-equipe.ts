@@ -25,6 +25,10 @@ export async function concluirPedido(pedidoId: string) {
   return executar(async () => (await repositorioEquipe()).concluirPedido(id.parse(pedidoId)));
 }
 
+export async function entregarPedido(pedidoId: string) {
+  return executar(async () => (await repositorioEquipe()).entregarPedido(id.parse(pedidoId)));
+}
+
 export async function listarMesas(slug: string): Promise<Resultado<MesaAberta[]>> {
   return executar(async () => (await repositorioEquipe()).mesasAbertas(z.string().max(40).parse(slug)));
 }

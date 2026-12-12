@@ -33,7 +33,7 @@ describe("repositório da equipe em memória (mesmas regras do banco)", () => {
     const { pedidos, alertas } = await equipe.painel("demo");
     await equipe.atenderAlerta(alertas[0].id);
     await equipe.concluirPedido(pedidos[0].id);
-    expect(await equipe.painel("demo")).toEqual({ pedidos: [], alertas: [] });
+    expect(await equipe.painel("demo")).toMatchObject({ pedidos: [], alertas: [] });
   });
 
   it("depois de atendido, o cliente pode chamar de novo", async () => {
@@ -45,6 +45,33 @@ describe("repositório da equipe em memória (mesmas regras do banco)", () => {
 
   it("restaurante desconhecido é recusado", async () => {
     await expect(equipe.painel("outro")).rejects.toThrow();
+  });
+});
+
+describe("pedido pronto (memória)", () => {
+  it("concluído na cozinha aparece como pronto para o garçom até ser entregue", async () => {
+    const [pedido] = (await equipe.painel("demo")).pedidos;
+    expect((await equipe.painel("demo")).prontos).toEqual([]);
+    await equipe.concluirPedido(pedido.id);
+    const [pronto] = (await equipe.painel("demo")).prontos;
+    expect(pronto).toMatchObject({ id: pedido.id, tabId: pedido.tabId, mesa: 3, cliente: "Ana", itens: [{ nome: "Smash duplo da casa", qtd: 2 }] });
+    expect(pronto.prontoEm).toEqual(expect.any(String));
+    await equipe.entregarPedido(pedido.id);
+    expect((await equipe.painel("demo")).prontos).toEqual([]);
+  });
+
+  it("pedido ainda na cozinha não pode ser marcado como entregue", async () => {
+    const [pedido] = (await equipe.painel("demo")).pedidos;
+    await equipe.entregarPedido(pedido.id);
+    await equipe.concluirPedido(pedido.id);
+    expect((await equipe.painel("demo")).prontos).toHaveLength(1);
+  });
+
+  it("mesa fechada não deixa pronto pendente", async () => {
+    const [pedido] = (await equipe.painel("demo")).pedidos;
+    await equipe.concluirPedido(pedido.id);
+    await equipe.fecharMesa(pedido.tabId);
+    expect((await equipe.painel("demo")).prontos).toEqual([]);
   });
 });
 

@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { CartaoChamado, CartaoConfirmar, LinhaMesa } from "./cartoes";
+import { CartaoChamado, CartaoConfirmar, CartaoPronto, LinhaMesa } from "./cartoes";
 
 const agora = new Date("2026-12-06T20:00:00Z");
 
@@ -12,6 +12,18 @@ describe("CartaoChamado", () => {
     expect(screen.getByRole("article", { name: "Chamado da mesa 4" })).toHaveTextContent(/Mesa 4.*Pediu a conta.*Ana.*3 min/);
     await userEvent.click(screen.getByRole("button", { name: "Atendido" }));
     expect(onAtender).toHaveBeenCalledOnce();
+  });
+});
+
+describe("CartaoPronto", () => {
+  it("mostra a mesa, quem pediu, os itens e há quanto tempo ficou pronto, e marca como entregue", async () => {
+    const onEntregar = vi.fn();
+    const pronto = { id: "o1", tabId: "t1", mesa: 4, cliente: "Ana", prontoEm: "2026-12-06T19:58:00Z",
+      itens: [{ nome: "Burger", qtd: 2 }, { nome: "Suco", qtd: 1 }] };
+    render(<CartaoPronto pronto={pronto} agora={agora} onEntregar={onEntregar} />);
+    expect(screen.getByRole("article", { name: "Pedido pronto da mesa 4" })).toHaveTextContent(/Mesa 4.*Pronto para servir.*Ana.*2 min.*2× Burger.*1× Suco/);
+    await userEvent.click(screen.getByRole("button", { name: "Entregue" }));
+    expect(onEntregar).toHaveBeenCalledOnce();
   });
 });
 

@@ -73,8 +73,19 @@ export interface AlertaPainel {
   criadoEm: string;
 }
 
+/** Pedido que a cozinha já concluiu e o garçom ainda não levou à mesa. */
+export interface PedidoPronto {
+  id: string;
+  tabId: string;
+  mesa: number;
+  cliente: string;
+  prontoEm: string;
+  itens: { nome: string; qtd: number }[];
+}
+
 export interface Painel {
   pedidos: PedidoPainel[];
+  prontos: PedidoPronto[];
   alertas: AlertaPainel[];
 }
 
@@ -106,6 +117,8 @@ export interface RepositorioEquipe {
   confirmarMesa(tabId: string): Promise<void>;
   atenderAlerta(alertaId: string): Promise<void>;
   concluirPedido(pedidoId: string): Promise<void>;
+  /** Garçom levou à mesa um pedido que a cozinha já concluiu. */
+  entregarPedido(pedidoId: string): Promise<void>;
   mesasAbertas(slug: string): Promise<MesaAberta[]>;
   contaDaMesa(tabId: string): Promise<ContaMesa>;
   fecharMesa(tabId: string): Promise<void>;

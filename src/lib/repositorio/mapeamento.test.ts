@@ -50,12 +50,19 @@ describe("mapearPainel", () => {
     expect(mapearPainel({
       pedidos: [{ id: "o1", tab_id: "t1", mesa: 3, cliente: "Ana", status: "realizado", criado_em: "2026-12-06T20:00:00Z",
         itens: [{ nome: "Burger", qtd: 2, adicionais: [{ id: "a1", nome: "Bacon", preco_centavos: 500 }], obs: null }] }],
+      prontos: [{ id: "o0", tab_id: "t1", mesa: 3, cliente: "Ana", pronto_em: "2026-12-06T19:58:00Z", itens: [{ nome: "Suco", qtd: 1 }] }],
       alertas: [{ id: "x1", mesa: 3, cliente: null, tipo: "conta", criado_em: "2026-12-06T20:01:00Z" }],
     })).toEqual({
       pedidos: [{ id: "o1", tabId: "t1", mesa: 3, cliente: "Ana", status: "realizado", criadoEm: "2026-12-06T20:00:00Z",
         itens: [{ nome: "Burger", qtd: 2, adicionais: [{ id: "a1", nome: "Bacon", precoCentavos: 500 }], obs: undefined }] }],
+      prontos: [{ id: "o0", tabId: "t1", mesa: 3, cliente: "Ana", prontoEm: "2026-12-06T19:58:00Z", itens: [{ nome: "Suco", qtd: 1 }] }],
       alertas: [{ id: "x1", mesa: 3, cliente: undefined, tipo: "conta", criadoEm: "2026-12-06T20:01:00Z" }],
     });
+  });
+
+  it("banco ainda sem a migração 0016 (sem 'prontos') vira lista vazia", async () => {
+    const { mapearPainel } = await import("./mapeamento");
+    expect(mapearPainel({ pedidos: [], alertas: [] }).prontos).toEqual([]);
   });
 });
 

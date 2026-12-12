@@ -4,12 +4,12 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { idsNovos, pendentesPorMesa } from "@/domain/painel";
 import type { ContaMesa, MesaAberta, Painel } from "@/lib/repositorio/tipos";
-import { atenderAlerta, atualizarPainel, confirmarMesa, fecharMesa, listarMesas, verContaDaMesa } from "@/app/r/[slug]/acoes-equipe";
+import { atenderAlerta, atualizarPainel, confirmarMesa, entregarPedido, fecharMesa, listarMesas, verContaDaMesa } from "@/app/r/[slug]/acoes-equipe";
 import { sairDaEquipe } from "@/app/equipe/acoes";
 import { useAoVivo } from "../cozinha/use-ao-vivo";
 import { CarregandoLista } from "../ui/carregando-lista";
 import { Folha } from "../ui/folha";
-import { CartaoChamado, CartaoConfirmar, LinhaMesa } from "./cartoes";
+import { CartaoChamado, CartaoConfirmar, CartaoPronto, LinhaMesa } from "./cartoes";
 import { ContaGarcom } from "./conta-garcom";
 import { botaoFaixa, faixaTopo } from "../ui/estilo-app";
 
@@ -31,13 +31,15 @@ export function PainelGarcom({ slug, inicial }: { slug: string; inicial: Dados }
   const [dados, setDados] = useState(inicial);
   const [agora, setAgora] = useState(() => new Date());
   const [aberta, setAberta] = useState<ContaAberta>(null);
-  const vistos = useRef(inicial.painel.alertas.map((a) => a.id));
+  // chamados e pedidos prontos já vistos: o celular vibra quando chega algo novo
+  const vistos = useRef([...inicial.painel.alertas, ...inicial.painel.prontos].map((a) => a.id));
 
   const atualizar = useCallback(async () => {
     const [p, m] = await Promise.all([atualizarPainel(slug), listarMesas(slug)]);
     if (!p.ok || !m.ok) return;
-    if (idsNovos(vistos.current, p.dados.alertas).length) navigator.vibrate?.([200, 100, 200]);
-    vistos.current = p.dados.alertas.map((a) => a.id);
+    const avisos = [...p.dados.alertas, ...p.dados.prontos];
+    if (idsNovos(vistos.current, avisos).length) navigator.vibrate?.([200, 100, 200]);
+    vistos.current = avisos.map((a) => a.id);
     setDados({ painel: p.dados, mesas: m.dados });
     setAgora(new Date());
   }, [slug]);
@@ -65,10 +67,15 @@ export function PainelGarcom({ slug, inicial }: { slug: string; inicial: Dados }
         <Link href={`/r/${slug}/cozinha`} className={botaoFaixa}>Cozinha</Link>
         <button type="button" onClick={() => sairDaEquipe()} className={`${botaoFaixa} text-texto-suave`}>Sair</button>
       </header>
-      <main inert={aberta !== null} className="mx-auto flex max-w-xl flex-col gap-7 px-4 pt-4 pb-10 lg:grid lg:max-w-7xl lg:grid-cols-3 lg:items-start lg:gap-8 lg:px-6">
+      <main inert={aberta !== null} className="mx-auto flex max-w-xl flex-col gap-7 px-4 pt-4 pb-10 lg:grid lg:max-w-7xl lg:grid-cols-4 lg:items-start lg:gap-8 lg:px-6">
         <Secao titulo="Chamados" total={dados.painel.alertas.length} vazio="Nenhuma mesa chamando.">
           {dados.painel.alertas.map((a) => (
             <CartaoChamado key={a.id} alerta={a} agora={agora} onAtender={() => executar(atenderAlerta(a.id))} />
+          ))}
+        </Secao>
+        <Secao titulo="Prontos para servir" total={dados.painel.prontos.length} vazio="Nenhum pedido pronto esperando.">
+          {dados.painel.prontos.map((p) => (
+            <CartaoPronto key={p.id} pronto={p} agora={agora} onEntregar={() => executar(entregarPedido(p.id))} />
           ))}
         </Secao>
         <Secao titulo="Para confirmar" total={pendentes.length} vazio="Nenhuma mesa nova esperando.">

@@ -48,6 +48,8 @@ interface RespostaPainel {
     id: string; tab_id: string; mesa: number; cliente: string; status: StatusPedido; criado_em: string;
     itens: { nome: string; qtd: number; adicionais: LinhaAdicional[]; obs: string | null }[];
   }[];
+  /** Vem da migração 0016; antes dela o banco não manda. */
+  prontos?: { id: string; tab_id: string; mesa: number; cliente: string; pronto_em: string; itens: { nome: string; qtd: number }[] }[];
   alertas: { id: string; mesa: number; cliente: string | null; tipo: TipoAlerta; criado_em: string }[];
 }
 
@@ -56,6 +58,10 @@ export function mapearPainel(r: RespostaPainel): Painel {
     pedidos: r.pedidos.map((p) => ({
       id: p.id, tabId: p.tab_id, mesa: p.mesa, cliente: p.cliente, status: p.status, criadoEm: p.criado_em,
       itens: p.itens.map((i) => ({ nome: i.nome, qtd: i.qtd, adicionais: i.adicionais.map(mapearAdicional), obs: i.obs ?? undefined })),
+    })),
+    prontos: (r.prontos ?? []).map((p) => ({
+      id: p.id, tabId: p.tab_id, mesa: p.mesa, cliente: p.cliente, prontoEm: p.pronto_em,
+      itens: p.itens.map((i) => ({ nome: i.nome, qtd: i.qtd })),
     })),
     alertas: r.alertas.map((a) => ({ id: a.id, mesa: a.mesa, cliente: a.cliente ?? undefined, tipo: a.tipo, criadoEm: a.criado_em })),
   };

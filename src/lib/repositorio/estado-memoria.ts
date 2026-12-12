@@ -9,7 +9,7 @@ import type { RestaurantePlataforma } from "./tipos-plataforma";
 
 export interface Pessoa { guestId: string; nome: string }
 export interface Conta { id: string; mesa: number; confirmada: boolean; abertaEm: string; pessoas: Map<string, Pessoa> }
-export interface PedidoMem { id: string; conta: Conta; pessoa: Pessoa; status: StatusPedido; criadoEm: string; itens: ItemConta[]; concluido: boolean }
+export interface PedidoMem { id: string; conta: Conta; pessoa: Pessoa; status: StatusPedido; criadoEm: string; itens: ItemConta[]; concluido: boolean; prontoEm?: string; entregue?: boolean }
 export interface PagamentoMem { id: string; tabId: string; forma: FormaPagamento; valor: number; troco: number; criadoEm: string }
 export interface AlertaMem { id: string; conta: Conta; pessoa: Pessoa; tipo: TipoAlerta; criadoEm: string; atendido: boolean }
 

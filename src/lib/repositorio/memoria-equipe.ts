@@ -29,6 +29,10 @@ export function criarEquipeMemoria(estado: Estado): RepositorioEquipe {
           id: p.id, tabId: p.conta.id, mesa: p.conta.mesa, cliente: p.pessoa.nome, status: p.status, criadoEm: p.criadoEm,
           itens: p.itens.map(({ nome, qtd, adicionais, obs }) => ({ nome, qtd, adicionais, obs })),
         })),
+        prontos: estado.pedidos.filter((p) => p.concluido && !p.entregue && estado.contas.get(p.conta.mesa) === p.conta).map((p) => ({
+          id: p.id, tabId: p.conta.id, mesa: p.conta.mesa, cliente: p.pessoa.nome, prontoEm: p.prontoEm!,
+          itens: p.itens.map(({ nome, qtd }) => ({ nome, qtd })),
+        })),
         alertas: estado.alertas.filter((a) => !a.atendido).map((a) => ({
           id: a.id, mesa: a.conta.mesa, cliente: a.pessoa.nome, tipo: a.tipo, criadoEm: a.criadoEm,
         })),
@@ -46,7 +50,12 @@ export function criarEquipeMemoria(estado: Estado): RepositorioEquipe {
     },
 
     async concluirPedido(id) {
-      estado.pedidos.filter((p) => p.id === id).forEach((p) => (p.concluido = true));
+      const agora = new Date().toISOString();
+      estado.pedidos.filter((p) => p.id === id && !p.concluido).forEach((p) => Object.assign(p, { concluido: true, prontoEm: agora }));
+    },
+
+    async entregarPedido(id) {
+      estado.pedidos.filter((p) => p.id === id && p.concluido).forEach((p) => (p.entregue = true));
     },
 
     async mesasAbertas(slug) {
