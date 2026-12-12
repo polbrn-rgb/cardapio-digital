@@ -45,10 +45,11 @@ export function PainelAdmin({ slug, inicial }: { slug: string; inicial: DadosAdm
           </div>
           <button type="button" onClick={() => sairDaEquipe()} className="h-10 rounded-controle px-2 text-sm font-semibold text-texto-suave">Sair</button>
         </div>
-        <nav role="tablist" aria-label="Seções do admin" className="mx-auto flex max-w-5xl gap-1 px-4 py-2">
+        {/* em telas bem estreitas as abas rolam dentro da barra, sem empurrar a página para o lado */}
+        <nav role="tablist" aria-label="Seções do admin" className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-4 py-2 [scrollbar-width:none]">
           {(Object.keys(ABAS) as Aba[]).map((a) => (
             <button key={a} type="button" role="tab" aria-selected={a === aba} onClick={() => setAba(a)}
-              className={`min-h-11 flex-1 rounded-controle px-1 text-sm font-semibold md:flex-none md:px-8 ${a === aba ? "bg-escuro font-bold text-sobre-escuro" : sobreFaixa}`}>
+              className={`min-h-11 flex-1 shrink-0 rounded-controle px-1 text-sm font-semibold md:flex-none md:px-8 ${a === aba ? "bg-escuro font-bold text-sobre-escuro" : sobreFaixa}`}>
               {ABAS[a]}
             </button>
           ))}

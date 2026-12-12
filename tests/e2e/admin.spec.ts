@@ -89,6 +89,11 @@ test("o painel do admin cabe no celular", async ({ page }) => {
   await entrarNoAdmin(page);
   const largura = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(largura).toBeLessThanOrEqual(page.viewportSize()!.width);
+  // celular dobrável fechado (280 px): as abas rolam dentro da barra, a página não vaza para o lado
+  await page.setViewportSize({ width: 280, height: 640 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(280);
+  await page.getByRole("tab", { name: "Equipe" }).click();
+  await expect(page.getByRole("tabpanel", { name: "Equipe" })).toBeVisible();
 });
 
 // Só apresenta, sem salvar: trocar o layout do demo atrapalharia os outros testes, que rodam em paralelo.
