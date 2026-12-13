@@ -15,8 +15,12 @@ export function criarAdminSupabase(db: SupabaseClient): RepositorioAdmin {
   }
   return {
     async dadosAdmin(slug) {
-      const dados = mapearDadosAdmin(await rpc("admin_dados", { p_slug: slug }));
-      const { data, error } = await db.from("status_fotos").select("id, foto_url, legenda, criado_em").eq("restaurant_id", dados.restauranteId).order("criado_em");
+      // as duas buscas vão juntas (antes o status esperava a outra terminar)
+      const [resposta, { data, error }] = await Promise.all([
+        rpc("admin_dados", { p_slug: slug }),
+        db.from("status_fotos").select("id, foto_url, legenda, criado_em, restaurants!inner(slug)").eq("restaurants.slug", slug).order("criado_em"),
+      ]);
+      const dados = mapearDadosAdmin(resposta as Parameters<typeof mapearDadosAdmin>[0]);
       return { ...dados, status: error ? [] : statusAtivos(mapearStatus(data as LinhaStatus[]), new Date()) };
     },
     salvarCategoria: (slug, id, nome) => rpc<string>("salvar_categoria", { p_slug: slug, p_id: id, p_nome: nome }),

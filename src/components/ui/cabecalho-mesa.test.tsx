@@ -46,12 +46,14 @@ describe("CabecalhoMesa com status", () => {
     expect(onAbrirStatus).toHaveBeenCalledOnce();
   });
 
-  it("anel grosso na cor da marca com novidade; anel discreto depois de visto", () => {
+  it("com novidade, um anel na cor da marca gira em volta da logo; depois de visto, anel parado e discreto", () => {
     const { rerender } = render(<CabecalhoMesa restaurante="Casa Nova" mesa={1} cliente="Ana" novidade onAbrirStatus={vi.fn()} />);
-    const bola = () => screen.getByRole("button", { name: "Ver o status de Casa Nova" }).firstElementChild!;
-    expect(bola().className).toContain("ring-[3px] ring-destaque");
+    const botao = () => screen.getByRole("button", { name: "Ver o status de Casa Nova" });
+    const anel = () => botao().querySelector("[data-anel-status]");
+    expect(anel()?.className).toContain("animate-[girar");
     rerender(<CabecalhoMesa restaurante="Casa Nova" mesa={1} cliente="Ana" novidade={false} onAbrirStatus={vi.fn()} />);
-    expect(bola().className).toContain("ring-linha");
+    expect(anel()).toBeNull();
+    expect(botao().querySelector("div")?.className).toContain("ring-linha");
   });
 
   it("sem status, a logo não é botão", () => {

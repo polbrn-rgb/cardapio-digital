@@ -34,4 +34,5 @@ body {
 
 @keyframes subir { from { transform: translateY(100%); } to { transform: translateY(0); } }
 @keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+@keyframes girar { to { transform: rotate(360deg); } }
 @keyframes encher { from { transform: scaleX(0); } to { transform: scaleX(1); } }

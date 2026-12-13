@@ -21,9 +21,11 @@ function iniciais(nome: string): string {
 
 export function CabecalhoMesa({ restaurante, logoUrl, mesa, cliente, extra, onAbrirStatus, novidade }: Props) {
   const t = useTextos();
-  const anel = !onAbrirStatus || novidade ? (onAbrirStatus ? "ring-[3px] ring-destaque" : "ring-2 ring-destaque") : "ring-2 ring-linha";
+  const girando = Boolean(onAbrirStatus && novidade);
+  // com novidade, o anel é o arco girando (abaixo); a bola só ganha uma borda do fundo para separar
+  const anel = girando ? "ring-2 ring-fundo" : onAbrirStatus ? "ring-2 ring-linha ring-offset-2 ring-offset-fundo" : "ring-2 ring-destaque ring-offset-2 ring-offset-fundo";
   const logo = (
-    <div aria-hidden="true" className={`flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-destaque ${anel} ring-offset-2 ring-offset-fundo font-extrabold text-sobre-destaque`}>
+    <div aria-hidden="true" className={`relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-destaque ${anel} font-extrabold text-sobre-destaque`}>
       {/* eslint-disable-next-line @next/next/no-img-element -- logo pequena, já comprimida no upload */}
       {logoUrl ? <img src={logoUrl} alt="" className="size-full object-cover" /> : iniciais(restaurante)}
     </div>
@@ -32,7 +34,13 @@ export function CabecalhoMesa({ restaurante, logoUrl, mesa, cliente, extra, onAb
     <header className="flex items-center gap-3">
       {onAbrirStatus ? (
         <button type="button" onClick={onAbrirStatus} aria-label={t.verStatus(restaurante)}
-          className="shrink-0 rounded-full p-0.5 transition-transform active:scale-95">{logo}</button>
+          className="relative shrink-0 rounded-full p-[5px] transition-transform active:scale-95">
+          {girando && (
+            <span data-anel-status aria-hidden="true"
+              className="absolute inset-0 animate-[girar_2.5s_linear_infinite] rounded-full bg-[conic-gradient(from_0deg,transparent_0%,var(--cor-destaque)_55%,var(--cor-destaque)_100%)]" />
+          )}
+          {logo}
+        </button>
       ) : logo}
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="truncate font-bold">{restaurante}</span>
