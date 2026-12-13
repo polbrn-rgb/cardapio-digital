@@ -49,3 +49,15 @@ export function pendentesPorMesa(pedidos: PedidoResumo[]) {
 export function paraImprimir<T extends { id: string; status: StatusPedido; criadoEm: string }>(impressos: Set<string>, pedidos: T[]): T[] {
   return ordenarPedidos(pedidos.filter((p) => p.status === "realizado" && !impressos.has(p.id)));
 }
+
+interface ParaGarcom { alertas: { id: string }[]; prontos: { id: string }[]; pedidos: { tabId: string; status: StatusPedido }[] }
+
+/** Tudo que pede ação do garçom (chamado, pedido pronto, mesa nova), para vibrar e tocar quando chegar algo novo. */
+export function avisosDoGarcom(p: ParaGarcom): { id: string }[] {
+  const mesas = new Set(p.pedidos.filter((x) => x.status === "aguardando_confirmacao").map((x) => x.tabId));
+  return [
+    ...p.alertas.map((a) => ({ id: `alerta:${a.id}` })),
+    ...p.prontos.map((x) => ({ id: `pronto:${x.id}` })),
+    ...[...mesas].map((t) => ({ id: `mesa:${t}` })),
+  ];
+}
