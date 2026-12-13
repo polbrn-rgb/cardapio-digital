@@ -15,6 +15,7 @@ import { useAviso } from "../ui/use-aviso";
 import { CartaoPedido } from "./cartao-pedido";
 import { FaixaAlertas } from "./faixa-alertas";
 import { liberarSom, tocarPedidoNovo } from "./som";
+import { useTelaLigada } from "../ui/use-tela-ligada";
 import { useAoVivo } from "./use-ao-vivo";
 import { botaoFaixa, faixaTopo, formaBotaoFaixa, sobreFaixa } from "../ui/estilo-app";
 
@@ -38,7 +39,10 @@ export function PainelCozinha({ slug, inicial }: { slug: string; inicial: Painel
   const atualizar = useCallback(async () => {
     const r = await atualizarPainel(slug);
     if (!r.ok) return;
-    if (idsNovos(vistos.current, r.dados.pedidos).length && somLigado.current) tocarPedidoNovo();
+    if (idsNovos(vistos.current, r.dados.pedidos).length) {
+      navigator.vibrate?.([300, 120, 300]);
+      if (somLigado.current) tocarPedidoNovo();
+    }
     vistos.current = r.dados.pedidos.map((p) => p.id);
     const novos = paraImprimir(impressos.current, r.dados.pedidos);
     novos.forEach((p) => impressos.current.add(p.id));
@@ -48,6 +52,7 @@ export function PainelCozinha({ slug, inicial }: { slug: string; inicial: Painel
   }, [slug, atual, imprimirComanda]);
 
   useAoVivo(atualizar);
+  useTelaLigada();
   useEffect(() => {
     const relogio = setInterval(() => setAgora(new Date()), 30_000);
     return () => clearInterval(relogio);

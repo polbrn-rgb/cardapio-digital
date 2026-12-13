@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { idsNovos, pendentesPorMesa } from "@/domain/painel";
+import { avisosDoGarcom, idsNovos, pendentesPorMesa } from "@/domain/painel";
 import type { ContaMesa, MesaAberta, Painel } from "@/lib/repositorio/tipos";
 import { atenderAlerta, atualizarPainel, confirmarMesa, entregarPedido, fecharMesa, listarMesas, verContaDaMesa } from "@/app/r/[slug]/acoes-equipe";
 import { sairDaEquipe } from "@/app/equipe/acoes";
+import { alertar, liberarSomNoPrimeiroToque } from "../cozinha/som";
 import { useAoVivo } from "../cozinha/use-ao-vivo";
+import { useTelaLigada } from "../ui/use-tela-ligada";
 import { CarregandoLista } from "../ui/carregando-lista";
 import { Folha } from "../ui/folha";
 import { CartaoChamado, CartaoConfirmar, CartaoPronto, LinhaMesa } from "./cartoes";
@@ -31,20 +33,22 @@ export function PainelGarcom({ slug, inicial }: { slug: string; inicial: Dados }
   const [dados, setDados] = useState(inicial);
   const [agora, setAgora] = useState(() => new Date());
   const [aberta, setAberta] = useState<ContaAberta>(null);
-  // chamados e pedidos prontos já vistos: o celular vibra quando chega algo novo
-  const vistos = useRef([...inicial.painel.alertas, ...inicial.painel.prontos].map((a) => a.id));
+  // chamados, pedidos prontos e mesas novas já vistos: vibra e toca quando chega algo novo
+  const vistos = useRef(avisosDoGarcom(inicial.painel).map((a) => a.id));
 
   const atualizar = useCallback(async () => {
     const [p, m] = await Promise.all([atualizarPainel(slug), listarMesas(slug)]);
     if (!p.ok || !m.ok) return;
-    const avisos = [...p.dados.alertas, ...p.dados.prontos];
-    if (idsNovos(vistos.current, avisos).length) navigator.vibrate?.([200, 100, 200]);
+    const avisos = avisosDoGarcom(p.dados);
+    if (idsNovos(vistos.current, avisos).length) alertar();
     vistos.current = avisos.map((a) => a.id);
     setDados({ painel: p.dados, mesas: m.dados });
     setAgora(new Date());
   }, [slug]);
 
   useAoVivo(atualizar);
+  useTelaLigada();
+  useEffect(() => liberarSomNoPrimeiroToque(), []);
   useEffect(() => {
     const relogio = setInterval(() => setAgora(new Date()), 30_000);
     return () => clearInterval(relogio);

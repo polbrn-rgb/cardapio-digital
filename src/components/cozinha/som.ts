@@ -8,10 +8,27 @@ export function liberarSom(): void {
   void audio.resume();
 }
 
+/** Libera o som no primeiro toque em qualquer lugar da tela (sem precisar de botão). */
+export function liberarSomNoPrimeiroToque(): () => void {
+  const liberar = () => liberarSom();
+  window.addEventListener("pointerdown", liberar, { once: true });
+  return () => window.removeEventListener("pointerdown", liberar);
+}
+
 /** Dois bipes curtos e suaves para pedido novo. */
 export function tocarPedidoNovo(): void {
+  bipes([0, 0.18]);
+}
+
+/** Chama atenção da equipe: vibra (Android) e toca três bipes (onde o som já foi liberado). */
+export function alertar(): void {
+  navigator.vibrate?.([400, 150, 400, 150, 400]);
+  bipes([0, 0.2, 0.4]);
+}
+
+function bipes(atrasos: number[]): void {
   if (!audio) return;
-  [0, 0.18].forEach((atraso) => {
+  atrasos.forEach((atraso) => {
     const osc = audio!.createOscillator();
     const volume = audio!.createGain();
     osc.frequency.value = 880;

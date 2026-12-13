@@ -55,3 +55,14 @@ describe("paraImprimir", () => {
     expect(paraImprimir(new Set(["4"]), lista).map((x) => x.id)).toEqual(["3", "1"]);
   });
 });
+
+describe("avisosDoGarcom", () => {
+  it("junta chamados, prontos e mesas para confirmar, cada um com id único", async () => {
+    const { avisosDoGarcom } = await import("./painel");
+    const ids = avisosDoGarcom({
+      alertas: [{ id: "a1" }], prontos: [{ id: "p1" }],
+      pedidos: [{ tabId: "t1", status: "aguardando_confirmacao" }, { tabId: "t2", status: "realizado" }],
+    });
+    expect(ids).toEqual([{ id: "alerta:a1" }, { id: "pronto:p1" }, { id: "mesa:t1" }]);
+  });
+});
