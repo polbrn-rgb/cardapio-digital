@@ -41,7 +41,7 @@ export function CardapioMesa({ cardapio, cliente, onAbrirProduto, onAdicionarRap
   const { ativa, ir } = useCategoriaVisivel(buscando ? [] : abas.map((c) => c.id));
   const resultados = filtrarProdutos(produtos, { categoriaId: "", busca });
   const { id, estilo } = temaPorId(restaurante.tema);
-  const [linha1, linha2] = t.manchete[id];
+  const [linha1, linha2] = t.manchete[id].map((linha) => linha.replace("{nome}", cliente));
   const selecionar = (id: string) => {
     if (!buscando) return ir(id);
     setBusca(""); // sai da busca e volta ao cardápio contínuo antes de rolar
@@ -68,7 +68,7 @@ export function CardapioMesa({ cardapio, cliente, onAbrirProduto, onAdicionarRap
       <CabecalhoComStatus cardapio={cardapio} cliente={cliente} extra={extra} />
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
         <h1 className={`mt-1 font-titulo leading-tight ${MANCHETE[estilo.cartao]}`}>
-          {linha1.replace("{nome}", cliente)}<br /><span className={estilo.cartao === "grade" ? "" : "text-marca-texto"}>{linha2}</span>
+          {linha1}<br /><span className={estilo.cartao === "grade" ? "" : "text-marca-texto"}>{linha2}</span>
         </h1>
         <div className="lg:w-96"><CampoBusca valor={busca} onMudar={setBusca} placeholder={t.buscaExemplo} /></div>
       </div>

@@ -26,6 +26,11 @@ describe("CardapioMesa em cada layout", () => {
     expect(screen.getByText("Cogumelos frescos")).toBeInTheDocument();
   });
 
+  it("Cartões: o nome do cliente entra na segunda linha da manchete", () => {
+    render(<CardapioMesa cardapio={cardapio("cartoes")} cliente="Ana" {...acoes} />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Hoje tem,Ana!");
+  });
+
   it("Noite: carta da noite com descrição", () => {
     render(<CardapioMesa cardapio={cardapio("noite")} cliente="Ana" {...acoes} />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Carta danoite");
