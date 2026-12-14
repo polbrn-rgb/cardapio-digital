@@ -52,9 +52,10 @@ export function AppMesa({ cardapio }: { cardapio: Cardapio }) {
     return null;
   }
 
-  // Quem já entrou nesta mesa neste celular volta direto para o cardápio.
+  // Quem já entrou nesta mesa neste celular volta direto para o cardápio,
+  // menos no "Ver como cliente" do admin (?novo=1), que mostra a tela do nome.
   useEffect(() => {
-    if (!dispositivo) return;
+    if (!dispositivo || new URLSearchParams(location.search).has("novo")) return;
     const salvo = localStorage.getItem(chaveNome(slug, cardapio.mesa));
     if (!salvo) return;
     entrarNaMesa({ slug, mesa: cardapio.mesa, dispositivo }, salvo).then((r) => r.ok && setCliente(salvo));

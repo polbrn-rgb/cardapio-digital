@@ -20,6 +20,8 @@ test("pede o nome antes de mostrar o cardápio", async ({ page }, info) => {
   await expect(page.getByText(`Mesa ${mesa} · Olá, Ana`)).toBeVisible();
   await page.reload();
   await expect(page.getByText(`Mesa ${mesa} · Olá, Ana`)).toBeVisible(); // lembra do nome
+  await page.goto(`/r/demo/mesa/${mesa}?novo=1`); // "Ver como cliente" do admin: sempre pede o nome
+  await expect(page.getByLabel("Seu nome")).toBeVisible();
 });
 
 test("monta o pedido, envia e vê a conta com taxa de serviço", async ({ page }, info) => {

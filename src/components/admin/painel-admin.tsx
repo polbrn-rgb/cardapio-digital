@@ -70,7 +70,7 @@ export function PainelAdmin({ slug, inicial }: { slug: string; inicial: DadosAdm
           <Link href={`/r/${slug}/cozinha`} className={botaoSecundario + " flex items-center"}>Cozinha</Link>
           <Link href={`/r/${slug}/garcom`} className={botaoSecundario + " flex items-center"}>Garçom</Link>
           <Link href={`/r/${slug}/caixa`} className={botaoSecundario + " flex items-center"}>Caixa</Link>
-          <a href={`/r/${slug}/mesa/1`} target="_blank" rel="noopener" className={botaoSecundario + " flex items-center"}>Ver como cliente</a>
+          <a href={`/r/${slug}/mesa/1?novo=1`} target="_blank" rel="noopener" className={botaoSecundario + " flex items-center"}>Ver como cliente</a>
         </nav>
       </main>
       <Aviso mensagem={aviso} />
